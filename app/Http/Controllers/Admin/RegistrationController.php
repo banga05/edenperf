@@ -69,7 +69,14 @@ class RegistrationController extends Controller
     {
         $registration->load('training.sessions', 'session', 'activities.user');
 
-        return view('admin.registrations.show', ['registration' => $registration]);
+        return view('admin.registrations.show', [
+            'registration' => $registration,
+            // Navigation entre fiches (liste triée de la plus récente à la plus ancienne)
+            'newer' => Registration::where('id', '>', $registration->id)->min('id'),
+            'older' => Registration::where('id', '<', $registration->id)->max('id'),
+            'sameContact' => Registration::with('training:id,title')->where('id', '!=', $registration->id)
+                ->where('phone', $registration->phone)->latest()->take(5)->get(),
+        ]);
     }
 
     public function update(Request $request, Registration $registration): RedirectResponse

@@ -142,6 +142,42 @@ class AdminContentTest extends TestCase
         $this->get('/')->assertSee('Nouveau client');
     }
 
+    public function test_home_audience_cards_and_hero_photos_are_editable(): void
+    {
+        Storage::fake('public');
+
+        // Valeurs par défaut : photos et cartes « Pour qui ? » affichées
+        $this->get('/')->assertOk()->assertSee('images/photos/accueil-reunion.jpg')
+            ->assertSee('Commerçants &amp; boutiques', false)->assertSee('pour-formation.jpg');
+
+        $home = Setting::get('home');
+        $home['audience_items'] = [
+            ['image' => 'images/photos/pour-commercants.jpg', 'title' => 'Pharmacies', 'text' => 'Stocks et ventes.', 'pole' => 'dashboards'],
+            ['image' => '../../.env', 'title' => 'Écoles', 'text' => 'Gestion scolaire.', 'pole' => 'web', 'image_file' => UploadedFile::fake()->image('ecole.jpg', 800, 1000)],
+            ['title' => '', 'text' => 'Carte vide ignorée'],
+        ];
+        $home['hero_image_file'] = UploadedFile::fake()->image('equipe.jpg', 1200, 900);
+        unset($home['hero_image'], $home['hero_image_2']);
+
+        $this->put('/admin/pages/accueil', $home)->assertSessionHasNoErrors();
+
+        $saved = Setting::get('home');
+        $this->assertCount(2, $saved['audience_items']);
+        $this->assertSame('images/photos/pour-commercants.jpg', $saved['audience_items'][0]['image']);
+        $this->assertStringStartsWith('pages/', $saved['audience_items'][1]['image']); // chemin saisi ignoré, photo envoyée gardée
+        $this->assertStringStartsWith('pages/', $saved['hero_image']);
+        $this->assertSame('images/photos/accueil-entrepreneuse.jpg', $saved['hero_image_2']);
+        Storage::disk('public')->assertExists($saved['hero_image']);
+
+        $this->get('/')->assertSee('Pharmacies')->assertSee('Écoles');
+
+        // Titre vide : section masquée
+        $home = Setting::get('home');
+        $home['audience_title'] = '';
+        $this->put('/admin/pages/accueil', $home)->assertSessionHasNoErrors();
+        $this->get('/')->assertDontSee('Pharmacies');
+    }
+
     public function test_legal_page_markdown_uses_company_settings(): void
     {
         $this->put('/admin/pages/mentions-legales', ['body' => "## Éditeur\n\n{raison_sociale}, NINEA {ninea}."])->assertSessionHasNoErrors();

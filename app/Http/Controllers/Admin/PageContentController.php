@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use App\Support\Icons;
 use App\Support\Media;
+use App\Support\Poles;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -74,6 +75,13 @@ class PageContentController extends Controller
             'hero_cta' => $text(60, true), 'hero_cta2' => $text(60),
             'hero_points' => ['nullable', 'array', 'max:4'], 'hero_points.*' => $text(60),
             'clients_title' => $text(80), 'clients_text' => $text(120),
+            'hero_image_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'hero_image_2_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'remove_hero_image_2' => ['nullable', 'boolean'],
+            'audience_eyebrow' => $text(60), 'audience_title' => $text(160), 'audience_lead' => $text(600),
+            'audience_items' => ['nullable', 'array', 'max:6'], 'audience_items.*.title' => $text(80), 'audience_items.*.text' => $text(300),
+            'audience_items.*.pole' => ['nullable', Rule::in(array_keys(Poles::all()))], 'audience_items.*.image' => ['nullable', 'string', 'max:255'],
+            'audience_items.*.image_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'services_eyebrow' => $text(60), 'services_title' => $text(160, true), 'services_highlight' => $text(60), 'services_lead' => $text(600),
             'why_eyebrow' => $text(60), 'why_title' => $text(160, true), 'why_lead' => $text(800), 'why_badge' => $text(60),
             'why_image_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
@@ -96,6 +104,36 @@ class PageContentController extends Controller
                 ->map(fn ($i) => ['icon' => $i['icon'] ?? 'check', 'title' => trim($i['title']), 'text' => trim($i['text'] ?? '')])
                 ->values()->all();
         }
+
+        // Photos du bandeau
+        foreach (['hero_image', 'hero_image_2'] as $key) {
+            $data[$key] = $current[$key] ?? null;
+            if ($request->hasFile($key.'_file')) {
+                $data[$key] = Media::replace($request->file($key.'_file'), 'pages', $data[$key]);
+            }
+            unset($data[$key.'_file']);
+        }
+        if ($request->boolean('remove_hero_image_2')) {
+            Media::delete($data['hero_image_2']);
+            $data['hero_image_2'] = '';
+        }
+        unset($data['remove_hero_image_2']);
+
+        // « Pour qui ? » : une photo par carte (on ne garde que des images déjà connues)
+        $knownImages = collect($current['audience_items'] ?? [])->pluck('image')
+            ->merge(collect(config('eden.settings.home.audience_items', []))->pluck('image'))->filter()->all();
+        $items = [];
+        foreach ($data['audience_items'] ?? [] as $i => $item) {
+            if (! filled($item['title'] ?? null)) {
+                continue;
+            }
+            $image = in_array($item['image'] ?? null, $knownImages, true) ? $item['image'] : null;
+            if ($request->hasFile("audience_items.$i.image_file")) {
+                $image = Media::replace($request->file("audience_items.$i.image_file"), 'pages', $image);
+            }
+            $items[] = ['image' => $image, 'title' => trim($item['title']), 'text' => trim($item['text'] ?? ''), 'pole' => $item['pole'] ?? null];
+        }
+        $data['audience_items'] = $items;
 
         $data['why_image'] = $current['why_image'] ?? null;
         if ($request->hasFile('why_image_file')) {

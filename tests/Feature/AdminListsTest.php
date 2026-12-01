@@ -77,6 +77,25 @@ class AdminListsTest extends TestCase
         $this->patch("/admin/inscriptions/{$reg->id}/statut", ['status' => 'inconnu'])->assertSessionHasErrors('status');
     }
 
+    public function test_quote_status_can_be_changed_from_the_list(): void
+    {
+        $quote = \App\Models\QuoteRequest::create(['pole' => 'web', 'name' => 'Awa Ndiaye', 'phone' => '771234567', 'company' => 'Boutique Awa', 'message' => 'Je veux un site vitrine']);
+        $quote->forceFill(['remind_at' => now()->addDay()])->save();
+        \App\Models\QuoteRequest::create(['pole' => 'dashboards', 'name' => 'Autre', 'phone' => '770000000']);
+
+        $this->get('/admin/demandes')->assertOk()->assertSee('Par service')->assertSee('Awa Ndiaye')->assertSee('Je veux un site vitrine');
+        // Filtre de pôle : compteurs limités au pôle
+        $this->get('/admin/demandes?pole=web')->assertOk()->assertSee('Toutes <span class="opacity-60">1</span>', false)->assertDontSee('>Autre<', false);
+
+        $this->patch("/admin/demandes/{$quote->id}/statut", ['status' => 'gagne'])->assertRedirect()->assertSessionHas('success');
+        $quote->refresh();
+        $this->assertSame('gagne', $quote->status);
+        $this->assertNull($quote->remind_at);
+        $this->assertTrue($quote->activities()->where('body', 'Statut : Nouveau → Gagné.')->exists());
+
+        $this->patch("/admin/demandes/{$quote->id}/statut", ['status' => 'inconnu'])->assertSessionHasErrors('status');
+    }
+
     public function test_posts_can_be_searched_and_filtered(): void
     {
         $post = Post::first();

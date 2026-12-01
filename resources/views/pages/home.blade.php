@@ -15,73 +15,85 @@
 @endphp
 <x-layouts.site :schema="$faqSchema">
 
-    {{-- ═══════════ HÉROS ═══════════ --}}
-    <section class="relative isolate overflow-hidden bg-brand-950 pb-28 sm:pb-36">
-        <div class="bg-grid mask-radial absolute inset-0 -z-10"></div>
-        <div class="absolute -top-48 -left-40 -z-10 size-[38rem] rounded-full bg-brand-600/45 blur-[130px]"></div>
-        <div class="absolute top-1/3 -right-40 -z-10 size-[32rem] rounded-full bg-accent-500/25 blur-[130px]"></div>
+    {{-- ═══════════ HÉROS (clair, avec photos) ═══════════ --}}
+    <section class="relative isolate overflow-hidden bg-gradient-to-b from-brand-50/70 via-white to-white">
+        <div class="bg-dots absolute inset-0 -z-10 opacity-60 [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_70%)]"></div>
+        <div class="absolute -top-40 -right-32 -z-10 size-[34rem] rounded-full bg-accent-200/40 blur-[120px]"></div>
+        <div class="absolute top-40 -left-40 -z-10 size-[30rem] rounded-full bg-brand-200/50 blur-[120px]"></div>
 
-        <div class="container-page grid items-center gap-14 pt-14 sm:pt-20 lg:grid-cols-[1.05fr_1fr] lg:gap-8 lg:pt-24">
+        <div class="container-page grid items-center gap-12 pt-10 pb-16 sm:pt-16 lg:grid-cols-[1.02fr_1fr] lg:gap-10 lg:pt-20 lg:pb-24">
             <div>
                 @if ($h['hero_badge'])
-                    <p class="eyebrow-pill"><span class="relative flex size-2"><span class="absolute inline-flex size-full animate-ping rounded-full bg-accent-400 opacity-75"></span><span class="relative inline-flex size-2 rounded-full bg-accent-400"></span></span> {{ $h['hero_badge'] }}</p>
+                    <p class="inline-flex items-center gap-2.5 rounded-full border border-brand-100 bg-white px-4 py-2 text-sm font-medium text-brand-800 shadow-sm">
+                        <span class="relative flex size-2"><span class="absolute inline-flex size-full animate-ping rounded-full bg-accent-400 opacity-75"></span><span class="relative inline-flex size-2 rounded-full bg-accent-500"></span></span>
+                        {{ $h['hero_badge'] }}
+                    </p>
                 @endif
-                <h1 class="mt-7 text-[2.6rem] leading-[1.04] font-semibold !text-white sm:text-6xl lg:text-[4.1rem]">{{ Site::highlight($h['hero_title'], $h['hero_highlight']) }}</h1>
-                <p class="mt-7 max-w-xl text-lg leading-relaxed text-brand-100/80 sm:text-xl">{{ $h['hero_lead'] }}</p>
-                <div class="mt-10 flex flex-col gap-3 sm:flex-row">
+                <h1 class="mt-6 text-[2.5rem] leading-[1.06] font-semibold text-ink sm:text-[3.4rem] lg:text-[3.9rem]">{{ Site::highlight($h['hero_title'], $h['hero_highlight']) }}</h1>
+                <p class="mt-6 max-w-xl text-lg leading-relaxed text-slate-600 sm:text-xl">{{ $h['hero_lead'] }}</p>
+                <div class="mt-9 flex flex-col gap-3 sm:flex-row">
                     <a href="{{ route('contact') }}#devis" class="btn-accent !px-7 !py-4 text-base">{{ $h['hero_cta'] }} <x-icon name="arrow-right" class="size-4" /></a>
-                    @if ($h['hero_cta2'])
-                        <a href="{{ route('projects') }}" class="btn-ghost-light !px-7 !py-4 text-base">{{ $h['hero_cta2'] }}</a>
-                    @endif
+                    <a href="{{ Site::whatsapp('Bonjour Eden Performances, je souhaite des informations.') }}" target="_blank" rel="noopener" class="btn-outline !px-7 !py-4 text-base"><x-icon name="whatsapp" class="size-5 text-[#25D366]" /> Discuter sur WhatsApp</a>
                 </div>
 
-                <div class="mt-12 flex flex-col gap-5 border-t border-white/10 pt-8 sm:flex-row sm:items-center sm:gap-8">
+                <div class="mt-10 flex flex-col gap-5 border-t border-slate-200 pt-7 sm:flex-row sm:items-center sm:gap-8">
                     @if ($clientLogos->isNotEmpty())
                         <div class="flex items-center gap-4">
                             <div class="flex -space-x-3">
                                 @foreach ($clientLogos->take(5) as $c)
-                                    <img src="{{ Media::url($c['logo']) }}" alt="{{ $c['name'] }}" title="{{ $c['name'] }}" width="44" height="44" class="size-11 rounded-full border-2 border-brand-950 bg-white object-contain p-1">
+                                    <img src="{{ Media::url($c['logo']) }}" alt="{{ $c['name'] }}" title="{{ $c['name'] }}" width="44" height="44" class="size-11 rounded-full border-2 border-white bg-white object-contain p-1 shadow">
                                 @endforeach
                             </div>
-                            <p class="text-sm leading-snug text-brand-100/80"><span class="block font-semibold text-white">{{ $h['clients_title'] }}</span>{{ $h['clients_text'] }}</p>
+                            <p class="text-sm leading-snug text-slate-500"><span class="block font-semibold text-ink">{{ $h['clients_title'] }}</span>{{ $h['clients_text'] }}</p>
                         </div>
                     @endif
                     @if (! empty($h['hero_points']))
-                        <ul class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-brand-100/80">
+                        <ul class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-600">
                             @foreach ($h['hero_points'] as $point)
-                                <li class="flex items-center gap-2"><span class="flex size-5 items-center justify-center rounded-full bg-accent-500/20 text-accent-300"><x-icon name="check" class="size-3" /></span>{{ $point }}</li>
+                                <li class="flex items-center gap-2"><span class="flex size-5 items-center justify-center rounded-full bg-green-100 text-green-700"><x-icon name="check" class="size-3" /></span>{{ $point }}</li>
                             @endforeach
                         </ul>
                     @endif
                 </div>
             </div>
 
-            {{-- Composition visuelle --}}
-            <div class="relative mx-auto w-full max-w-xl lg:max-w-none">
-                <div class="absolute inset-8 -z-10 rounded-full bg-brand-500/30 blur-3xl"></div>
-                <x-illustration name="hero" :bg="false" class="w-full drop-shadow-2xl" />
-                <div class="glass animate-float absolute top-2 -left-2 hidden rounded-2xl px-4 py-3 sm:block lg:-left-10">
-                    <p class="text-xs text-brand-100/70">Chiffre d'affaires</p>
-                    <p class="mt-0.5 flex items-center gap-2 font-display text-xl font-semibold text-white">+18 % <svg viewBox="0 0 60 20" class="h-5 w-14" fill="none" aria-hidden="true"><path d="M1 17 L12 12 L22 14 L34 6 L46 8 L59 2" stroke="#fca271" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></p>
+            {{-- Composition photo --}}
+            <div class="relative mx-auto w-full max-w-xl pb-10 sm:pb-14 lg:max-w-none lg:pl-8">
+                <div class="absolute top-6 -right-4 -z-10 h-[85%] w-[80%] rounded-[2.5rem] bg-gradient-to-br from-brand-600 to-brand-900 sm:-right-6"></div>
+                <div class="absolute -bottom-2 left-0 -z-10 size-32 rounded-[2rem] bg-accent-200/70 sm:size-40"></div>
+                <div class="overflow-hidden rounded-[2rem] shadow-[0_40px_80px_-30px_rgb(6_17_49/0.5)] ring-8 ring-white">
+                    <img src="{{ Media::url($h['hero_image'] ?: config('eden.settings.home.hero_image')) }}" alt="Une cliente souriante en rendez-vous de travail" width="1300" height="867" fetchpriority="high" class="aspect-[5/4] w-full object-cover sm:aspect-[4/3.2]">
                 </div>
-                <div class="glass animate-float-slow absolute -right-2 bottom-24 hidden items-center gap-3 rounded-2xl px-4 py-3 sm:flex lg:-right-6">
+                @if ($h['hero_image_2'])
+                    <div class="absolute -bottom-2 -left-2 hidden w-[42%] overflow-hidden rounded-3xl shadow-2xl ring-[6px] ring-white sm:left-0 sm:block lg:-left-6">
+                        <img src="{{ Media::url($h['hero_image_2']) }}" alt="Entrepreneuse au téléphone devant son ordinateur" loading="lazy" class="aspect-[4/3] w-full object-cover">
+                    </div>
+                @endif
+
+                {{-- Cartes flottantes --}}
+                @php $sat = $site['stats'][3] ?? null; @endphp
+                <div class="animate-float absolute top-6 -left-3 hidden items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-xl ring-1 ring-slate-100 sm:flex lg:-left-10">
                     <span class="flex size-10 items-center justify-center rounded-xl bg-[#25D366] text-white"><x-icon name="whatsapp" class="size-5" /></span>
-                    <span><span class="block text-sm font-semibold text-white">Commande reçue</span><span class="block text-xs text-brand-100/70">via WhatsApp · à l'instant</span></span>
+                    <span><span class="block text-sm font-semibold text-ink">Nouvelle demande de devis</span><span class="block text-xs text-slate-500">via le site · à l'instant</span></span>
                 </div>
+                @if ($sat)
+                    <div class="animate-float-slow absolute right-3 bottom-0 flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-xl ring-1 ring-slate-100 sm:-right-2 sm:bottom-4">
+                        <span class="flex gap-0.5 text-accent-500">@for ($i = 0; $i < 5; $i++)<x-icon name="star" class="size-4" />@endfor</span>
+                        <span><span class="block font-display text-lg leading-none font-semibold text-ink">{{ $sat['value'] }}{{ Site::statSuffix($sat['suffix'] ?? '') }}</span><span class="block text-xs text-slate-500">{{ $sat['label'] }}</span></span>
+                    </div>
+                @endif
             </div>
         </div>
-    </section>
 
-    {{-- ═══════════ CHIFFRES CLÉS ═══════════ --}}
-    <section class="relative z-10 -mt-20 sm:-mt-24">
-        <div class="container-page">
-            <dl class="grid grid-cols-2 overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_30px_60px_-30px_rgb(6_17_49/0.35)] lg:grid-cols-4">
-                @foreach ($site['stats'] as $i => $stat)
+        {{-- Chiffres clés --}}
+        <div class="container-page pb-16 sm:pb-20">
+            <dl class="grid grid-cols-2 overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_30px_60px_-35px_rgb(6_17_49/0.35)] lg:grid-cols-4">
+                @foreach ($site['stats'] as $i => $s)
                     <div class="reveal flex flex-col items-start gap-4 border-slate-100 p-6 sm:flex-row sm:items-center sm:p-8 [&:nth-child(odd)]:border-r lg:border-r lg:last:border-r-0 [&:nth-child(-n+2)]:border-b lg:[&:nth-child(-n+2)]:border-b-0" style="--delay: {{ $i * 80 }}ms">
                         <span class="{{ $i % 2 ? 'icon-tile-accent' : 'icon-tile' }}"><x-icon :name="$statIcons[$i] ?? 'check'" class="size-6" /></span>
                         <span class="flex flex-col">
-                            <dd class="font-display text-3xl font-semibold text-ink sm:text-4xl">{{ $stat['value'] }}<span class="text-accent-500">{{ \App\Support\Site::statSuffix($stat['suffix'] ?? '') }}</span></dd>
-                            <dt class="order-first text-sm text-slate-500 sm:order-last">{{ $stat['label'] }}</dt>
+                            <dd class="font-display text-3xl font-semibold text-ink sm:text-4xl">{{ $s['value'] }}<span class="text-accent-500">{{ Site::statSuffix($s['suffix'] ?? '') }}</span></dd>
+                            <dt class="order-first text-sm text-slate-500 sm:order-last">{{ $s['label'] }}</dt>
                         </span>
                     </div>
                 @endforeach
@@ -89,87 +101,72 @@
         </div>
     </section>
 
-    {{-- ═══════════ PÔLES (mosaïque qui s'adapte au nombre de pôles) ═══════════ --}}
-    @if (count($poleList))
-        <section class="section relative">
-            <div class="bg-dots absolute inset-x-0 top-0 -z-10 h-96 [mask-image:linear-gradient(to_bottom,black,transparent)]"></div>
+    {{-- ═══════════ POUR QUI ? (profils, avec photos) ═══════════ --}}
+    @if (! empty($h['audience_items']) && filled($h['audience_title']))
+        <section class="section !pt-4 sm:!pt-6">
             <div class="container-page">
                 <div class="grid gap-6 lg:grid-cols-2 lg:items-end">
                     <div>
-                        <span class="eyebrow">{{ $h['services_eyebrow'] }}</span>
-                        <h2 class="section-title">{{ Site::highlight($h['services_title'], $h['services_highlight'], 'text-gradient-blue') }}</h2>
+                        <span class="eyebrow">{{ $h['audience_eyebrow'] }}</span>
+                        <h2 class="section-title">{{ $h['audience_title'] }}</h2>
                     </div>
-                    <p class="section-lead lg:mt-0 lg:pb-1">{{ $h['services_lead'] }}</p>
+                    <p class="section-lead lg:mt-0 lg:pb-1">{{ $h['audience_lead'] }}</p>
+                </div>
+                <div class="-mx-4 mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
+                    @foreach ($h['audience_items'] as $i => $a)
+                        @php $target = $poles[$a['pole'] ?? ''] ?? null; @endphp
+                        <a href="{{ $target['url'] ?? route('contact') }}" class="reveal group relative isolate flex aspect-[4/5] w-[78%] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-3xl p-6 text-white shadow-lg sm:w-auto" style="--delay: {{ $i * 80 }}ms">
+                            <img src="{{ Media::url($a['image'] ?? null) }}" alt="" loading="lazy" class="absolute inset-0 -z-20 size-full object-cover transition duration-700 group-hover:scale-105">
+                            <span class="absolute inset-0 -z-10 bg-gradient-to-t from-brand-950/95 via-brand-950/45 to-transparent"></span>
+                            <span class="mb-auto inline-flex self-start rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-brand-800 backdrop-blur">{{ $target['short'] ?? 'Contact' }}</span>
+                            <h3 class="text-xl font-semibold !text-white">{{ $a['title'] }}</h3>
+                            <p class="mt-2 text-sm leading-relaxed text-white/85">{{ $a['text'] }}</p>
+                            <span class="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-accent-300">Voir la solution <x-icon name="arrow-right" class="size-4 transition group-hover:translate-x-1" /></span>
+                        </a>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
+    {{-- ═══════════ PÔLES (cartes avec photo) ═══════════ --}}
+    @if (count($poleList))
+        <section class="section relative bg-slate-50">
+            <div class="bg-grid-light mask-radial absolute inset-0 -z-10 opacity-70"></div>
+            <div class="container-page">
+                <div class="mx-auto max-w-3xl text-center">
+                    <span class="eyebrow justify-center">{{ $h['services_eyebrow'] }}</span>
+                    <h2 class="section-title">{{ Site::highlight($h['services_title'], $h['services_highlight'], 'text-gradient-blue') }}</h2>
+                    <p class="section-lead mx-auto">{{ $h['services_lead'] }}</p>
                 </div>
 
-                <div class="mt-14 grid gap-6 lg:grid-cols-12">
+                <div @class(['mt-14 grid gap-7 md:grid-cols-2', 'lg:grid-cols-3' => count($poleList) >= 3])>
                     @foreach ($poleList as $i => $p)
-                        @php $tile = $p['color'] === 'orange' ? 'icon-tile-accent' : 'icon-tile'; @endphp
-
-                        @if ($i === 0)
-                            {{-- Grande carte claire, avec la capture de la réalisation phare --}}
-                            <a href="{{ $p['url'] }}" @class(['card card-hover reveal group relative isolate flex flex-col overflow-hidden bg-gradient-to-br from-brand-50 via-white to-white p-8 sm:p-10', 'lg:col-span-7' => count($poleList) > 1, 'lg:col-span-12' => count($poleList) === 1])>
-                                <span class="{{ $tile }}"><x-icon :name="$p['icon']" class="size-6" /></span>
-                                <h3 class="mt-6 text-2xl font-semibold sm:text-[1.75rem]">{{ $p['name'] }}</h3>
-                                <p class="mt-3 max-w-md leading-relaxed">{{ $p['excerpt'] }}</p>
-                                <ul class="mt-6 flex flex-wrap gap-2">
-                                    @foreach (array_slice($p['offers'], 0, 4) as $offer)
-                                        <li class="rounded-full border border-brand-100 bg-white px-3 py-1.5 text-xs font-medium text-brand-800">{{ $offer['title'] }}</li>
+                        @php $orange = $p['color'] === 'orange'; @endphp
+                        <article class="card reveal group flex flex-col overflow-hidden transition duration-300 hover:-translate-y-1 hover:shadow-[0_30px_60px_-30px_rgb(6_17_49/0.4)]" style="--delay: {{ $i * 100 }}ms">
+                            <a href="{{ $p['url'] }}" class="relative block aspect-[16/10] overflow-hidden {{ $orange ? 'bg-gradient-to-br from-accent-500 to-accent-700' : 'bg-gradient-to-br from-brand-700 to-brand-950' }}" tabindex="-1" aria-hidden="true">
+                                @if ($p['image_url'])
+                                    <img src="{{ $p['image_url'] }}" alt="" loading="lazy" class="size-full object-cover transition duration-700 group-hover:scale-105">
+                                @elseif ($p['illustration'])
+                                    <x-illustration :name="$p['illustration']" :bg="false" class="size-full p-6" />
+                                @endif
+                                <span class="absolute inset-0 bg-gradient-to-t from-brand-950/40 to-transparent"></span>
+                            </a>
+                            <div class="relative flex flex-1 flex-col p-7 pt-10">
+                                <span class="{{ $orange ? 'icon-tile-accent' : 'icon-tile' }} absolute -top-7 left-7 !size-14 shadow-lg ring-4 ring-white"><x-icon :name="$p['icon']" class="size-6" /></span>
+                                <h3 class="text-xl font-semibold sm:text-2xl"><a href="{{ $p['url'] }}" class="hover:text-brand-700">{{ $p['name'] }}</a></h3>
+                                <p class="mt-2 leading-relaxed">{{ $p['excerpt'] }}</p>
+                                <ul class="mt-5 space-y-2.5">
+                                    @foreach (array_slice($p['offers'], 0, 3) as $offer)
+                                        <li class="flex items-start gap-2.5 text-[15px] text-slate-700"><span class="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full {{ $orange ? 'bg-accent-100 text-accent-600' : 'bg-brand-50 text-brand-700' }}"><x-icon name="check" class="size-3" /></span>{{ $offer['title'] }}</li>
                                     @endforeach
                                 </ul>
-                                <span class="mt-8 inline-flex items-center gap-2 font-semibold text-brand-700">Découvrir l'offre <x-icon name="arrow-right" class="size-4 transition group-hover:translate-x-1" /></span>
-                                @if ($featured?->cover && $featured->pole === $p['key'])
-                                    <div class="pointer-events-none mt-8 -mr-10 -mb-12 ml-8 sm:ml-24">
-                                        <x-browser-frame :url="$featured->url" class="shadow-2xl shadow-brand-900/20 transition duration-500 group-hover:-translate-y-2">
-                                            <img src="{{ Media::url($featured->cover) }}" alt="" loading="lazy" class="aspect-[16/8] w-full object-cover object-top">
-                                        </x-browser-frame>
-                                    </div>
-                                @elseif ($p['image_url'])
-                                    <div class="relative mt-auto -mx-8 -mb-8 pt-8 sm:-mx-10 sm:-mb-10"><img src="{{ $p['image_url'] }}" alt="{{ $p['image_alt'] }}" loading="lazy" class="aspect-[16/9] w-full object-cover transition duration-700 group-hover:scale-105"></div>
-                                @endif
-                            </a>
-
-                        @elseif ($i === 1)
-                            {{-- Carte orangée avec photo --}}
-                            <a href="{{ $p['url'] }}" class="card card-hover reveal group relative isolate flex flex-col overflow-hidden bg-gradient-to-br from-accent-50 via-white to-white p-8 sm:p-10 lg:col-span-5" style="--delay: 100ms">
-                                <span class="{{ $tile }}"><x-icon :name="$p['icon']" class="size-6" /></span>
-                                <h3 class="mt-6 text-2xl font-semibold sm:text-[1.75rem]">{{ $p['name'] }}</h3>
-                                <p class="mt-3 leading-relaxed">{{ $p['excerpt'] }}</p>
-                                <span class="mt-8 inline-flex items-center gap-2 font-semibold text-accent-600">Découvrir <x-icon name="arrow-right" class="size-4 transition group-hover:translate-x-1" /></span>
-                                @if ($p['image_url'])
-                                    <div class="relative mt-auto -mx-8 -mb-8 pt-8 sm:-mx-10 sm:-mb-10">
-                                        <img src="{{ $p['image_url'] }}" alt="{{ $p['image_alt'] }}" loading="lazy" class="aspect-[16/10] w-full object-cover transition duration-700 group-hover:scale-105">
-                                    </div>
-                                @elseif ($p['illustration'])
-                                    <x-illustration :name="$p['illustration']" :bg="false" class="mt-auto w-full pt-6" />
-                                @endif
-                            </a>
-
-                        @else
-                            {{-- Cartes sombres (pleine largeur s'il n'en reste qu'une) --}}
-                            <a href="{{ $p['url'] }}" @class(['card card-hover reveal group relative isolate grid items-center gap-8 overflow-hidden !border-brand-900 bg-brand-950 p-8 sm:p-10', 'lg:col-span-12 lg:grid-cols-2' => $rest === 1, 'lg:col-span-6' => $rest > 1])>
-                                <div class="bg-grid absolute inset-0 -z-10 opacity-60"></div>
-                                <div class="absolute -right-20 -bottom-32 -z-10 size-96 rounded-full bg-accent-500/25 blur-[100px]"></div>
-                                <div>
-                                    <span class="flex size-12 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-white"><x-icon :name="$p['icon']" class="size-6" /></span>
-                                    <h3 class="mt-6 text-2xl font-semibold !text-white sm:text-[1.75rem]">{{ $p['name'] }}</h3>
-                                    <p class="mt-3 max-w-lg leading-relaxed text-brand-100/80">{{ $p['excerpt'] }}</p>
-                                    <ul class="mt-6 grid gap-3 sm:grid-cols-2">
-                                        @foreach (array_slice($p['offers'], 0, 4) as $offer)
-                                            <li class="flex items-center gap-2.5 text-sm text-white"><span class="flex size-5 shrink-0 items-center justify-center rounded-full bg-accent-500"><x-icon name="check" class="size-3" /></span>{{ $offer['title'] }}</li>
-                                        @endforeach
-                                    </ul>
-                                    <span class="mt-8 inline-flex items-center gap-2 font-semibold text-accent-300">{{ $p['cta_label'] }} <x-icon name="arrow-right" class="size-4 transition group-hover:translate-x-1" /></span>
+                                <div class="mt-auto flex items-center justify-between gap-3 border-t border-slate-100 pt-5 mt-7">
+                                    <a href="{{ $p['url'] }}" class="inline-flex items-center gap-2 font-semibold {{ $orange ? 'text-accent-600' : 'text-brand-700' }}">Découvrir <x-icon name="arrow-right" class="size-4 transition group-hover:translate-x-1" /></a>
+                                    <a href="{{ $p['url'] }}#devis" class="rounded-full bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-brand-950 hover:text-white">Devis gratuit</a>
                                 </div>
-                                @if ($rest === 1)
-                                    @if ($p['illustration'])
-                                        <x-illustration :name="$p['illustration']" :bg="false" class="w-full transition duration-500 group-hover:-translate-y-2 lg:-my-6" />
-                                    @elseif ($p['image_url'])
-                                        <img src="{{ $p['image_url'] }}" alt="{{ $p['image_alt'] }}" loading="lazy" class="aspect-[4/3] w-full rounded-2xl object-cover">
-                                    @endif
-                                @endif
-                            </a>
-                        @endif
+                            </div>
+                        </article>
                     @endforeach
                 </div>
             </div>
@@ -178,8 +175,7 @@
 
     {{-- ═══════════ RÉALISATION PHARE ═══════════ --}}
     @if ($featured)
-        <section class="relative isolate overflow-hidden bg-slate-50 py-20 sm:py-28">
-            <div class="bg-grid-light mask-radial absolute inset-0 -z-10"></div>
+        <section class="relative isolate overflow-hidden bg-white py-20 sm:py-28">
             <div class="container-page grid items-center gap-14 lg:grid-cols-[1fr_1.15fr]">
                 <div class="reveal">
                     <span class="eyebrow">Étude de cas</span>
@@ -219,7 +215,7 @@
     @endif
 
     {{-- ═══════════ POURQUOI NOUS ═══════════ --}}
-    <section class="section">
+    <section class="section bg-slate-50">
         <div class="container-page grid items-center gap-16 lg:grid-cols-2 lg:gap-20">
             <div class="reveal relative order-2 lg:order-1">
                 <div class="absolute -top-6 -left-6 -z-10 size-40 rounded-[2rem] bg-accent-100 sm:-top-8 sm:-left-8"></div>

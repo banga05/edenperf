@@ -3,7 +3,7 @@
     <x-slot:header><x-admin.page-header :def="$def" /></x-slot:header>
 
     <nav class="sticky top-16 z-20 -mx-4 mb-6 flex gap-2 overflow-x-auto bg-slate-100/90 px-4 py-2 backdrop-blur lg:top-0 lg:mx-0 lg:rounded-2xl lg:px-2">
-        @foreach (['bandeau' => 'Bandeau', 'poles' => 'Pôles', 'pourquoi' => 'Pourquoi nous', 'methode' => 'Méthode', 'autres' => 'Témoignages & FAQ', 'appel' => 'Appel final'] as $a => $l)
+        @foreach (['bandeau' => 'Bandeau', 'pourqui' => 'Pour qui ?', 'poles' => 'Pôles', 'pourquoi' => 'Pourquoi nous', 'methode' => 'Méthode', 'autres' => 'Témoignages & FAQ', 'appel' => 'Appel final'] as $a => $l)
             <a href="#{{ $a }}" class="shrink-0 rounded-full bg-white px-4 py-2 text-sm font-medium text-slate-700 ring-1 ring-slate-200 hover:text-brand-700">{{ $l }}</a>
         @endforeach
     </nav>
@@ -30,7 +30,22 @@
                 <span class="field-label">Points rassurants <span class="font-normal text-slate-500">(petites coches, 4 maximum)</span></span>
                 <x-admin.repeater name="hero_points" :items="old('hero_points', $v['hero_points'] ?? [])" view="admin.partials.item-line" add-label="Ajouter un point" />
             </div>
+            <div class="grid gap-5 sm:grid-cols-2">
+                <x-admin.image-field name="hero_image_file" :current="\App\Support\Media::url($v['hero_image'] ?? null)" label="Grande photo" aspect="aspect-[4/3]" help="Paysage, 5 Mo max. Des personnes au travail, si possible votre équipe." />
+                <x-admin.image-field name="hero_image_2_file" :current="\App\Support\Media::url($v['hero_image_2'] ?? null)" remove="remove_hero_image_2" label="Petite photo (facultatif)" aspect="aspect-[4/3]" help="Affichée en surimpression, sur ordinateur." />
+            </div>
             <p class="text-sm text-slate-500">Les logos clients se gèrent dans <a href="{{ route('admin.pages.edit', 'clients') }}" class="font-semibold text-brand-700">Pages du site → Logos clients</a>, les chiffres clés dans <a href="{{ route('admin.settings.edit') }}" class="font-semibold text-brand-700">Paramètres</a>.</p>
+        </section>
+
+        <section id="pourqui" class="card space-y-5 p-5 sm:p-7">
+            <div>
+                <h2 class="text-lg font-semibold">« Pour qui ? »</h2>
+                <p class="mt-1 text-sm text-slate-500">Des cartes avec photo, une par type de client. Cliquez sur une photo pour la changer.</p>
+            </div>
+            <x-admin.text name="audience_eyebrow" label="Sur-titre" :value="$v['audience_eyebrow'] ?? ''" :max="60" />
+            <x-admin.text name="audience_title" label="Titre" help="vide = section masquée" :value="$v['audience_title'] ?? ''" />
+            <x-admin.text name="audience_lead" label="Texte" :value="$v['audience_lead'] ?? ''" :max="600" :rows="2" />
+            <x-admin.repeater name="audience_items" :items="old('audience_items', $v['audience_items'] ?? [])" view="admin.partials.item-audience" add-label="Ajouter une carte" />
         </section>
 
         <section id="poles" class="card space-y-5 p-5 sm:p-7">

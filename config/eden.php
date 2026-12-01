@@ -77,6 +77,20 @@ return [
             'hero_points' => ['Devis gratuit', 'Réponse sous 24 h'],
             'clients_title' => 'Ils nous font confiance',
             'clients_text' => 'Entreprises, écoles, restaurants…',
+            // Photos du bandeau (grande + petite)
+            'hero_image' => 'images/photos/accueil-reunion.jpg',
+            'hero_image_2' => 'images/photos/accueil-entrepreneuse.jpg',
+
+            // ─── « Pour qui ? » : profils de clients, avec photo ───
+            'audience_eyebrow' => 'Pour qui ?',
+            'audience_title' => 'Des solutions pensées pour votre activité',
+            'audience_lead' => "Commerce, restauration, entreprise ou projet personnel : nous partons de votre quotidien pour vous proposer l'outil ou la formation qui vous fera gagner du temps.",
+            'audience_items' => [
+                ['image' => 'images/photos/pour-commercants.jpg', 'title' => 'Commerçants & boutiques', 'text' => 'Suivez vos ventes et vos stocks sans effort, vendez en ligne et sur WhatsApp.', 'pole' => 'dashboards'],
+                ['image' => 'images/photos/pour-restaurants.jpg', 'title' => 'Restaurants & services', 'text' => 'Commande en ligne, caisse, livraisons : un outil complet, simple à utiliser.', 'pole' => 'web'],
+                ['image' => 'images/photos/pour-entreprises.jpg', 'title' => 'PME & organisations', 'text' => 'Applications métiers, tableaux de bord et formation de vos équipes.', 'pole' => 'web'],
+                ['image' => 'images/photos/pour-formation.jpg', 'title' => 'Étudiants & salariés', 'text' => 'Excel, Office, programmation : des formations pratiques, du débutant au confirmé.', 'pole' => 'formations'],
+            ],
 
             'services_eyebrow' => 'Nos expertises',
             'services_title' => 'Trois pôles, un seul partenaire pour digitaliser votre activité',

@@ -28,7 +28,18 @@ class Setting extends Model
             }
         });
 
-        return array_replace(config('eden.settings', []), $stored);
+        $defaults = config('eden.settings', []);
+        $values = array_replace($defaults, $stored);
+
+        // Groupes de textes (ex. « home ») : les nouvelles clés ajoutées dans config/eden.php
+        // s'affichent même si le groupe a déjà été enregistré au back-office.
+        foreach ($stored as $key => $value) {
+            if (is_array($value) && is_array($defaults[$key] ?? null) && ! array_is_list($defaults[$key])) {
+                $values[$key] = array_replace($defaults[$key], $value);
+            }
+        }
+
+        return $values;
     }
 
     public static function get(string $key, mixed $default = null): mixed

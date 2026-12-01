@@ -38,6 +38,7 @@ Route::middleware(['auth', 'auth.session'])->name('admin.')->group(function () {
     Route::get('demandes', [QuoteRequestController::class, 'index'])->name('quotes.index');
     Route::get('demandes/{quote}', [QuoteRequestController::class, 'show'])->name('quotes.show');
     Route::patch('demandes/{quote}', [QuoteRequestController::class, 'update'])->name('quotes.update');
+    Route::patch('demandes/{quote}/statut', [QuoteRequestController::class, 'status'])->name('quotes.status');
     Route::delete('demandes/{quote}', [QuoteRequestController::class, 'destroy'])->name('quotes.destroy');
 
     // Suivi commun (notes, relance, messages) des demandes et des inscriptions

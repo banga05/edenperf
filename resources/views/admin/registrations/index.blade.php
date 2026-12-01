@@ -12,7 +12,7 @@
     $dots = ['nouveau' => 'bg-accent-500', 'contacte' => 'bg-brand-600', 'confirme' => 'bg-violet-500', 'paye' => 'bg-green-600', 'attente' => 'bg-amber-500', 'annule' => 'bg-slate-400'];
     $base = array_filter(['formation' => $filters['training'], 'session' => $filters['session'], 'q' => $filters['search']]);
     $hasFilters = $filters['status'] || $filters['training'] || $filters['session'] || $filters['search'] || $filters['reminders'];
-    $initials = fn ($name) => collect(preg_split('/\s+/', trim($name)))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('');
+    $initials = fn ($name) => collect(preg_split('/\s+/', trim($name)))->filter(fn ($w) => preg_match('/^\p{L}/u', $w))->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('');
 @endphp
 <x-layouts.admin title="Inscriptions">
     <x-slot:header>

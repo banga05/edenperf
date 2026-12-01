@@ -472,3 +472,20 @@ document.querySelectorAll('form[data-dirty-form]').forEach((form) => {
         stars.addEventListener('change', (e) => paint(Number(e.target.value) || 0));
     }
 });
+
+// Bouton « Copier » (téléphone, e-mail…)
+document.querySelectorAll('[data-copy]').forEach((btn) => btn.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(btn.dataset.copy); } catch (e) { return; }
+    const original = btn.innerHTML;
+    btn.innerHTML = '<span class="text-[10px] font-semibold text-green-600">Copié</span>';
+    setTimeout(() => { btn.innerHTML = original; }, 1500);
+}));
+
+// Photo dans une liste éditable (ex. cartes « Pour qui ? ») : aperçu dans la même carte
+document.addEventListener('change', (e) => {
+    const input = e.target.closest('[data-item-file]');
+    const file = input?.files?.[0];
+    if (!file) return;
+    const img = input.closest('label')?.querySelector('[data-item-preview]');
+    if (img) { img.src = URL.createObjectURL(file); img.hidden = false; }
+});
