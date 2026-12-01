@@ -48,7 +48,7 @@
         <script type="application/ld+json">{!! json_encode($s, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
     @endforeach
 </head>
-<body class="flex min-h-screen flex-col">
+<body class="flex min-h-screen flex-col overflow-x-clip">
     <a href="#contenu" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:shadow">Aller au contenu</a>
 
     @include('partials.header')

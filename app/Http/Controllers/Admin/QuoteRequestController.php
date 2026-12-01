@@ -16,8 +16,10 @@ class QuoteRequestController extends Controller
         $status = $request->query('statut');
         $pole = $request->query('pole');
         $search = trim((string) $request->query('q'));
+        $reminders = $request->boolean('relances');
 
         $quotes = QuoteRequest::query()
+            ->when($reminders, fn ($q) => $q->withReminder())
             ->when($status && isset(QuoteRequest::STATUSES[$status]), fn ($q) => $q->where('status', $status))
             ->when($pole, fn ($q) => $q->where('pole', $pole))
             ->when($search !== '', function ($q) use ($search) {
@@ -32,25 +34,34 @@ class QuoteRequestController extends Controller
         return view('admin.quotes.index', [
             'quotes' => $quotes,
             'counts' => QuoteRequest::query()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
-            'filters' => compact('status', 'pole', 'search'),
+            'filters' => compact('status', 'pole', 'search', 'reminders'),
+            'reminderCount' => QuoteRequest::whereNotNull('remind_at')->count(),
         ]);
     }
 
     public function show(QuoteRequest $quote): View
     {
-        return view('admin.quotes.show', ['quote' => $quote]);
+        return view('admin.quotes.show', ['quote' => $quote->load('activities.user')]);
     }
 
     public function update(Request $request, QuoteRequest $quote): RedirectResponse
     {
         $data = $request->validate([
             'status' => ['required', Rule::in(array_keys(QuoteRequest::STATUSES))],
-            'notes' => ['nullable', 'string', 'max:10000'],
-        ], [], ['status' => 'statut', 'notes' => 'notes']);
+        ], [], ['status' => 'statut']);
+
+        $old = $quote->status;
+        if ($old === $data['status']) {
+            return back();
+        }
 
         $quote->update($data);
+        $quote->log('status', 'Statut : '.(QuoteRequest::STATUSES[$old] ?? $old).' → '.$quote->statusLabel().'.');
+        if (in_array($quote->status, QuoteRequest::FINAL_STATUSES, true)) {
+            $quote->clearReminder('Relance retirée (demande clôturée).');
+        }
 
-        return back()->with('success', 'Demande mise à jour.');
+        return back()->with('success', 'Statut mis à jour : '.$quote->statusLabel().'.');
     }
 
     public function destroy(QuoteRequest $quote): RedirectResponse

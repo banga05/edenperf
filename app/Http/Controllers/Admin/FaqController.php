@@ -17,9 +17,8 @@ class FaqController extends Controller
         $pole = $request->query('pole');
 
         return view('admin.faqs.index', [
+            // Toutes les questions : le filtre par pôle se fait dans la page (instantané)
             'faqs' => Faq::query()
-                ->when($pole === 'general', fn ($q) => $q->whereNull('pole'))
-                ->when($pole && $pole !== 'general', fn ($q) => $q->where('pole', $pole))
                 ->orderByRaw('pole is not null')->orderBy('pole')->orderBy('position')->orderBy('id')
                 ->get(),
             'pole' => $pole,

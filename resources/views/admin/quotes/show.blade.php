@@ -21,6 +21,8 @@
                 @endif
             </div>
 
+            <x-admin.follow-up.reminder :record="$quote" />
+
             {{-- Coordonnées + détails --}}
             <section class="card p-5 sm:p-7">
                 <h2 class="text-lg font-semibold">Informations</h2>
@@ -41,6 +43,10 @@
                 @endif
             </section>
 
+            <x-admin.follow-up.messages :record="$quote" :subject="'Votre demande — Eden Performances'" />
+
+            <x-admin.follow-up.timeline :record="$quote" />
+
             <details class="text-xs text-slate-500">
                 <summary class="cursor-pointer">Informations techniques</summary>
                 <p class="mt-2 break-all">Page d'origine : {{ $quote->source_url ?: '—' }}<br>IP : {{ $quote->ip ?: '—' }}<br>Navigateur : {{ $quote->user_agent ?: '—' }}</p>
@@ -48,7 +54,7 @@
         </div>
 
         {{-- Suivi --}}
-        <div class="space-y-6">
+        <div class="space-y-6 lg:sticky lg:top-6 lg:self-start">
             <form method="POST" action="{{ route('admin.quotes.update', $quote) }}" class="card space-y-5 p-5 sm:p-7" data-once>
                 @csrf
                 @method('PATCH')
@@ -64,12 +70,8 @@
                         @endforeach
                     </div>
                 </fieldset>
-                <div>
-                    <label for="notes" class="field-label">Notes internes</label>
-                    <textarea id="notes" name="notes" rows="5" class="field" placeholder="Ex. : rappelé le 02/12, attend le devis pour un site vitrine…">{{ old('notes', $quote->notes) }}</textarea>
-                    <p class="mt-1.5 text-xs text-slate-500">Visibles uniquement dans le back-office.</p>
-                </div>
-                <button type="submit" class="btn-primary w-full !py-3.5">Enregistrer</button>
+                <p class="text-xs text-slate-500">Chaque changement est noté dans l'historique. « Gagné » ou « Perdu » retire la relance prévue.</p>
+                <button type="submit" class="btn-primary w-full !py-3.5">Enregistrer le statut</button>
             </form>
 
             <div class="flex justify-end">

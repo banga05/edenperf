@@ -23,13 +23,17 @@ document.querySelectorAll('input[type="file"][data-preview]').forEach((input) =>
         if (img && file) {
             img.src = URL.createObjectURL(file);
             img.hidden = false;
+            const zone = input.closest('[data-dropzone]');
+            zone?.querySelector('[data-placeholder]')?.setAttribute('hidden', '');
+            zone?.querySelector('[data-change-hint]')?.removeAttribute('hidden');
         }
     });
 });
 
 // Anti double envoi
 document.querySelectorAll('form[data-once]').forEach((form) =>
-    form.addEventListener('submit', () => form.querySelectorAll('button[type="submit"]').forEach((b) => (b.disabled = true))),
+    // Désactivation différée : un bouton désactivé pendant l'envoi ne transmet plus sa valeur (ex. name="preset")
+    form.addEventListener('submit', () => setTimeout(() => form.querySelectorAll('button[type="submit"]').forEach((b) => (b.disabled = true)))),
 );
 
 // Listes éditables (offres, étapes, champs de formulaire, logos clients…)
@@ -140,4 +144,331 @@ document.querySelectorAll('[data-password-strength]').forEach((input) => {
         });
         label.textContent = v ? text + (score < 3 ? ' : mélangez majuscules, chiffres et symboles.' : '') : 'Utilisez des lettres, des chiffres et des symboles.';
     });
+});
+
+// Fiche demande / inscription : bouton « Reporter » de la relance
+document.querySelectorAll('[data-toggle-reminder]').forEach((btn) => {
+    const panel = btn.closest('section')?.querySelector('[data-reminder-form]');
+    btn.addEventListener('click', () => {
+        if (!panel) return;
+        panel.hidden = !panel.hidden;
+        btn.setAttribute('aria-expanded', String(!panel.hidden));
+        if (!panel.hidden) panel.querySelector('input')?.focus();
+    });
+});
+
+// Suppression d'une note en deux clics (sans boîte de dialogue)
+document.querySelectorAll('form[data-confirm-inline]').forEach((form) => {
+    const btn = form.querySelector('button');
+    const original = btn.textContent;
+    form.addEventListener('submit', (e) => {
+        if (form.dataset.armed) return;
+        e.preventDefault();
+        form.dataset.armed = '1';
+        btn.textContent = btn.dataset.confirmLabel || 'Confirmer ?';
+        btn.classList.add('!text-red-600', 'font-semibold');
+        setTimeout(() => {
+            delete form.dataset.armed;
+            btn.textContent = original;
+            btn.classList.remove('!text-red-600', 'font-semibold');
+        }, 4000);
+    });
+});
+
+// Messages tout prêts : choix du modèle, envoi WhatsApp / e-mail / copie, trace dans l'historique
+document.querySelectorAll('[data-messages]').forEach((box) => {
+    const data = box.querySelector('[data-templates]');
+    if (!data) return;
+    const templates = JSON.parse(data.textContent);
+    const textarea = box.querySelector('[data-message]');
+    const chips = box.querySelectorAll('[data-template]');
+    let current = 0;
+
+    chips.forEach((chip) => chip.addEventListener('click', () => {
+        current = Number(chip.dataset.template);
+        chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+        textarea.value = templates[current].text;
+    }));
+
+    const log = (channel) => {
+        const body = new FormData();
+        body.append('channel', channel);
+        body.append('label', templates[current].label);
+        fetch(box.dataset.log, {
+            method: 'POST',
+            body,
+            keepalive: true,
+            headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '', Accept: 'application/json' },
+        }).catch(() => {});
+    };
+
+    box.querySelectorAll('[data-send]').forEach((btn) => btn.addEventListener('click', async () => {
+        const channel = btn.dataset.send;
+        const text = textarea.value.trim();
+        if (!text) return textarea.focus();
+
+        if (channel === 'whatsapp') {
+            window.open(box.dataset.whatsapp + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
+        } else if (channel === 'email') {
+            window.location.href = 'mailto:' + box.dataset.email + '?subject=' + encodeURIComponent(box.dataset.subject) + '&body=' + encodeURIComponent(text);
+        } else {
+            try {
+                await navigator.clipboard.writeText(text);
+            } catch (e) {
+                textarea.select();
+                document.execCommand('copy');
+            }
+            const label = btn.querySelector('[data-copy-label]');
+            if (label) {
+                label.textContent = 'Copié !';
+                setTimeout(() => (label.textContent = 'Copier le texte'), 2000);
+            }
+        }
+        log(channel);
+    }));
+});
+
+// ─── Paramètres ───
+// Formulaire long : signale les modifications non enregistrées (et prévient avant de quitter la page)
+document.querySelectorAll('form[data-dirty-form]').forEach((form) => {
+    const dot = form.querySelector('[data-dirty-dot]');
+    const text = form.querySelector('[data-dirty-text]');
+    let dirty = false;
+    const mark = () => {
+        if (dirty) return;
+        dirty = true;
+        dot?.classList.replace('bg-slate-300', 'bg-accent-500');
+        if (text) {
+            text.textContent = 'Modifications non enregistrées';
+            text.classList.add('font-medium', 'text-ink');
+        }
+    };
+    form.addEventListener('input', mark);
+    form.addEventListener('change', mark);
+    form.addEventListener('click', (e) => { if (e.target.closest('[data-add], [data-remove], [data-up], [data-down]')) mark(); });
+    form.addEventListener('submit', () => { dirty = false; });
+    window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+    // Un champ obligatoire vide dans un bloc replié : on ouvre le bloc pour le montrer
+    form.addEventListener('invalid', (e) => { const d = e.target.closest('details'); if (d) d.open = true; }, true);
+});
+
+// Sommaire : met en évidence la section visible
+document.querySelectorAll('[data-settings-nav]').forEach((nav) => {
+    const links = new Map([...nav.querySelectorAll('[data-nav-link]')].map((a) => [a.dataset.navLink, a]));
+    const setActive = (id) => links.forEach((a, key) => {
+        a.toggleAttribute('data-active', key === id);
+        // Sommaire horizontal (téléphone) : garder l'onglet actif visible
+        if (key === id && nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: a.offsetLeft - nav.clientWidth / 2 + a.offsetWidth / 2, behavior: 'smooth' });
+    });
+    const observer = new IntersectionObserver((entries) => {
+        const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        if (visible) setActive(visible.target.id);
+    }, { rootMargin: '-15% 0px -70% 0px' });
+    document.querySelectorAll('[data-section]').forEach((s) => observer.observe(s));
+    setActive(location.hash.slice(1) || links.keys().next().value);
+});
+
+// Bouton « Tester » WhatsApp et « Ouvrir » des liens : suivent la saisie
+document.querySelectorAll('[data-whatsapp-input]').forEach((input) => {
+    const link = input.parentElement.querySelector('[data-whatsapp-test]');
+    input.addEventListener('input', () => { link.href = 'https://wa.me/' + input.value.replace(/\D/g, ''); });
+});
+document.querySelectorAll('[data-url-test]').forEach((link) => {
+    const input = link.parentElement.querySelector('input');
+    input.addEventListener('input', () => { link.href = input.value || '#'; });
+});
+
+// Chiffres clés : aperçu en direct
+document.querySelectorAll('[data-stat]').forEach((box) => {
+    const preview = document.querySelector(`[data-stat-preview="${box.dataset.stat}"]`);
+    box.querySelectorAll('[data-stat-input]').forEach((input) => input.addEventListener('input', () => {
+        const target = preview?.querySelector(`[data-p="${input.dataset.statInput}"]`);
+        // Même règle que Site::statSuffix() : espace insécable avant « ans », « % »…
+        if (target) target.textContent = input.dataset.statInput === 'suffix' && /^[\p{L}%]/u.test(input.value.trim()) ? ' ' + input.value.trim() : input.value;
+    }));
+});
+
+// Messages tout prêts : titre / type / extrait du bloc replié mis à jour pendant la saisie
+document.addEventListener('input', (e) => {
+    const input = e.target.closest('[data-tpl-input]');
+    if (!input) return;
+    const item = input.closest('[data-template-item]');
+    const kind = input.dataset.tplInput;
+    if (kind === 'title') item.querySelector('[data-tpl-title]').textContent = input.value || 'Nouveau modèle';
+    if (kind === 'text') item.querySelector('[data-tpl-excerpt]').textContent = input.value.replace(/\s+/g, ' ').slice(0, 110);
+});
+document.addEventListener('change', (e) => {
+    const select = e.target.closest('[data-tpl-input="for"]');
+    if (select) select.closest('[data-template-item]').querySelector('[data-tpl-for]').textContent = select.selectedOptions[0].textContent;
+});
+
+// Insertion d'un mot remplacé ({prenom}…) dans le dernier texte de message utilisé
+let lastVarTarget = null;
+document.addEventListener('focusin', (e) => { if (e.target.matches('[data-var-target]')) lastVarTarget = e.target; });
+document.querySelectorAll('[data-insert-var]').forEach((btn) => btn.addEventListener('click', () => {
+    const target = lastVarTarget && document.contains(lastVarTarget) ? lastVarTarget : null;
+    if (!target) {
+        btn.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-3px)' }, { transform: 'translateX(3px)' }, { transform: 'translateX(0)' }], 250);
+        return;
+    }
+    const { selectionStart: s, selectionEnd: end, value } = target;
+    target.value = value.slice(0, s) + btn.dataset.insertVar + value.slice(end);
+    target.focus();
+    target.selectionStart = target.selectionEnd = s + btn.dataset.insertVar.length;
+    target.dispatchEvent(new Event('input', { bubbles: true }));
+}));
+
+// Zone image : glisser-déposer un fichier
+document.querySelectorAll('[data-dropzone]').forEach((zone) => {
+    const input = zone.querySelector('input[type="file"]');
+    ['dragenter', 'dragover'].forEach((ev) => zone.addEventListener(ev, (e) => { e.preventDefault(); zone.setAttribute('data-drag', ''); }));
+    ['dragleave', 'drop'].forEach((ev) => zone.addEventListener(ev, () => zone.removeAttribute('data-drag')));
+    zone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        if (!e.dataTransfer?.files?.length) return;
+        input.files = e.dataTransfer.files;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+});
+
+// Compteur de caractères (data-count = longueur conseillée)
+document.querySelectorAll('[data-count]').forEach((field) => {
+    const advised = Number(field.dataset.count);
+    const counter = document.createElement('span');
+    counter.className = 'mt-1 block text-right text-xs tabular-nums';
+    field.insertAdjacentElement('afterend', counter);
+    const update = () => {
+        const n = field.value.length;
+        counter.textContent = n + ' / ' + advised + (n > advised ? ' : un peu long, Google risque de couper' : '');
+        counter.className = 'mt-1 block text-right text-xs tabular-nums ' + (n > advised ? 'text-amber-600' : 'text-slate-400');
+    };
+    field.addEventListener('input', update);
+    update();
+});
+
+// Aperçu Google (titre, adresse, description) mis à jour pendant la saisie
+document.querySelectorAll('[data-seo-preview]').forEach((preview) => {
+    const form = preview.closest('form');
+    const field = (name) => form.querySelector(`[name="${name}"]`);
+    const title = field('meta_title');
+    const desc = field('meta_description');
+    const srcTitle = field(preview.dataset.titleSource);
+    const srcDesc = field(preview.dataset.descSource);
+    const slug = form.querySelector('[data-seo-slug]');
+    const update = () => {
+        preview.querySelector('[data-seo-title]').textContent = title?.value || srcTitle?.value || 'Titre de la page';
+        preview.querySelector('[data-seo-desc]').textContent = desc?.value || srcDesc?.value || 'Description de la page…';
+        const url = preview.querySelector('[data-seo-url]');
+        if (url && slug) url.textContent = slug.value || '…';
+    };
+    [title, desc, srcTitle, srcDesc, slug].forEach((el) => el?.addEventListener('input', update));
+    update();
+});
+
+// Listes : recherche instantanée + filtres en pastilles
+document.querySelectorAll('[data-list-tools]').forEach((tools) => {
+    const search = tools.querySelector('[data-list-search]');
+    const chips = tools.querySelectorAll('[data-list-filter]');
+    const scope = tools.parentElement;
+    const items = scope.querySelectorAll('[data-search]');
+    const empty = scope.querySelector('[data-list-empty]');
+    let filter = chips[0]?.dataset.listFilter ?? '';
+    const norm = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const apply = () => {
+        const q = norm(search?.value.trim() ?? '');
+        let shown = 0;
+        items.forEach((el) => {
+            const okText = !q || norm(el.dataset.search).includes(q);
+            const okFilter = !filter || (el.dataset.filter ?? '').split(' ').includes(filter);
+            el.hidden = !(okText && okFilter);
+            if (!el.hidden) shown++;
+        });
+        // Groupes (ex. FAQ par pôle) : masqués s'ils n'ont plus d'élément visible
+        scope.querySelectorAll('[data-list-group]').forEach((g) => { g.hidden = !g.querySelector('[data-search]:not([hidden])'); });
+        if (empty) empty.hidden = shown > 0;
+    };
+    search?.addEventListener('input', apply);
+    chips.forEach((chip) => chip.addEventListener('click', () => {
+        filter = chip.dataset.listFilter;
+        chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+        apply();
+    }));
+    // Filtre présélectionné par l'adresse (ex. FAQ d'un pôle)
+    const pre = scope.querySelector('[data-preselect-filter]')?.dataset.preselectFilter;
+    [...chips].find((c) => c.dataset.listFilter === pre)?.click();
+});
+
+// Article : la date de programmation n'apparaît que pour « Programmer »
+document.querySelectorAll('[data-status-radio]').forEach((radio) => radio.addEventListener('change', () => {
+    document.querySelectorAll('[data-show-if-status]').forEach((el) => { el.hidden = el.dataset.showIfStatus !== radio.value; });
+}));
+
+// Éditeur d'article : barre de mise en forme (Markdown) + nombre de mots
+document.querySelectorAll('[data-md-editor]').forEach((editor) => {
+    const area = editor.querySelector('[data-md-target]');
+    const words = editor.querySelector('[data-md-words]');
+    const countWords = () => {
+        const n = (area.value.match(/[\p{L}\p{N}']+/gu) || []).length;
+        if (words) words.textContent = n + ' mot' + (n > 1 ? 's' : '') + ' · ' + Math.max(1, Math.round(n / 200)) + ' min';
+    };
+    const lineStart = (pos) => area.value.lastIndexOf('\n', pos - 1) + 1;
+    const replace = (start, end, text, selStart, selEnd) => {
+        area.setRangeText(text, start, end, 'end');
+        area.focus();
+        if (selStart !== undefined) area.setSelectionRange(selStart, selEnd);
+        area.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    editor.querySelectorAll('[data-md]').forEach((btn) => btn.addEventListener('click', () => {
+        const { selectionStart: s, selectionEnd: e } = area;
+        const sel = area.value.slice(s, e);
+        const cmd = btn.dataset.md;
+        if (cmd === 'bold' || cmd === 'italic') {
+            const mark = cmd === 'bold' ? '**' : '*';
+            const text = sel || (cmd === 'bold' ? 'texte en gras' : 'texte en italique');
+            replace(s, e, mark + text + mark, s + mark.length, s + mark.length + text.length);
+        } else if (cmd === 'link') {
+            const text = sel || 'texte du lien';
+            replace(s, e, '[' + text + '](https://)', s + text.length + 3, s + text.length + 11);
+        } else {
+            // Préfixe de ligne(s) : ## , ### , - , 1. , >
+            const prefix = { h2: '## ', h3: '### ', ul: '- ', ol: '1. ', quote: '> ' }[cmd];
+            const from = lineStart(s);
+            const block = area.value.slice(from, e);
+            const lines = block.split('\n').map((l, i) => (cmd === 'ol' ? (i + 1) + '. ' : prefix) + l.replace(/^(#{2,3} |- |\d+\. |> )/, ''));
+            const out = lines.join('\n');
+            replace(from, e, out, from + out.length, from + out.length);
+        }
+    }));
+    area.addEventListener('input', countWords);
+    countWords();
+});
+
+// Aperçu en direct (témoignage) : textes et étoiles suivent la saisie
+document.querySelectorAll('form[data-dirty-form]').forEach((form) => {
+    const live = form.querySelectorAll('[data-live-text]');
+    if (live.length) {
+        form.addEventListener('input', () => live.forEach((el) => {
+            const field = form.querySelector(`[name="${el.dataset.liveText}"]`);
+            if (field) el.textContent = field.value.trim() || el.dataset.default;
+        }));
+        // Initiales de l'avatar (quand il n'y a pas de logo)
+        const avatar = form.querySelector('[data-preview-avatar]');
+        const name = form.querySelector('[name="name"]');
+        name?.addEventListener('input', () => {
+            if (!avatar || avatar.querySelector('img')) return;
+            avatar.textContent = name.value.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join('') || '?';
+        });
+    }
+    const stars = form.querySelector('[data-star-input]');
+    if (stars) {
+        const paint = (n) => {
+            stars.querySelectorAll('[data-star]').forEach((s) => {
+                const on = Number(s.dataset.star) <= n;
+                s.classList.toggle('text-accent-500', on);
+                s.classList.toggle('text-slate-200', !on);
+            });
+            form.querySelectorAll('[data-preview-stars] svg').forEach((s, i) => s.classList.toggle('text-slate-200', i >= n));
+        };
+        stars.addEventListener('change', (e) => paint(Number(e.target.value) || 0));
+    }
 });

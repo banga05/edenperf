@@ -8,15 +8,17 @@
 
     {{-- Filtres par statut --}}
     <div class="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
-        <a href="{{ route('admin.quotes.index', array_filter(['pole' => $filters['pole'], 'q' => $filters['search']])) }}" @class(['shrink-0 rounded-full px-4 py-2 text-sm font-medium ring-1 ring-inset', 'bg-brand-950 text-white ring-brand-950' => ! $filters['status'], 'bg-white text-slate-700 ring-slate-200 hover:bg-slate-50' => $filters['status']])>Toutes <span class="opacity-60">{{ $counts->sum() }}</span></a>
+        <a href="{{ route('admin.quotes.index', array_filter(['pole' => $filters['pole'], 'q' => $filters['search']])) }}" @class(['shrink-0 rounded-full px-4 py-2 text-sm font-medium ring-1 ring-inset', 'bg-brand-950 text-white ring-brand-950' => ! $filters['status'] && ! $filters['reminders'], 'bg-white text-slate-700 ring-slate-200 hover:bg-slate-50' => $filters['status'] || $filters['reminders']])>Toutes <span class="opacity-60">{{ $counts->sum() }}</span></a>
         @foreach (\App\Models\QuoteRequest::STATUSES as $key => $label)
             <a href="{{ route('admin.quotes.index', array_filter(['statut' => $key, 'pole' => $filters['pole'], 'q' => $filters['search']])) }}" @class(['shrink-0 rounded-full px-4 py-2 text-sm font-medium ring-1 ring-inset', 'bg-brand-950 text-white ring-brand-950' => $filters['status'] === $key, 'bg-white text-slate-700 ring-slate-200 hover:bg-slate-50' => $filters['status'] !== $key])>{{ $label }} <span class="opacity-60">{{ $counts[$key] ?? 0 }}</span></a>
         @endforeach
+        <a href="{{ route('admin.quotes.index', ['relances' => 1]) }}" @class(['flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium ring-1 ring-inset', 'bg-amber-500 text-white ring-amber-500' => $filters['reminders'], 'bg-white text-amber-700 ring-amber-200 hover:bg-amber-50' => ! $filters['reminders']])><x-icon name="bell" class="size-4" /> Relances <span class="opacity-70">{{ $reminderCount }}</span></a>
     </div>
 
     {{-- Recherche + pôle --}}
     <form method="GET" class="mb-6 flex flex-col gap-3 sm:flex-row">
         @if ($filters['status'])<input type="hidden" name="statut" value="{{ $filters['status'] }}">@endif
+        @if ($filters['reminders'])<input type="hidden" name="relances" value="1">@endif
         <div class="relative flex-1">
             <x-icon name="search" class="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-slate-400" />
             <input type="search" name="q" value="{{ $filters['search'] }}" placeholder="Nom, téléphone, e-mail, entreprise…" class="field !pl-12">
@@ -45,6 +47,7 @@
                         <tr class="hover:bg-slate-50">
                             <td class="px-5 py-4">
                                 <a href="{{ route('admin.quotes.show', $quote) }}" class="font-medium text-ink hover:text-brand-700">{{ $quote->name }}</a>
+                                <x-admin.reminder-chip :record="$quote" class="ml-1" />
                                 <span class="block text-slate-500">{{ $quote->phone }}@if ($quote->company) · {{ $quote->company }}@endif</span>
                             </td>
                             <td class="px-5 py-4 text-slate-700">{{ $quote->poleLabel() }}</td>
@@ -65,6 +68,7 @@
                         <span class="min-w-0">
                             <span class="block truncate font-semibold text-ink">{{ $quote->name }}</span>
                             <span class="block text-sm text-slate-500">{{ $quote->phone }}</span>
+                            <x-admin.reminder-chip :record="$quote" class="mt-1.5" />
                         </span>
                         <x-admin.status-badge :status="$quote->status" />
                     </div>

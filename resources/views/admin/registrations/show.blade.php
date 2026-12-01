@@ -21,6 +21,8 @@
                 @endif
             </div>
 
+            <x-admin.follow-up.reminder :record="$r" />
+
             <section class="card p-5 sm:p-7">
                 <h2 class="text-lg font-semibold">Informations</h2>
                 <dl class="mt-4 grid gap-x-6 gap-y-4 text-sm sm:grid-cols-2">
@@ -38,9 +40,13 @@
                     </div>
                 @endif
             </section>
+
+            <x-admin.follow-up.messages :record="$r" :subject="'Votre inscription — '.$r->training->title" />
+
+            <x-admin.follow-up.timeline :record="$r" received="Inscription reçue via le site" />
         </div>
 
-        <div class="space-y-6">
+        <div class="space-y-6 lg:sticky lg:top-6 lg:self-start">
             <form method="POST" action="{{ route('admin.registrations.update', $r) }}" class="card space-y-5 p-5 sm:p-7" data-once>
                 @csrf
                 @method('PATCH')
@@ -64,8 +70,7 @@
                         </select></label>
                     <label class="block"><span class="field-label">Pers.</span><input type="number" name="participants" min="1" max="50" class="field text-center" value="{{ old('participants', $r->participants) }}"></label>
                 </div>
-                <label class="block"><span class="field-label">Notes internes</span>
-                    <textarea name="notes" rows="4" class="field" placeholder="Ex. : acompte reçu par Wave le 03/12…">{{ old('notes', $r->notes) }}</textarea></label>
+                <p class="text-xs text-slate-500">Chaque changement est noté dans l'historique. « Payée » ou « Annulée » retire la relance prévue.</p>
                 <button type="submit" class="btn-primary w-full !py-3.5">Enregistrer</button>
             </form>
             <div class="flex justify-end">

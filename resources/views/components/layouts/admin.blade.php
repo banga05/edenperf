@@ -34,6 +34,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title }} · Back-office Eden Performances</title>
     <meta name="theme-color" content="#061131">
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">

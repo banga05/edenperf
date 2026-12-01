@@ -1,106 +1,90 @@
 @php $editing = $project->exists; @endphp
 <x-layouts.admin :title="$editing ? $project->title : 'Nouvelle réalisation'">
     <x-slot:header>
-        <div>
+        <div class="min-w-0">
             <a href="{{ route('admin.projects.index') }}" class="text-sm text-slate-500 hover:text-brand-700">← Réalisations</a>
-            <h1 class="mt-2 text-2xl font-semibold sm:text-3xl">{{ $editing ? 'Modifier la réalisation' : 'Nouvelle réalisation' }}</h1>
+            <h1 class="mt-2 text-2xl font-semibold sm:text-3xl">{{ $editing ? $project->title : 'Nouvelle réalisation' }}</h1>
         </div>
         @if ($editing && $project->is_published)
-            <a href="{{ route('projects.show', $project) }}" target="_blank" class="btn-outline">Voir sur le site <x-icon name="external" class="size-4" /></a>
+            <a href="{{ route('projects.show', $project) }}" target="_blank" class="btn-outline"><x-icon name="external" class="size-4" /> Voir sur le site</a>
         @endif
     </x-slot:header>
 
-    <form method="POST" enctype="multipart/form-data" action="{{ $editing ? route('admin.projects.update', $project) : route('admin.projects.store') }}" class="grid gap-6 lg:grid-cols-[1.6fr_1fr]" data-once>
+    <form method="POST" enctype="multipart/form-data" action="{{ $editing ? route('admin.projects.update', $project) : route('admin.projects.store') }}" class="grid gap-6 lg:grid-cols-[1fr_21rem]" data-once data-dirty-form>
         @csrf
         @if ($editing) @method('PUT') @endif
 
-        <div class="space-y-6">
-            <section class="card space-y-5 p-5 sm:p-7">
-                <div>
-                    <label for="title" class="field-label">Titre *</label>
-                    <input id="title" name="title" class="field" value="{{ old('title', $project->title) }}" required placeholder="Ex. : Restaurant Chez Sarah : un système complet de commande en ligne">
+        <div class="min-w-0 space-y-6">
+            <x-admin.section title="Le projet" icon="briefcase" intro="Ce qui s'affiche sur la carte du portfolio.">
+                <label class="block"><span class="field-label">Titre *</span>
+                    <input name="title" class="field !text-lg font-semibold" value="{{ old('title', $project->title) }}" required maxlength="200" placeholder="Ex. : Restaurant Chez Sarah : un système complet de commande en ligne">
+                    @error('title') <span class="field-error block">{{ $message }}</span> @enderror</label>
+                <div class="grid gap-5 sm:grid-cols-2">
+                    <label class="block"><span class="field-label">Client</span>
+                        <input name="client" class="field" value="{{ old('client', $project->client) }}" placeholder="Ex. : Restaurant Chez Sarah"></label>
+                    <label class="block"><span class="field-label">Site en ligne <span class="font-normal text-slate-500">(facultatif)</span></span>
+                        <input name="url" type="url" class="field" value="{{ old('url', $project->url) }}" placeholder="https://…">
+                        @error('url') <span class="field-error block">{{ $message }}</span> @enderror</label>
+                </div>
+                <label class="block"><span class="field-label">Résumé *</span>
+                    <textarea name="summary" rows="3" class="field" maxlength="500" required data-count="200" placeholder="En 1 à 2 phrases : le besoin du client et ce que vous avez livré.">{{ old('summary', $project->summary) }}</textarea>
+                    @error('summary') <span class="field-error block">{{ $message }}</span> @enderror</label>
+            </x-admin.section>
+
+            <x-admin.section title="L'étude de cas" icon="book" intro="Le récit complet, affiché sur la page du projet.">
+                <textarea name="body" rows="14" class="field font-mono !text-sm !leading-relaxed" placeholder="## Le besoin&#10;…&#10;&#10;## La solution&#10;…&#10;&#10;## Les résultats&#10;…">{{ old('body', $project->body) }}</textarea>
+                <div class="flex flex-wrap gap-x-5 gap-y-1 rounded-xl bg-slate-50 px-4 py-3 text-xs text-slate-600">
+                    <span><code class="font-semibold">## Titre</code> partie</span>
+                    <span><code class="font-semibold">- point</code> liste</span>
+                    <span><code class="font-semibold">**gras**</code></span>
+                    <span><code class="font-semibold">[texte](https://…)</code> lien</span>
                 </div>
                 <div class="grid gap-5 sm:grid-cols-2">
-                    <div>
-                        <label for="client" class="field-label">Client</label>
-                        <input id="client" name="client" class="field" value="{{ old('client', $project->client) }}">
-                    </div>
-                    <div>
-                        <label for="url" class="field-label">Adresse du site (facultatif)</label>
-                        <input id="url" name="url" type="url" class="field" value="{{ old('url', $project->url) }}" placeholder="https://…">
-                    </div>
+                    <label class="block"><span class="field-label">Fonctionnalités <span class="font-normal text-slate-500">(une par ligne)</span></span>
+                        <textarea name="features_text" rows="6" class="field" placeholder="Commande en ligne&#10;Caisse&#10;Écran cuisine">{{ old('features_text', implode("\n", $project->features ?? [])) }}</textarea></label>
+                    <label class="block"><span class="field-label">Étiquettes <span class="font-normal text-slate-500">(séparées par des virgules)</span></span>
+                        <input name="tags_text" class="field" value="{{ old('tags_text', implode(', ', $project->tags ?? [])) }}" placeholder="Laravel, Commande en ligne">
+                        <span class="mt-1.5 block text-xs text-slate-500">Petites pastilles affichées sous le titre.</span></label>
                 </div>
-                <div>
-                    <label for="summary" class="field-label">Résumé * <span class="font-normal text-slate-500">(1 à 2 phrases, affiché sur les cartes)</span></label>
-                    <textarea id="summary" name="summary" rows="3" class="field" maxlength="500" required>{{ old('summary', $project->summary) }}</textarea>
-                </div>
-                <div>
-                    <label for="body" class="field-label">Texte de l'étude de cas</label>
-                    <textarea id="body" name="body" rows="16" class="field font-mono !text-sm">{{ old('body', $project->body) }}</textarea>
-                    <p class="mt-1.5 text-xs leading-relaxed text-slate-500">Mise en forme simple : <code>## Titre de partie</code> sur une ligne, <code>- élément</code> pour une liste, <code>**gras**</code>, <code>[texte du lien](https://…)</code>.</p>
-                </div>
-                <div class="grid gap-5 sm:grid-cols-2">
-                    <div>
-                        <label for="features_text" class="field-label">Fonctionnalités <span class="font-normal text-slate-500">(une par ligne)</span></label>
-                        <textarea id="features_text" name="features_text" rows="6" class="field">{{ old('features_text', implode("\n", $project->features ?? [])) }}</textarea>
-                    </div>
-                    <div>
-                        <label for="tags_text" class="field-label">Étiquettes <span class="font-normal text-slate-500">(séparées par des virgules)</span></label>
-                        <input id="tags_text" name="tags_text" class="field" value="{{ old('tags_text', implode(', ', $project->tags ?? [])) }}" placeholder="Laravel, Commande en ligne">
-                    </div>
-                </div>
-            </section>
+            </x-admin.section>
         </div>
 
-        <div class="space-y-6">
-            <section class="card space-y-4 p-5 sm:p-6">
-                <h2 class="font-semibold">Publication</h2>
-                <x-admin.toggle name="is_published" :checked="old('is_published', $project->is_published)" label="Visible sur le site" />
-                <x-admin.toggle name="is_featured" :checked="old('is_featured', $project->is_featured)" label="Réalisation phare" help="Mise en avant sur la page d'accueil." />
-                <div class="grid grid-cols-2 gap-4">
-                    <div>
-                        <label for="pole" class="field-label">Pôle</label>
-                        <select id="pole" name="pole" class="field">
-                            <option value="">—</option>
-                            @foreach (\App\Support\Poles::all() as $key => $p)<option value="{{ $key }}" @selected(old('pole', $project->pole) === $key)>{{ $p['short'] }}</option>@endforeach
-                        </select>
-                    </div>
-                    <div>
-                        <label for="year" class="field-label">Année</label>
-                        <input id="year" name="year" type="number" inputmode="numeric" class="field" value="{{ old('year', $project->year) }}" placeholder="{{ date('Y') }}">
-                    </div>
-                    <div>
-                        <label for="position" class="field-label">Ordre</label>
-                        <input id="position" name="position" type="number" inputmode="numeric" class="field" value="{{ old('position', $project->position ?? 0) }}">
-                    </div>
-                    <div>
-                        <label for="slug" class="field-label">Adresse</label>
-                        <input id="slug" name="slug" class="field" value="{{ old('slug', $project->slug) }}" placeholder="auto">
-                    </div>
+        <div class="min-w-0 space-y-6">
+            <x-admin.section title="Publication" icon="eye">
+                <x-admin.toggle name="is_published" :checked="(bool) old('is_published', $project->is_published)" label="Visible sur le site" />
+                <x-admin.toggle name="is_featured" :checked="(bool) old('is_featured', $project->is_featured)" label="Réalisation phare" help="Mise en avant sur la page d'accueil." />
+                <div class="grid grid-cols-2 gap-3">
+                    <label class="col-span-2 block"><span class="field-label">Pôle</span>
+                        <select name="pole" class="field">
+                            <option value="">Général</option>
+                            @foreach (\App\Support\Poles::all() as $key => $p)<option value="{{ $key }}" @selected(old('pole', $project->pole) === $key)>{{ $p['name'] }}</option>@endforeach
+                        </select></label>
+                    <label class="block"><span class="field-label">Année</span>
+                        <input name="year" type="number" inputmode="numeric" class="field" value="{{ old('year', $project->year) }}" placeholder="{{ date('Y') }}"></label>
+                    <label class="block"><span class="field-label">Ordre</span>
+                        <input name="position" type="number" inputmode="numeric" class="field" value="{{ old('position', $project->position ?? 0) }}"></label>
                 </div>
-            </section>
+                <x-admin.slug-field prefix="/realisations/" :value="$project->slug" help="Vide : créée à partir du titre." />
+            </x-admin.section>
 
-            <section class="card space-y-5 p-5 sm:p-6">
-                <h2 class="font-semibold">Images</h2>
-                @foreach (['cover' => 'Image principale (capture d\'écran)', 'cover_mobile' => 'Image secondaire (facultatif)'] as $field => $label)
-                    <div>
-                        <label for="{{ $field }}_file" class="field-label">{{ $label }}</label>
-                        <img id="{{ $field }}-preview" src="{{ \App\Support\Media::url($project->$field) }}" alt="" @if (! $project->$field) hidden @endif class="mb-3 aspect-[16/9] w-full rounded-xl border border-slate-200 object-cover object-top">
-                        <input id="{{ $field }}_file" name="{{ $field }}_file" type="file" accept="image/jpeg,image/png,image/webp" data-preview="{{ $field }}-preview" class="block w-full text-sm text-slate-600 file:mr-3 file:rounded-full file:border-0 file:bg-brand-50 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-brand-700 hover:file:bg-brand-100">
-                    </div>
-                @endforeach
-                <p class="text-xs text-slate-500">JPG, PNG ou WebP, 5 Mo maximum. Format conseillé : paysage 16/9.</p>
-            </section>
-
-            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <button type="submit" class="btn-primary !py-3.5 sm:!px-8">{{ $editing ? 'Enregistrer' : 'Créer la réalisation' }}</button>
-            </div>
+            <x-admin.section title="Images" icon="sparkles" accent>
+                <x-admin.image-field name="cover_file" :current="\App\Support\Media::url($project->cover)" label="Image principale (capture d'écran)" fit="object-cover object-top" help="Paysage 16/9, 5 Mo max." />
+                <x-admin.image-field name="cover_mobile_file" :current="\App\Support\Media::url($project->cover_mobile)" label="Image secondaire (facultatif)" fit="object-cover object-top" help="Ex. : version téléphone." />
+            </x-admin.section>
         </div>
+
+        <x-admin.save-bar :label="$editing ? 'Enregistrer' : 'Créer la réalisation'" :back="route('admin.projects.index')" />
     </form>
 
     @if ($editing)
-        <div class="mt-8 flex justify-end border-t border-slate-200 pt-6">
-            <x-admin.delete-button :action="route('admin.projects.destroy', $project)" label="Supprimer la réalisation" />
+        <div class="mt-10 mb-24 flex flex-col gap-3 rounded-3xl border border-red-100 bg-red-50/40 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <p class="font-semibold text-red-800">Supprimer la réalisation</p>
+                <p class="text-sm text-red-700/80">Pour la retirer du site sans la perdre, désactivez « Visible sur le site ».</p>
+            </div>
+            <x-admin.delete-button :action="route('admin.projects.destroy', $project)" label="Supprimer" />
         </div>
+    @else
+        <div class="h-24"></div>
     @endif
 </x-layouts.admin>

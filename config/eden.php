@@ -32,6 +32,19 @@ return [
         'ninea' => '008722911',
         'founded_year' => 2021,
 
+        // ─── Messages tout prêts (fiches demande / inscription du back-office) ───
+        // « for » : devis, inscription ou tous. Variables : {prenom} {nom} {structure}
+        // {sujet} (pôle ou formation) {session} {telephone} {adresse} {site} {signature}
+        'message_templates' => [
+            ['for' => 'devis', 'label' => 'Premier contact', 'text' => "Bonjour {prenom},\n\nIci Eden Performances. Merci pour votre demande concernant « {sujet} ».\nSeriez-vous disponible pour un court échange afin de préciser votre besoin ? Dites-moi le moment qui vous arrange.\n\n{signature}"],
+            ['for' => 'devis', 'label' => 'Pas de réponse', 'text' => "Bonjour {prenom},\n\nJ'ai essayé de vous joindre au sujet de votre demande « {sujet} ». Vous pouvez me répondre ici dès que vous êtes disponible.\n\n{signature}"],
+            ['for' => 'devis', 'label' => 'Devis envoyé', 'text' => "Bonjour {prenom},\n\nJe vous ai transmis notre proposition pour « {sujet} ». N'hésitez pas si vous avez des questions : nous pouvons en parler par téléphone ou ici sur WhatsApp.\n\n{signature}"],
+            ['for' => 'devis', 'label' => 'Relance du devis', 'text' => "Bonjour {prenom},\n\nJe reviens vers vous au sujet de notre proposition pour « {sujet} ». Avez-vous pu la consulter ? Je reste disponible pour l'adapter à votre besoin ou à votre budget.\n\n{signature}"],
+            ['for' => 'inscription', 'label' => "Confirmation d'inscription", 'text' => "Bonjour {prenom},\n\nVotre inscription à la formation « {sujet} » ({session}) est bien enregistrée. Pour la confirmer définitivement, pouvons-nous convenir des modalités de règlement ?\n\n{signature}"],
+            ['for' => 'inscription', 'label' => 'Rappel avant la session', 'text' => "Bonjour {prenom},\n\nPetit rappel : la formation « {sujet} » a lieu {session}.\nAdresse : {adresse}.\nÀ très bientôt !\n\n{signature}"],
+            ['for' => 'inscription', 'label' => "Liste d'attente", 'text' => "Bonjour {prenom},\n\nLa session de la formation « {sujet} » est complète. Vous êtes sur liste d'attente : nous vous prévenons dès qu'une place se libère ou qu'une nouvelle date est fixée.\n\n{signature}"],
+        ],
+
         // Logos clients affichés dans « Ils nous font confiance »
         'clients' => [
             ['name' => 'Restaurant Chez Sarah', 'logo' => 'images/clients/chez-sarah.png'],

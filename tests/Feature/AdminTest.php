@@ -81,10 +81,10 @@ class AdminTest extends TestCase
         $quote = QuoteRequest::create(['pole' => 'web', 'name' => 'Awa', 'phone' => '771234567']);
         $this->actingAs($this->admin);
 
-        $this->patch("/admin/demandes/{$quote->id}", ['status' => 'devis_envoye', 'notes' => 'Devis envoyé par WhatsApp'])
+        $this->patch("/admin/demandes/{$quote->id}", ['status' => 'devis_envoye'])
             ->assertSessionHasNoErrors();
         $this->assertSame('devis_envoye', $quote->fresh()->status);
-        $this->assertSame('Devis envoyé par WhatsApp', $quote->fresh()->notes);
+        $this->assertSame('Statut : Nouveau → Devis envoyé.', $quote->activities()->first()->body);
 
         $this->patch("/admin/demandes/{$quote->id}", ['status' => 'inconnu'])->assertSessionHasErrors('status');
 

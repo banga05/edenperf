@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AccountController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FaqController;
+use App\Http\Controllers\Admin\FollowUpController;
 use App\Http\Controllers\Admin\PageContentController;
 use App\Http\Controllers\Admin\PoleController;
 use App\Http\Controllers\Admin\PostCategoryController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\TestimonialController;
 use App\Http\Controllers\Admin\TrainingController;
 use App\Http\Controllers\Admin\TrainingSessionController;
+use App\Http\Controllers\Admin\VisibilityController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -38,6 +40,16 @@ Route::middleware(['auth', 'auth.session'])->name('admin.')->group(function () {
     Route::patch('demandes/{quote}', [QuoteRequestController::class, 'update'])->name('quotes.update');
     Route::delete('demandes/{quote}', [QuoteRequestController::class, 'destroy'])->name('quotes.destroy');
 
+    // Suivi commun (notes, relance, messages) des demandes et des inscriptions
+    Route::prefix('suivi/{type}/{id}')->whereIn('type', ['demandes', 'inscriptions'])->whereNumber('id')
+        ->name('follow-up.')->controller(FollowUpController::class)->group(function () {
+            Route::post('notes', 'note')->name('note');
+            Route::delete('notes/{activity}', 'destroyNote')->name('note.destroy');
+            Route::put('relance', 'remind')->name('remind');
+            Route::delete('relance', 'done')->name('done');
+            Route::post('message', 'message')->name('message');
+        });
+
     Route::resource('formations', TrainingController::class)->except('show')
         ->parameters(['formations' => 'training'])->names('trainings');
     Route::post('formations/{training}/sessions', [TrainingSessionController::class, 'store'])->name('sessions.store');
@@ -48,7 +60,12 @@ Route::middleware(['auth', 'auth.session'])->name('admin.')->group(function () {
     Route::get('inscriptions', [RegistrationController::class, 'index'])->name('registrations.index');
     Route::get('inscriptions/{registration}', [RegistrationController::class, 'show'])->name('registrations.show');
     Route::patch('inscriptions/{registration}', [RegistrationController::class, 'update'])->name('registrations.update');
+    Route::patch('inscriptions/{registration}/statut', [RegistrationController::class, 'status'])->name('registrations.status');
     Route::delete('inscriptions/{registration}', [RegistrationController::class, 'destroy'])->name('registrations.destroy');
+
+    // Interrupteur « En ligne / Masqué » depuis les listes
+    Route::patch('visibilite/{type}/{id}', VisibilityController::class)
+        ->whereIn('type', array_keys(VisibilityController::TYPES))->whereNumber('id')->name('visibility');
 
     Route::resource('poles', PoleController::class)->except('show')->names('poles');
 

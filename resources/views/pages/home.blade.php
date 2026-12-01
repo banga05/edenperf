@@ -80,7 +80,7 @@
                     <div class="reveal flex flex-col items-start gap-4 border-slate-100 p-6 sm:flex-row sm:items-center sm:p-8 [&:nth-child(odd)]:border-r lg:border-r lg:last:border-r-0 [&:nth-child(-n+2)]:border-b lg:[&:nth-child(-n+2)]:border-b-0" style="--delay: {{ $i * 80 }}ms">
                         <span class="{{ $i % 2 ? 'icon-tile-accent' : 'icon-tile' }}"><x-icon :name="$statIcons[$i] ?? 'check'" class="size-6" /></span>
                         <span class="flex flex-col">
-                            <dd class="font-display text-3xl font-semibold text-ink sm:text-4xl">{{ $stat['value'] }}<span class="text-accent-500">{{ $stat['suffix'] }}</span></dd>
+                            <dd class="font-display text-3xl font-semibold text-ink sm:text-4xl">{{ $stat['value'] }}<span class="text-accent-500">{{ \App\Support\Site::statSuffix($stat['suffix'] ?? '') }}</span></dd>
                             <dt class="order-first text-sm text-slate-500 sm:order-last">{{ $stat['label'] }}</dt>
                         </span>
                     </div>

@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasFollowUp;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Registration extends Model
 {
+    use HasFollowUp;
+
     public const STATUSES = [
         'nouveau' => 'Nouvelle',
         'contacte' => 'Contacté',
@@ -15,6 +18,15 @@ class Registration extends Model
         'attente' => "Liste d'attente",
         'annule' => 'Annulée',
     ];
+
+    /** Statuts qui clôturent le suivi (la relance éventuelle est retirée). */
+    public const FINAL_STATUSES = ['paye', 'annule'];
+
+    /** Segment d'adresse des actions de suivi (/admin/suivi/…). */
+    public const FOLLOW_UP_TYPE = 'inscriptions';
+
+    /** Messages tout prêts proposés sur la fiche (« inscription » ou « tous »). */
+    public const MESSAGE_SCOPE = 'inscription';
 
     protected $fillable = [
         'training_id', 'training_session_id', 'name', 'phone', 'email', 'company', 'participants',
@@ -33,13 +45,22 @@ class Registration extends Model
         return $this->belongsTo(TrainingSession::class, 'training_session_id');
     }
 
+    public function followUpSubject(): string
+    {
+        return (string) $this->training?->title;
+    }
+
+    public function followUpSession(): string
+    {
+        if (! $this->session) {
+            return 'date à confirmer';
+        }
+
+        return $this->session->datesLabel().($this->session->schedule ? ', '.$this->session->schedule : '');
+    }
+
     public function statusLabel(): string
     {
         return self::STATUSES[$this->status] ?? $this->status;
-    }
-
-    public function whatsappUrl(): string
-    {
-        return (new QuoteRequest(['phone' => $this->phone]))->whatsappUrl();
     }
 }

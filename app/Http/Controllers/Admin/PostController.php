@@ -19,15 +19,32 @@ class PostController extends Controller
     public function index(Request $request): View
     {
         $status = $request->query('statut');
+        $search = trim((string) $request->query('q'));
+        $category = $request->integer('categorie') ?: null;
 
         $posts = Post::query()->with('category')
+            ->when($search !== '', fn ($q) => $q->where(fn ($w) => $w->where('title', 'like', '%'.str_replace(['%', '_'], ['\%', '\_'], $search).'%')
+                ->orWhere('excerpt', 'like', '%'.str_replace(['%', '_'], ['\%', '\_'], $search).'%')))
+            ->when($category, fn ($q) => $q->where('post_category_id', $category))
             ->when($status === 'brouillon', fn ($q) => $q->whereNull('published_at'))
             ->when($status === 'programme', fn ($q) => $q->where('published_at', '>', now()))
             ->when($status === 'publie', fn ($q) => $q->published())
             ->orderByRaw('published_at is null desc')->latest('published_at')->latest('id')
             ->paginate(20)->withQueryString();
 
-        return view('admin.posts.index', ['posts' => $posts, 'status' => $status]);
+        return view('admin.posts.index', [
+            'posts' => $posts,
+            'status' => $status,
+            'search' => $search,
+            'category' => $category,
+            'categories' => PostCategory::query()->orderBy('position')->orderBy('name')->get(['id', 'name']),
+            'counts' => [
+                '' => Post::count(),
+                'publie' => Post::published()->count(),
+                'programme' => Post::where('published_at', '>', now())->count(),
+                'brouillon' => Post::whereNull('published_at')->count(),
+            ],
+        ]);
     }
 
     public function create(): View

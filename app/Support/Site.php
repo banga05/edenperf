@@ -20,6 +20,17 @@ class Site
      * Titre (échappé) dont un mot est mis en valeur par une couleur.
      * Exemple : highlight('Des outils qui font grandir…', 'grandir', 'text-gradient').
      */
+    /**
+     * Suffixe d'un chiffre clé : espace insécable avant un mot ou « % » (« 5 ans », « 98 % »),
+     * collé pour « + » (« 30+ »). Les espaces saisis sont retirés à l'enregistrement.
+     */
+    public static function statSuffix(?string $suffix): string
+    {
+        $suffix = trim((string) $suffix);
+
+        return preg_match('/^[\p{L}%]/u', $suffix) ? "\u{00A0}".$suffix : $suffix;
+    }
+
     public static function highlight(?string $text, ?string $word, string $class = 'text-gradient'): HtmlString
     {
         $html = e((string) $text);

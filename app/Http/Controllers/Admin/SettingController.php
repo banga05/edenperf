@@ -13,7 +13,7 @@ class SettingController extends Controller
     /** Champs texte simples modifiables (clé => [libellé, règles]). */
     public const FIELDS = [
         'phone' => ['Téléphone affiché', ['required', 'string', 'max:40']],
-        'whatsapp' => ['Numéro WhatsApp (chiffres, avec 221)', ['required', 'regex:/^[0-9]{8,15}$/']],
+        'whatsapp' => ['Numéro WhatsApp', ['required', 'regex:/^[0-9]{8,15}$/']],
         'email' => ['E-mail de contact affiché', ['required', 'email', 'max:190']],
         'notification_email' => ['E-mail qui reçoit les alertes de demandes', ['required', 'email', 'max:190']],
         'address' => ['Adresse', ['required', 'string', 'max:190']],
@@ -43,11 +43,17 @@ class SettingController extends Controller
         $rules['stats.*.value'] = ['required', 'string', 'max:10'];
         $rules['stats.*.suffix'] = ['nullable', 'string', 'max:10'];
         $rules['stats.*.label'] = ['required', 'string', 'max:60'];
+        $rules['message_templates'] = ['nullable', 'array', 'max:30'];
+        $rules['message_templates.*.label'] = ['required', 'string', 'max:60'];
+        $rules['message_templates.*.for'] = ['required', 'in:devis,inscription,tous'];
+        $rules['message_templates.*.text'] = ['required', 'string', 'max:2000'];
 
         $data = $request->validate($rules, [
             'whatsapp.regex' => 'Le numéro WhatsApp doit contenir uniquement des chiffres, indicatif compris (ex. 221783839162).',
             'stats.*.value.required' => 'Chaque chiffre clé doit avoir une valeur.',
             'stats.*.label.required' => 'Chaque chiffre clé doit avoir un libellé.',
+            'message_templates.*.label.required' => 'Chaque message tout prêt doit avoir un nom.',
+            'message_templates.*.text.required' => 'Chaque message tout prêt doit avoir un texte.',
         ], $attributes);
 
         foreach (array_keys(self::FIELDS) as $key) {
@@ -58,6 +64,12 @@ class SettingController extends Controller
             'value' => trim($s['value']),
             'suffix' => (string) ($s['suffix'] ?? ''),
             'label' => trim($s['label']),
+        ])->values()->all());
+
+        Setting::put('message_templates', collect($data['message_templates'] ?? [])->map(fn ($t) => [
+            'for' => $t['for'],
+            'label' => trim($t['label']),
+            'text' => str_replace("\r\n", "\n", trim($t['text'])),
         ])->values()->all());
 
         return back()->with('success', 'Paramètres enregistrés. Le site est à jour.');

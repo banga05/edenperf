@@ -1,7 +1,39 @@
 <?php
 
+use App\Mail\DueReminders;
+use App\Models\QuoteRequest;
+use App\Models\Registration;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Schedule;
+
+// Envoie un e-mail récapitulatif des relances arrivées à échéance (une seule fois par relance).
+// En production : la tâche planifiée « php artisan schedule:run » doit tourner chaque minute.
+Artisan::command('eden:relances', function () {
+    $due = collect();
+    foreach ([[QuoteRequest::class, 'Devis', 'admin.quotes.show'], [Registration::class, 'Inscription', 'admin.registrations.show']] as [$model, $type, $route]) {
+        $model::query()->reminderDue()->whereNull('reminder_sent_at')->get()->each(function ($r) use ($due, $type, $route) {
+            $due->push(['record' => $r, 'type' => $type, 'name' => $r->name, 'subject' => $r->followUpSubject(),
+                'note' => $r->remind_note, 'when' => $r->reminderLabel(), 'url' => route($route, $r), 'whatsapp' => $r->whatsappUrl()]);
+        });
+    }
+
+    if ($due->isEmpty()) {
+        $this->info('Aucune relance à envoyer.');
+
+        return 0;
+    }
+
+    Mail::to(Setting::get('notification_email'))->send(new DueReminders($due->map(fn ($i) => collect($i)->except('record')->all())));
+    $due->each(fn ($i) => $i['record']->forceFill(['reminder_sent_at' => now()])->save());
+    $this->info($due->count().' relance(s) envoyée(s) par e-mail.');
+
+    return 0;
+})->purpose('Envoyer par e-mail les relances arrivées à échéance');
+
+Schedule::command('eden:relances')->everyFifteenMinutes()->withoutOverlapping();
 
 // Crée (ou met à jour) un compte du back-office. Le mot de passe est saisi de façon masquée.
 Artisan::command('eden:admin {email? : Adresse e-mail du compte}', function (?string $email = null) {

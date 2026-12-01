@@ -67,7 +67,24 @@ class DashboardController extends Controller
                 ]))
             ->sortByDesc('at')->take(8)->values();
 
+        // ── Relances : en retard ou prévues aujourd'hui (heure de Dakar) ──
+        $endOfToday = $now->copy()->endOfDay()->utc();
+        $reminders = collect([
+            [QuoteRequest::class, 'Devis', 'admin.quotes.show', []],
+            [Registration::class, 'Inscription', 'admin.registrations.show', ['training']],
+        ])->flatMap(fn ($c) => $c[0]::query()->with($c[3])->whereNotNull('remind_at')->where('remind_at', '<=', $endOfToday)->get()
+            ->map(fn ($r) => [
+                'type' => $c[1], 'name' => $r->name, 'note' => $r->remind_note ?: $r->followUpSubject(),
+                'when' => $r->reminderLabel(), 'state' => $r->reminderState(), 'at' => $r->remind_at,
+                'url' => route($c[2], $r).'#relance', 'whatsapp' => $r->whatsappUrl(),
+            ]))
+            ->sortBy('at')->values();
+        $upcomingReminders = QuoteRequest::where('remind_at', '>', $endOfToday)->count()
+            + Registration::where('remind_at', '>', $endOfToday)->count();
+
         return view('admin.dashboard', [
+            'reminders' => $reminders,
+            'upcomingReminders' => $upcomingReminders,
             'now' => $now,
             'kpis' => [
                 ['label' => 'Demandes de devis', 'sub' => 'ce mois-ci', 'value' => $quotesMonth, 'delta' => $this->delta($quotesMonth, $quotesPrev), 'icon' => 'chat', 'href' => route('admin.quotes.index')],

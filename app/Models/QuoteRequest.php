@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasFollowUp;
 use App\Support\Poles;
 use Illuminate\Database\Eloquent\Model;
 
 class QuoteRequest extends Model
 {
+    use HasFollowUp;
+
     public const STATUSES = [
         'nouveau' => 'Nouveau',
         'contacte' => 'Contacté',
@@ -14,6 +17,15 @@ class QuoteRequest extends Model
         'gagne' => 'Gagné',
         'perdu' => 'Perdu',
     ];
+
+    /** Statuts qui clôturent le suivi (la relance éventuelle est retirée). */
+    public const FINAL_STATUSES = ['gagne', 'perdu'];
+
+    /** Segment d'adresse des actions de suivi (/admin/suivi/…). */
+    public const FOLLOW_UP_TYPE = 'demandes';
+
+    /** Messages tout prêts proposés sur la fiche (« devis » ou « tous »). */
+    public const MESSAGE_SCOPE = 'devis';
 
     protected $fillable = [
         'pole', 'name', 'phone', 'email', 'company', 'details', 'message',
@@ -27,16 +39,14 @@ class QuoteRequest extends Model
         return Poles::find($this->pole)['name'] ?? ($this->pole === 'general' ? 'Demande générale' : ucfirst((string) $this->pole));
     }
 
-    /** Lien WhatsApp vers le prospect (ajoute l'indicatif +221 aux numéros sénégalais à 9 chiffres). */
-    public function whatsappUrl(): string
+    public function followUpSubject(): string
     {
-        $digits = preg_replace('/\D/', '', $this->phone);
-        $digits = preg_replace('/^00/', '', $digits);
-        if (strlen($digits) === 9 && in_array($digits[0], ['7', '3'], true)) {
-            $digits = '221'.$digits;
-        }
+        return $this->poleLabel();
+    }
 
-        return 'https://wa.me/'.$digits;
+    public function followUpSession(): string
+    {
+        return '';
     }
 
     public function statusLabel(): string

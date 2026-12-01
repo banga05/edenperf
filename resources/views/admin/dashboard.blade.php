@@ -3,6 +3,7 @@
     $greeting = $hour < 18 ? 'Bonjour' : 'Bonsoir';
     $first = \Illuminate\Support\Str::before(auth()->user()->name, ' ');
     $todoTotal = $todoCounts['quotes'] + $todoCounts['registrations'];
+    $remindersCount = $reminders->count();
 
     // Graphique : échelle arrondie, 3 lignes de repère
     $maxWeek = max(1, max(array_map(fn ($w) => $w['quotes'] + $w['registrations'], $weeks)));
@@ -23,8 +24,9 @@
                 <p class="text-sm text-brand-100/70 first-letter:uppercase">{{ $now->translatedFormat('l j F Y') }}</p>
                 <h1 class="mt-1 text-2xl font-semibold !text-white sm:text-3xl">{{ $greeting }} {{ $first }} 👋</h1>
                 <p class="mt-2 text-brand-100/80">
-                    @if ($todoTotal)
-                        Vous avez <strong class="text-white">{{ $todoTotal }} élément(s) à traiter</strong> : {{ $todoCounts['quotes'] }} demande(s) de devis et {{ $todoCounts['registrations'] }} inscription(s).
+                    @if ($todoTotal || $remindersCount)
+                        @if ($todoTotal)Vous avez <strong class="text-white">{{ $todoTotal }} élément(s) à traiter</strong> : {{ $todoCounts['quotes'] }} demande(s) de devis et {{ $todoCounts['registrations'] }} inscription(s).@endif
+                        @if ($remindersCount)<strong class="text-white">{{ $remindersCount }} relance(s)</strong> à faire aujourd'hui.@endif
                     @else
                         Tout est à jour : aucune nouvelle demande en attente. 🎉
                     @endif
@@ -137,12 +139,22 @@
         {{-- ═══ À traiter ═══ --}}
         <section class="card flex flex-col overflow-hidden">
             <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4 sm:px-6">
-                <h2 class="flex items-center gap-2 text-lg font-semibold">À traiter @if ($todoTotal)<span class="rounded-full bg-accent-500 px-2 py-0.5 text-xs font-semibold text-white">{{ $todoTotal }}</span>@endif</h2>
+                <h2 class="flex items-center gap-2 text-lg font-semibold">À traiter @if ($todoTotal + $remindersCount)<span class="rounded-full bg-accent-500 px-2 py-0.5 text-xs font-semibold text-white">{{ $todoTotal + $remindersCount }}</span>@endif</h2>
                 @if ($todoCounts['waiting'])
                     <a href="{{ route('admin.registrations.index', ['statut' => 'attente']) }}" class="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700">{{ $todoCounts['waiting'] }} en liste d'attente</a>
                 @endif
             </div>
             <div class="flex-1 divide-y divide-slate-100">
+                @foreach ($reminders as $rem)
+                    <div @class(['flex items-center gap-3 px-5 py-3.5 sm:px-6', 'bg-red-50/60 hover:bg-red-50' => $rem['state'] === 'late', 'bg-amber-50/50 hover:bg-amber-50' => $rem['state'] !== 'late'])>
+                        <span @class(['flex size-9 shrink-0 items-center justify-center rounded-xl text-white', 'bg-red-600' => $rem['state'] === 'late', 'bg-amber-500' => $rem['state'] !== 'late'])><x-icon name="bell" class="size-4" /></span>
+                        <a href="{{ $rem['url'] }}" class="min-w-0 flex-1">
+                            <span class="block truncate text-sm font-semibold text-ink">{{ $rem['name'] }}</span>
+                            <span class="block truncate text-xs text-slate-600"><span @class(['font-semibold', 'text-red-700' => $rem['state'] === 'late', 'text-amber-700' => $rem['state'] !== 'late'])>Relance {{ $rem['when'] }}</span> · {{ $rem['note'] }}</span>
+                        </a>
+                        <a href="{{ $rem['whatsapp'] }}" target="_blank" rel="noopener" class="flex size-9 shrink-0 items-center justify-center rounded-full text-[#25D366] hover:bg-green-50" title="Écrire sur WhatsApp" aria-label="Écrire à {{ $rem['name'] }} sur WhatsApp"><x-icon name="whatsapp" class="size-5" /></a>
+                    </div>
+                @endforeach
                 @forelse ($todo as $item)
                     <div class="flex items-center gap-3 px-5 py-3.5 hover:bg-slate-50 sm:px-6">
                         <span @class(['flex size-9 shrink-0 items-center justify-center rounded-xl', 'bg-brand-50 text-brand-700' => $item['type'] === 'Devis', 'bg-accent-50 text-accent-600' => $item['type'] !== 'Devis'])><x-icon :name="$item['icon']" class="size-4" /></span>
@@ -153,17 +165,22 @@
                         <a href="{{ $item['whatsapp'] }}" target="_blank" rel="noopener" class="flex size-9 shrink-0 items-center justify-center rounded-full text-[#25D366] hover:bg-green-50" title="Répondre sur WhatsApp" aria-label="Répondre à {{ $item['name'] }} sur WhatsApp"><x-icon name="whatsapp" class="size-5" /></a>
                     </div>
                 @empty
+                    @if (! $remindersCount)
                     <div class="flex h-full flex-col items-center justify-center px-6 py-12 text-center">
                         <span class="flex size-14 items-center justify-center rounded-full bg-green-50 text-green-600"><x-icon name="check" class="size-7" /></span>
                         <p class="mt-4 font-medium text-ink">Rien à traiter</p>
-                        <p class="text-sm text-slate-500">Les nouvelles demandes et inscriptions apparaîtront ici.</p>
+                        <p class="text-sm text-slate-500">Les nouvelles demandes, inscriptions et relances apparaîtront ici.</p>
                     </div>
+                    @endif
                 @endforelse
             </div>
             <div class="grid grid-cols-2 border-t border-slate-100 text-center text-sm font-semibold">
                 <a href="{{ route('admin.quotes.index', ['statut' => 'nouveau']) }}" class="border-r border-slate-100 px-3 py-3 text-brand-700 hover:bg-slate-50">Demandes ({{ $todoCounts['quotes'] }})</a>
                 <a href="{{ route('admin.registrations.index', ['statut' => 'nouveau']) }}" class="px-3 py-3 text-brand-700 hover:bg-slate-50">Inscriptions ({{ $todoCounts['registrations'] }})</a>
             </div>
+            @if ($upcomingReminders)
+                <a href="{{ route('admin.quotes.index', ['relances' => 1]) }}" class="flex items-center justify-center gap-2 border-t border-slate-100 px-3 py-2.5 text-xs text-slate-500 hover:bg-slate-50"><x-icon name="bell" class="size-3.5" /> {{ $upcomingReminders }} relance(s) prévue(s) les prochains jours</a>
+            @endif
         </section>
     </div>
 
