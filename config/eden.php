@@ -110,6 +110,12 @@ return [
             'form_title' => 'Envoyez-nous votre demande',
         ],
 
+        'blog_page' => [
+            'title' => 'Conseils et actualités pour faire grandir votre activité',
+            'lead' => 'Sites web, Excel, formation, outils numériques : des articles pratiques pour les entrepreneurs et les PME au Sénégal.',
+            'home_title' => 'Dernières publications',
+        ],
+
         'projects_page' => [
             'title' => 'Des projets concrets, utilisés chaque jour',
             'lead' => 'Sites de commande, applications métiers, logiciels de gestion : découvrez comment nous aidons nos clients à vendre, gérer et décider plus vite.',

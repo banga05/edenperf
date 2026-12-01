@@ -6,6 +6,8 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\PageContentController;
 use App\Http\Controllers\Admin\PoleController;
+use App\Http\Controllers\Admin\PostCategoryController;
+use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\ProjectController;
 use App\Http\Controllers\Admin\QuoteRequestController;
 use App\Http\Controllers\Admin\SettingController;
@@ -37,6 +39,13 @@ Route::middleware('auth')->name('admin.')->group(function () {
     Route::get('pages', [PageContentController::class, 'index'])->name('pages.index');
     Route::get('pages/{page}', [PageContentController::class, 'edit'])->name('pages.edit');
     Route::put('pages/{page}', [PageContentController::class, 'update'])->name('pages.update');
+
+    Route::get('publications/categories', [PostCategoryController::class, 'index'])->name('post-categories.index');
+    Route::post('publications/categories', [PostCategoryController::class, 'store'])->name('post-categories.store');
+    Route::put('publications/categories/{category:id}', [PostCategoryController::class, 'update'])->name('post-categories.update');
+    Route::delete('publications/categories/{category:id}', [PostCategoryController::class, 'destroy'])->name('post-categories.destroy');
+    Route::resource('publications', PostController::class)->except('show')
+        ->parameters(['publications' => 'post'])->names('posts');
 
     Route::resource('realisations', ProjectController::class)->except('show')
         ->parameters(['realisations' => 'project'])->names('projects');

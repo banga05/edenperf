@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Faq;
+use App\Models\Post;
+use App\Models\PostCategory;
 use App\Models\Project;
 use App\Models\Testimonial;
 use App\Support\Poles;
@@ -18,6 +20,7 @@ class PageController extends Controller
             'projects' => Project::visible()->take(3)->get(),
             'testimonials' => Testimonial::visible()->get(),
             'faqs' => Faq::visible()->whereNull('pole')->get(),
+            'posts' => Post::published()->with('category')->latest('published_at')->take(3)->get(),
         ]);
     }
 
@@ -88,6 +91,14 @@ class PageController extends Controller
         $urls[] = ['loc' => route('projects'), 'priority' => '0.7'];
         foreach (Project::visible()->get() as $project) {
             $urls[] = ['loc' => route('projects.show', $project), 'priority' => '0.6', 'lastmod' => $project->updated_at?->toAtomString()];
+        }
+
+        $urls[] = ['loc' => route('blog.index'), 'priority' => '0.8'];
+        foreach (PostCategory::query()->whereHas('posts', fn ($q) => $q->published())->get() as $category) {
+            $urls[] = ['loc' => route('blog.category', $category), 'priority' => '0.5'];
+        }
+        foreach (Post::published()->latest('published_at')->get() as $post) {
+            $urls[] = ['loc' => route('blog.show', $post), 'priority' => '0.7', 'lastmod' => $post->updated_at?->toAtomString()];
         }
 
         $urls[] = ['loc' => route('contact'), 'priority' => '0.7'];

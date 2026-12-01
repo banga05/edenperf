@@ -6,9 +6,10 @@
         ['route' => 'admin.quotes.index', 'match' => 'admin.quotes.*', 'icon' => 'chat', 'label' => 'Demandes', 'badge' => $newQuotes],
         ['route' => 'admin.poles.index', 'match' => 'admin.poles.*', 'icon' => 'cube', 'label' => 'Pôles'],
         ['route' => 'admin.pages.index', 'match' => 'admin.pages.*', 'icon' => 'layout', 'label' => 'Pages du site'],
+        ['route' => 'admin.posts.index', 'match' => ['admin.posts.*', 'admin.post-categories.*'], 'icon' => 'book', 'label' => 'Publications'],
         ['route' => 'admin.projects.index', 'match' => 'admin.projects.*', 'icon' => 'briefcase', 'label' => 'Réalisations'],
         ['route' => 'admin.testimonials.index', 'match' => 'admin.testimonials.*', 'icon' => 'star', 'label' => 'Témoignages'],
-        ['route' => 'admin.faqs.index', 'match' => 'admin.faqs.*', 'icon' => 'book', 'label' => 'FAQ'],
+        ['route' => 'admin.faqs.index', 'match' => 'admin.faqs.*', 'icon' => 'chat', 'label' => 'FAQ'],
         ['route' => 'admin.settings.edit', 'match' => 'admin.settings.*', 'icon' => 'wrench', 'label' => 'Paramètres'],
         ['route' => 'admin.account.edit', 'match' => 'admin.account.*', 'icon' => 'users', 'label' => 'Mon compte'],
     ];

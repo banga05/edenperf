@@ -63,6 +63,7 @@
             </div>
 
             <a href="{{ route('projects') }}" class="{{ $navLink(request()->routeIs('projects*')) }}">Réalisations</a>
+            <a href="{{ route('blog.index') }}" class="{{ $navLink(request()->routeIs('blog.*')) }}">Publications</a>
             <a href="{{ route('contact') }}" class="{{ $navLink(request()->routeIs('contact')) }}">Contact</a>
         </nav>
 
@@ -94,6 +95,7 @@
             @endforeach
             <span class="my-3 h-px bg-slate-100"></span>
             <a href="{{ route('projects') }}" class="rounded-2xl px-4 py-3 text-base font-semibold text-ink hover:bg-slate-50">Réalisations</a>
+            <a href="{{ route('blog.index') }}" class="rounded-2xl px-4 py-3 text-base font-semibold text-ink hover:bg-slate-50">Publications</a>
             <a href="{{ route('contact') }}" class="rounded-2xl px-4 py-3 text-base font-semibold text-ink hover:bg-slate-50">Contact</a>
             <div class="mt-5 grid gap-3">
                 <a href="{{ $quoteUrl }}" class="btn-accent !py-3.5">Demander un devis gratuit</a>

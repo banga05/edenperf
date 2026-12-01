@@ -46,6 +46,7 @@ Ordre de réalisation convenu : **1) vitrine + demandes de devis**, 2) publicati
 
 - **Pôles** : table `poles` (back-office → Pôles) — textes, offres, étapes, questions du formulaire de devis, photo, SEO, adresse, ordre, publication. Clé interne `key` stable (utilisée par demandes/FAQ/témoignages/réalisations). Les choix des questions sont stockés en liste `[{value,label}]` (MySQL réordonne les objets JSON) → lire avec `Pole::optionsMap()`.
 - **Textes des pages, coordonnées, chiffres clés, SEO, logos clients** : table `settings` (back-office → Pages du site / Paramètres). Valeurs par défaut dans `config/eden.php` (`settings`), utilisées tant que rien n'est enregistré.
+- **Publications (blog)** : tables `posts` / `post_categories`, Markdown, statut brouillon / publié / programmé (`published_at` futur = programmé, visible automatiquement à la date). Articles de départ dans `BlogSeeder` (appelé par `ContentSeeder`).
 - `ContentSeeder` est non destructif (`firstOrCreate`) : le relancer n'écrase pas ce qui a été modifié au back-office.
 - Docker sous Windows : si une vue modifiée ne change pas à l'écran, `docker compose -f docker-compose.local.yml exec app php artisan view:clear` (décalage d'horloge hôte/conteneur).
 

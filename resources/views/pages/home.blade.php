@@ -329,9 +329,29 @@
         </section>
     @endif
 
+    {{-- ═══════════ DERNIÈRES PUBLICATIONS ═══════════ --}}
+    @if ($posts->isNotEmpty())
+        <section class="section">
+            <div class="container-page">
+                <div class="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+                    <div>
+                        <span class="eyebrow">Publications</span>
+                        <h2 class="section-title">{{ $site['blog_page']['home_title'] }}</h2>
+                    </div>
+                    <a href="{{ route('blog.index') }}" class="btn-outline">Toutes les publications <x-icon name="arrow-right" class="size-4" /></a>
+                </div>
+                <div class="mt-12 grid gap-x-8 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
+                    @foreach ($posts as $post)
+                        <x-post-card :post="$post" />
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
     {{-- ═══════════ FAQ ═══════════ --}}
     @if ($faqs->isNotEmpty())
-        <section class="section">
+        <section @class(['section', 'bg-slate-50' => $posts->isNotEmpty()])>
             <div class="container-page grid gap-12 lg:grid-cols-[1fr_1.5fr] lg:gap-16">
                 <div>
                     <span class="eyebrow">Questions fréquentes</span>

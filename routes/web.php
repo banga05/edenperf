@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BlogController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\QuoteRequestController;
 use Illuminate\Support\Facades\Route;
@@ -9,6 +10,10 @@ Route::get('/', [PageController::class, 'home'])->name('home');
 Route::get('realisations', [PageController::class, 'projects'])->name('projects');
 Route::get('realisations/{project}', [PageController::class, 'project'])->name('projects.show');
 Route::get('contact', [PageController::class, 'contact'])->name('contact');
+
+Route::get('publications', [BlogController::class, 'index'])->name('blog.index');
+Route::get('publications/categorie/{category}', [BlogController::class, 'category'])->name('blog.category');
+Route::get('publications/{post}', [BlogController::class, 'show'])->name('blog.show');
 
 Route::post('demande-de-devis', [QuoteRequestController::class, 'store'])
     ->middleware('throttle:5,1')
