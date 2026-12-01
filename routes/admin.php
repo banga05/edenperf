@@ -10,8 +10,11 @@ use App\Http\Controllers\Admin\PostCategoryController;
 use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\ProjectController;
 use App\Http\Controllers\Admin\QuoteRequestController;
+use App\Http\Controllers\Admin\RegistrationController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\TestimonialController;
+use App\Http\Controllers\Admin\TrainingController;
+use App\Http\Controllers\Admin\TrainingSessionController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -33,6 +36,18 @@ Route::middleware('auth')->name('admin.')->group(function () {
     Route::get('demandes/{quote}', [QuoteRequestController::class, 'show'])->name('quotes.show');
     Route::patch('demandes/{quote}', [QuoteRequestController::class, 'update'])->name('quotes.update');
     Route::delete('demandes/{quote}', [QuoteRequestController::class, 'destroy'])->name('quotes.destroy');
+
+    Route::resource('formations', TrainingController::class)->except('show')
+        ->parameters(['formations' => 'training'])->names('trainings');
+    Route::post('formations/{training}/sessions', [TrainingSessionController::class, 'store'])->name('sessions.store');
+    Route::put('sessions/{session}', [TrainingSessionController::class, 'update'])->name('sessions.update');
+    Route::delete('sessions/{session}', [TrainingSessionController::class, 'destroy'])->name('sessions.destroy');
+    Route::get('sessions/{session}/participants.csv', [TrainingSessionController::class, 'export'])->name('sessions.export');
+
+    Route::get('inscriptions', [RegistrationController::class, 'index'])->name('registrations.index');
+    Route::get('inscriptions/{registration}', [RegistrationController::class, 'show'])->name('registrations.show');
+    Route::patch('inscriptions/{registration}', [RegistrationController::class, 'update'])->name('registrations.update');
+    Route::delete('inscriptions/{registration}', [RegistrationController::class, 'destroy'])->name('registrations.destroy');
 
     Route::resource('poles', PoleController::class)->except('show')->names('poles');
 

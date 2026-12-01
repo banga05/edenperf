@@ -3,6 +3,7 @@
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\QuoteRequestController;
+use App\Http\Controllers\TrainingController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PageController::class, 'home'])->name('home');
@@ -10,6 +11,12 @@ Route::get('/', [PageController::class, 'home'])->name('home');
 Route::get('realisations', [PageController::class, 'projects'])->name('projects');
 Route::get('realisations/{project}', [PageController::class, 'project'])->name('projects.show');
 Route::get('contact', [PageController::class, 'contact'])->name('contact');
+
+Route::get('formations', [TrainingController::class, 'index'])->name('trainings.index');
+Route::get('formations/{training}', [TrainingController::class, 'show'])->name('trainings.show');
+Route::post('formations/{training}/inscription', [TrainingController::class, 'register'])
+    ->middleware('throttle:5,1')
+    ->name('trainings.register');
 
 Route::get('publications', [BlogController::class, 'index'])->name('blog.index');
 Route::get('publications/categorie/{category}', [BlogController::class, 'category'])->name('blog.category');

@@ -63,6 +63,30 @@
                 </ul>
             </section>
 
+            {{-- Formations --}}
+            @php
+                $regNew = \App\Models\Registration::where('status', 'nouveau')->count();
+                $regWaiting = \App\Models\Registration::where('status', 'attente')->count();
+                $nextSession = \App\Models\TrainingSession::with('training')->where('starts_on', '>=', today())->orderBy('starts_on')->first();
+            @endphp
+            <section class="card p-5 sm:p-6">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg font-semibold">Formations</h2>
+                    <a href="{{ route('admin.registrations.index') }}" class="text-sm font-semibold text-brand-700">Inscriptions →</a>
+                </div>
+                <div class="mt-4 grid grid-cols-2 gap-3">
+                    <a href="{{ route('admin.registrations.index', ['statut' => 'nouveau']) }}" class="rounded-2xl bg-accent-50 p-4"><span class="block font-display text-2xl font-semibold text-accent-700">{{ $regNew }}</span><span class="text-xs text-slate-600">nouvelle(s) inscription(s)</span></a>
+                    <a href="{{ route('admin.registrations.index', ['statut' => 'attente']) }}" class="rounded-2xl bg-amber-50 p-4"><span class="block font-display text-2xl font-semibold text-amber-700">{{ $regWaiting }}</span><span class="text-xs text-slate-600">en liste d'attente</span></a>
+                </div>
+                <p class="mt-4 text-sm text-slate-600">
+                    @if ($nextSession)
+                        Prochaine session : <a href="{{ route('admin.trainings.edit', $nextSession->training) }}#sessions" class="font-semibold text-ink hover:text-brand-700">{{ $nextSession->training->title }}</a>, {{ $nextSession->datesLabel() }} ({{ $nextSession->remainingSeats() }} place(s) libre(s)).
+                    @else
+                        Aucune session programmée. <a href="{{ route('admin.trainings.index') }}" class="font-semibold text-brand-700">Ajouter des dates</a>
+                    @endif
+                </p>
+            </section>
+
             {{-- Par pôle --}}
             <section class="card p-5 sm:p-6">
                 <h2 class="text-lg font-semibold">Par pôle</h2>

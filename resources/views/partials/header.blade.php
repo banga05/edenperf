@@ -55,7 +55,7 @@
                             @endforeach
                         </div>
                         <div class="flex items-center justify-between gap-4 bg-slate-50 px-6 py-4 text-sm">
-                            <span class="text-slate-600">Un besoin différent ? Parlons-en.</span>
+                            <a href="{{ route('trainings.index') }}" class="flex items-center gap-2 font-semibold text-ink hover:text-brand-700"><x-icon name="clock" class="size-4 text-accent-500" /> Calendrier des formations</a>
                             <a href="{{ route('contact') }}" class="font-semibold text-brand-700 hover:text-accent-600">Nous contacter →</a>
                         </div>
                     </div>
@@ -93,6 +93,7 @@
                     <span class="font-semibold text-ink">{{ $p['name'] }}</span>
                 </a>
             @endforeach
+            <a href="{{ route('trainings.index') }}" class="flex items-center gap-3 rounded-2xl px-3 py-3"><span class="flex size-10 items-center justify-center rounded-xl bg-slate-100 text-brand-700"><x-icon name="clock" class="size-5" /></span><span class="font-semibold text-ink">Calendrier des formations</span></a>
             <span class="my-3 h-px bg-slate-100"></span>
             <a href="{{ route('projects') }}" class="rounded-2xl px-4 py-3 text-base font-semibold text-ink hover:bg-slate-50">Réalisations</a>
             <a href="{{ route('blog.index') }}" class="rounded-2xl px-4 py-3 text-base font-semibold text-ink hover:bg-slate-50">Publications</a>

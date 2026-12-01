@@ -7,6 +7,7 @@ use App\Models\Post;
 use App\Models\PostCategory;
 use App\Models\Project;
 use App\Models\Testimonial;
+use App\Models\Training;
 use App\Support\Poles;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
@@ -35,6 +36,7 @@ class PageController extends Controller
             'faqs' => Faq::visible()->where('pole', $key)->get(),
             'testimonials' => Testimonial::visible()->where('pole', $key)->get(),
             'projects' => Project::visible()->where('pole', $key)->take(2)->get(),
+            'trainings' => Training::published()->where('pole', $key)->with('upcomingSessions')->get(),
             'otherPoles' => collect(Poles::published())->except($key)->all(),
         ]);
     }
@@ -91,6 +93,11 @@ class PageController extends Controller
         $urls[] = ['loc' => route('projects'), 'priority' => '0.7'];
         foreach (Project::visible()->get() as $project) {
             $urls[] = ['loc' => route('projects.show', $project), 'priority' => '0.6', 'lastmod' => $project->updated_at?->toAtomString()];
+        }
+
+        $urls[] = ['loc' => route('trainings.index'), 'priority' => '0.8'];
+        foreach (Training::published()->get() as $training) {
+            $urls[] = ['loc' => route('trainings.show', $training), 'priority' => '0.7', 'lastmod' => $training->updated_at?->toAtomString()];
         }
 
         $urls[] = ['loc' => route('blog.index'), 'priority' => '0.8'];

@@ -88,6 +88,26 @@
         </div>
     </section>
 
+    {{-- ═══ Formations de ce pôle (catalogue) ═══ --}}
+    @if ($trainings->isNotEmpty())
+        <section class="section bg-slate-50">
+            <div class="container-page">
+                <div class="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+                    <div>
+                        <span class="eyebrow">Catalogue</span>
+                        <h2 class="section-title">Nos formations et prochaines sessions</h2>
+                    </div>
+                    <a href="{{ route('trainings.index') }}" class="btn-outline">Catalogue et calendrier <x-icon name="arrow-right" class="size-4" /></a>
+                </div>
+                <div class="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    @foreach ($trainings as $training)
+                        <x-training-card :training="$training" />
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
+
     {{-- ═══ Étapes ═══ --}}
     <section class="section relative isolate overflow-hidden bg-brand-950">
         <div class="bg-grid mask-radial absolute inset-0 -z-10"></div>

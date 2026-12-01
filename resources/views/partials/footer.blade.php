@@ -34,6 +34,7 @@
             <h2 class="text-sm font-semibold tracking-[0.14em] !text-white uppercase">Entreprise</h2>
             <ul class="mt-5 space-y-3 text-sm">
                 <li><a href="{{ route('projects') }}" class="transition hover:text-white">Réalisations</a></li>
+                <li><a href="{{ route('trainings.index') }}" class="transition hover:text-white">Calendrier des formations</a></li>
                 <li><a href="{{ route('blog.index') }}" class="transition hover:text-white">Publications</a></li>
                 <li><a href="{{ route('contact') }}" class="transition hover:text-white">Contact & devis</a></li>
                 <li><a href="{{ route('legal') }}" class="transition hover:text-white">Mentions légales</a></li>

@@ -87,7 +87,7 @@ class AdminContentTest extends TestCase
     {
         $pole = Pole::where('key', 'formations')->sole();
         $payload = [
-            'name' => $pole->name, 'short' => $pole->short, 'slug' => 'formations', 'icon' => $pole->icon, 'color' => $pole->color,
+            'name' => $pole->name, 'short' => $pole->short, 'slug' => 'formation-pro', 'icon' => $pole->icon, 'color' => $pole->color,
             'excerpt' => $pole->excerpt, 'headline' => 'Nouveau grand titre des formations', 'tagline' => $pole->tagline,
             'offers' => $pole->offers, 'process' => $pole->process,
             'form' => collect($pole->form)->map(fn ($f) => $f + ['options_text' => implode("\n", Pole::optionsMap($f['options'] ?? []))])->all(),
@@ -96,12 +96,12 @@ class AdminContentTest extends TestCase
 
         $this->put("/admin/poles/{$pole->id}", $payload)->assertSessionHasNoErrors();
         $this->get('/formations-informatiques')->assertNotFound();
-        $this->get('/formations')->assertOk()->assertSee('Nouveau grand titre des formations');
+        $this->get('/formation-pro')->assertOk()->assertSee('Nouveau grand titre des formations');
         $this->assertSame(Pole::optionsMap($pole->form[0]['options']), Pole::optionsMap($pole->fresh()->form[0]['options']), 'choix conservés, dans le même ordre');
         $this->assertSame(['pack_office', 'excel_dashboards', 'algo_prog', 'web', 'bdd', 'autre'], array_keys(Pole::optionsMap($pole->fresh()->form[0]['options'])));
 
         $this->put("/admin/poles/{$pole->id}", ['is_published' => '0'] + $payload)->assertSessionHasNoErrors();
-        $this->get('/formations')->assertNotFound();
+        $this->get('/formation-pro')->assertNotFound();
         $this->get('/')->assertDontSee('Nouveau grand titre des formations');
     }
 

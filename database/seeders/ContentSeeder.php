@@ -23,6 +23,7 @@ class ContentSeeder extends Seeder
         $this->faqs();
         $this->projects();
         $this->call(BlogSeeder::class);
+        $this->call(TrainingSeeder::class);
     }
 
     private function testimonials(): void

@@ -1,9 +1,12 @@
 @props(['title' => 'Back-office', 'header' => null])
 @php
     $newQuotes = \App\Models\QuoteRequest::query()->where('status', 'nouveau')->count();
+    $newRegistrations = \App\Models\Registration::query()->where('status', 'nouveau')->count();
     $nav = [
         ['route' => 'admin.dashboard', 'match' => 'admin.dashboard', 'icon' => 'chart', 'label' => 'Tableau de bord'],
         ['route' => 'admin.quotes.index', 'match' => 'admin.quotes.*', 'icon' => 'chat', 'label' => 'Demandes', 'badge' => $newQuotes],
+        ['route' => 'admin.registrations.index', 'match' => 'admin.registrations.*', 'icon' => 'users', 'label' => 'Inscriptions', 'badge' => $newRegistrations],
+        ['route' => 'admin.trainings.index', 'match' => 'admin.trainings.*', 'icon' => 'academic', 'label' => 'Formations'],
         ['route' => 'admin.poles.index', 'match' => 'admin.poles.*', 'icon' => 'cube', 'label' => 'Pôles'],
         ['route' => 'admin.pages.index', 'match' => 'admin.pages.*', 'icon' => 'layout', 'label' => 'Pages du site'],
         ['route' => 'admin.posts.index', 'match' => ['admin.posts.*', 'admin.post-categories.*'], 'icon' => 'book', 'label' => 'Publications'],
@@ -11,7 +14,7 @@
         ['route' => 'admin.testimonials.index', 'match' => 'admin.testimonials.*', 'icon' => 'star', 'label' => 'Témoignages'],
         ['route' => 'admin.faqs.index', 'match' => 'admin.faqs.*', 'icon' => 'chat', 'label' => 'FAQ'],
         ['route' => 'admin.settings.edit', 'match' => 'admin.settings.*', 'icon' => 'wrench', 'label' => 'Paramètres'],
-        ['route' => 'admin.account.edit', 'match' => 'admin.account.*', 'icon' => 'users', 'label' => 'Mon compte'],
+        ['route' => 'admin.account.edit', 'match' => 'admin.account.*', 'icon' => 'shield', 'label' => 'Mon compte'],
     ];
 @endphp
 <!DOCTYPE html>
@@ -38,7 +41,7 @@
         <button type="button" data-admin-menu class="relative inline-flex size-11 items-center justify-center rounded-xl text-white hover:bg-white/10" aria-controls="admin-sidebar" aria-expanded="false">
             <span class="sr-only">Menu</span>
             <x-icon name="menu" class="size-6" />
-            @if ($newQuotes)<span class="absolute top-2 right-2 size-2.5 rounded-full bg-accent-500 ring-2 ring-brand-950"></span>@endif
+            @if ($newQuotes || $newRegistrations)<span class="absolute top-2 right-2 size-2.5 rounded-full bg-accent-500 ring-2 ring-brand-950"></span>@endif
         </button>
     </div>
 
