@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Models;
+
+use App\Support\Poles;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
+
+class Project extends Model
+{
+    protected $fillable = [
+        'slug', 'title', 'client', 'pole', 'summary', 'body', 'features', 'tags', 'url',
+        'cover', 'cover_mobile', 'year', 'is_featured', 'is_published', 'position',
+    ];
+
+    protected $casts = [
+        'features' => 'array',
+        'tags' => 'array',
+        'is_featured' => 'boolean',
+        'is_published' => 'boolean',
+    ];
+
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
+
+    public function scopeVisible(Builder $query): Builder
+    {
+        return $query->where('is_published', true)
+            ->where(fn ($q) => $q->whereNull('pole')->orWhereIn('pole', Poles::publishedKeys()))
+            ->orderByDesc('is_featured')->orderBy('position')->orderByDesc('year');
+    }
+
+    public function bodyHtml(): string
+    {
+        return Str::markdown($this->body ?? '', ['html_input' => 'strip', 'allow_unsafe_links' => false]);
+    }
+}

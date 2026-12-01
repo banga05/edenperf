@@ -1,0 +1,107 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Faq;
+use App\Models\Project;
+use App\Models\Testimonial;
+use App\Support\Poles;
+use Illuminate\Http\Response;
+use Illuminate\View\View;
+
+class PageController extends Controller
+{
+    public function home(): View
+    {
+        return view('pages.home', [
+            'poles' => Poles::published(),
+            'projects' => Project::visible()->take(3)->get(),
+            'testimonials' => Testimonial::visible()->get(),
+            'faqs' => Faq::visible()->whereNull('pole')->get(),
+        ]);
+    }
+
+    public function pole(string $key): View
+    {
+        abort_unless(Poles::isPublished($key), 404);
+
+        return view('pages.pole', [
+            'pole' => Poles::find($key),
+            'faqs' => Faq::visible()->where('pole', $key)->get(),
+            'testimonials' => Testimonial::visible()->where('pole', $key)->get(),
+            'projects' => Project::visible()->where('pole', $key)->take(2)->get(),
+            'otherPoles' => collect(Poles::published())->except($key)->all(),
+        ]);
+    }
+
+    public function projects(): View
+    {
+        return view('pages.projects', [
+            'projects' => Project::visible()->get(),
+        ]);
+    }
+
+    public function project(Project $project): View
+    {
+        abort_unless($project->is_published && (! $project->pole || Poles::isPublished($project->pole)), 404);
+
+        return view('pages.project', [
+            'project' => $project,
+            'others' => Project::visible()->whereKeyNot($project->getKey())->take(2)->get(),
+        ]);
+    }
+
+    public function contact(): View
+    {
+        return view('pages.contact', [
+            'faqs' => Faq::visible()->whereNull('pole')->get(),
+        ]);
+    }
+
+    public function thanks(): View
+    {
+        return view('pages.thanks', ['name' => session('quote_name')]);
+    }
+
+    public function legal(): View
+    {
+        return view('pages.legal');
+    }
+
+    public function privacy(): View
+    {
+        return view('pages.privacy');
+    }
+
+    public function sitemap(): Response
+    {
+        $urls = [
+            ['loc' => route('home'), 'priority' => '1.0'],
+        ];
+
+        foreach (Poles::published() as $key => $pole) {
+            $urls[] = ['loc' => route('pole.'.$key), 'priority' => '0.9'];
+        }
+
+        $urls[] = ['loc' => route('projects'), 'priority' => '0.7'];
+        foreach (Project::visible()->get() as $project) {
+            $urls[] = ['loc' => route('projects.show', $project), 'priority' => '0.6', 'lastmod' => $project->updated_at?->toAtomString()];
+        }
+
+        $urls[] = ['loc' => route('contact'), 'priority' => '0.7'];
+        $urls[] = ['loc' => route('legal'), 'priority' => '0.2'];
+        $urls[] = ['loc' => route('privacy'), 'priority' => '0.2'];
+
+        return response()->view('seo.sitemap', ['urls' => $urls])
+            ->header('Content-Type', 'application/xml; charset=UTF-8');
+    }
+
+    public function robots(): Response
+    {
+        $lines = app()->environment('production')
+            ? ['User-agent: *', 'Disallow: /admin', 'Disallow: /merci', '', 'Sitemap: '.route('sitemap')]
+            : ['User-agent: *', 'Disallow: /'];
+
+        return response(implode("\n", $lines)."\n")->header('Content-Type', 'text/plain; charset=UTF-8');
+    }
+}

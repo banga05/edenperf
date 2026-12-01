@@ -17,7 +17,7 @@ Pôles mis en avant :
 1. **Sites & applications web** (sur mesure). Réalisation vitrine : le système du **Restaurant Chez Sarah** (restaurantchezsarah.com : site de commande, back-office, caisse, écran cuisine, livreurs, WhatsApp intégré) — à présenter en étude de cas.
 2. **Formations** informatiques : pack Office, algorithmique / programmation, **Excel tableaux de bord pour PME**…
 3. **Dashboards Excel pour PME** — en 3 temps : (a) **sur mesure sur devis** (cœur de l'offre : ventes, stocks, trésorerie, clients, RH à partir des fichiers du client) ; (b) **formation** associée ; (c) plus tard **modèles à vendre** (nécessite paiement Wave / Orange Money). En attendant : **1 modèle gratuit** à télécharger contre nom + WhatsApp + e-mail (prospect suivi au back-office).
-4. **Livraison / courses** : à développer mais **non publiée** (interrupteur « Publier » dans le back-office).
+4. ~~Livraison / courses~~ : **retirée du site pour le moment** (décision du propriétaire, 2026-12-01). Le code reste dans l'historique Git si on la réactive.
 
 **Plus d'électrotechnique** (abandonné).
 
