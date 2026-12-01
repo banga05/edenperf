@@ -41,17 +41,6 @@
             </div>
         </section>
 
-        {{-- Pôles --}}
-        <section class="card p-5 sm:p-7">
-            <h2 class="text-lg font-semibold">Pôles affichés sur le site</h2>
-            <p class="mt-1 text-sm text-slate-500">Un pôle désactivé disparaît du menu, de l'accueil et de Google (sa page n'est plus accessible).</p>
-            <div class="mt-5 grid gap-3 sm:grid-cols-2">
-                @foreach ($poles as $key => $p)
-                    <x-admin.toggle :name="'poles_published['.$key.']'" :checked="(bool) ($values['poles_published'][$key] ?? false)" :label="$p['name']" />
-                @endforeach
-            </div>
-        </section>
-
         <div class="sticky bottom-4 z-10">
             <button type="submit" class="btn-primary w-full !py-4 shadow-2xl sm:w-auto sm:!px-10">Enregistrer les paramètres</button>
         </div>

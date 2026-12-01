@@ -49,7 +49,7 @@
                     <label for="pole" class="field-label">Afficher sur la page du pôle</label>
                     <select id="pole" name="pole" class="field">
                         <option value="">Accueil uniquement (général)</option>
-                        @foreach (config('eden.poles') as $key => $p)<option value="{{ $key }}" @selected(old('pole', $testimonial->pole) === $key)>{{ $p['name'] }}</option>@endforeach
+                        @foreach (\App\Support\Poles::all() as $key => $p)<option value="{{ $key }}" @selected(old('pole', $testimonial->pole) === $key)>{{ $p['name'] }}</option>@endforeach
                     </select>
                 </div>
             </section>

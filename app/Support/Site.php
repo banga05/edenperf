@@ -3,6 +3,8 @@
 namespace App\Support;
 
 use App\Models\Setting;
+use Illuminate\Support\HtmlString;
+use Illuminate\Support\Str;
 
 class Site
 {
@@ -12,6 +14,39 @@ class Site
         $text ??= 'Bonjour Eden Performances, je souhaite avoir des informations.';
 
         return 'https://wa.me/'.Setting::get('whatsapp').'?text='.rawurlencode($text);
+    }
+
+    /**
+     * Titre (échappé) dont un mot est mis en valeur par une couleur.
+     * Exemple : highlight('Des outils qui font grandir…', 'grandir', 'text-gradient').
+     */
+    public static function highlight(?string $text, ?string $word, string $class = 'text-gradient'): HtmlString
+    {
+        $html = e((string) $text);
+        $word = trim((string) $word);
+        if ($word !== '' && str_contains($html, e($word))) {
+            $html = preg_replace('/'.preg_quote(e($word), '/').'/u', '<span class="'.$class.'">'.e($word).'</span>', $html, 1);
+        }
+
+        return new HtmlString($html);
+    }
+
+    /** Markdown d'une page (mentions légales…) avec remplacement des {variables} de l'entreprise. */
+    public static function markdown(?string $markdown): HtmlString
+    {
+        $s = Setting::values();
+        $text = strtr((string) $markdown, [
+            '{raison_sociale}' => $s['legal_name'],
+            '{adresse}' => $s['address'],
+            '{ville}' => $s['city'],
+            '{pays}' => $s['country'],
+            '{rccm}' => $s['rccm'],
+            '{ninea}' => $s['ninea'],
+            '{telephone}' => $s['phone'],
+            '{email}' => $s['email'],
+        ]);
+
+        return new HtmlString(Str::markdown($text, ['html_input' => 'strip', 'allow_unsafe_links' => false]));
     }
 
     public static function tel(): string
@@ -33,7 +68,7 @@ class Site
             'slogan' => $s['slogan'],
             'url' => url('/'),
             'logo' => asset('images/logo/eden-performances-800.png'),
-            'image' => asset('images/og-eden-performances.jpg'),
+            'image' => Media::url($s['seo']['og_image'] ?? null),
             'telephone' => $s['phone'],
             'email' => $s['email'],
             'foundingDate' => (string) $s['founded_year'],

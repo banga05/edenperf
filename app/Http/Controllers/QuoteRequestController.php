@@ -42,7 +42,7 @@ class QuoteRequestController extends Controller
             'company' => 'entreprise', 'message' => 'message', 'consent' => 'consentement',
         ];
 
-        $fields = ! $isContactForm && in_array($pole, Poles::publishedKeys(), true) ? config("eden.poles.$pole.form", []) : [];
+        $fields = ! $isContactForm && in_array($pole, Poles::publishedKeys(), true) ? (Poles::find($pole)['form'] ?? []) : [];
         foreach ($fields as $field) {
             $key = 'details.'.$field['name'];
             $attributes[$key] = Str::lower($field['label']);

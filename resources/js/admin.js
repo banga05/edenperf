@@ -31,3 +31,41 @@ document.querySelectorAll('input[type="file"][data-preview]').forEach((input) =>
 document.querySelectorAll('form[data-once]').forEach((form) =>
     form.addEventListener('submit', () => form.querySelectorAll('button[type="submit"]').forEach((b) => (b.disabled = true))),
 );
+
+// Listes éditables (offres, étapes, champs de formulaire, logos clients…)
+function reindex(repeater) {
+    const base = repeater.dataset.repeater + '[';
+    // Remplace l'index qui suit le nom de la liste : « offers[3][title] » → « offers[i][title] »
+    const renumber = (value, i) => {
+        if (!value.startsWith(base)) return value;
+        const end = value.indexOf(']', base.length);
+        return end === -1 ? value : base + i + value.slice(end);
+    };
+    repeater.querySelectorAll(':scope > [data-items] > [data-item]').forEach((item, i) => {
+        item.querySelectorAll('[name]').forEach((el) => { el.name = renumber(el.name, i); });
+        item.querySelectorAll('[data-key]').forEach((el) => { el.id = el.dataset.key + '-' + i; });
+        item.querySelectorAll('[data-for]').forEach((el) => { el.htmlFor = el.dataset.for + '-' + i; });
+    });
+}
+
+document.querySelectorAll('[data-repeater]').forEach((repeater) => {
+    const list = repeater.querySelector(':scope > [data-items]');
+    const tpl = repeater.querySelector(':scope > template[data-template]');
+
+    repeater.querySelector(':scope > [data-add]')?.addEventListener('click', () => {
+        list.appendChild(tpl.content.cloneNode(true));
+        reindex(repeater);
+        list.lastElementChild?.querySelector('input, textarea, select')?.focus();
+    });
+
+    repeater.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-up], [data-down], [data-remove]');
+        if (!btn) return;
+        const item = btn.closest('[data-item]');
+        if (!item || item.parentElement !== list) return;
+        if (btn.hasAttribute('data-remove')) item.remove();
+        if (btn.hasAttribute('data-up') && item.previousElementSibling) list.insertBefore(item, item.previousElementSibling);
+        if (btn.hasAttribute('data-down') && item.nextElementSibling) list.insertBefore(item.nextElementSibling, item);
+        reindex(repeater);
+    });
+});

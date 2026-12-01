@@ -1,10 +1,14 @@
 @props([
-    'title' => 'Prêt à donner un coup d\'accélérateur à votre activité ?',
-    'text' => 'Parlez-nous de votre projet. Le premier échange et le devis sont gratuits et sans engagement.',
+    'title' => null,
+    'text' => null,
     'href' => null,
 ])
 @use('App\Support\Site')
-@php $href ??= route('contact').'#devis'; @endphp
+@php
+    $href ??= route('contact').'#devis';
+    $title ??= $site['home']['cta_title'];
+    $text ??= $site['home']['cta_text'];
+@endphp
 <section class="container-page py-20 sm:py-28">
     <div class="reveal relative isolate overflow-hidden rounded-[2rem] bg-brand-950 px-6 py-14 sm:px-14 sm:py-20">
         <div class="bg-grid absolute inset-0 -z-10 opacity-70"></div>

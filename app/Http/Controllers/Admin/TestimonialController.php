@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Testimonial;
 use App\Support\Media;
+use App\Support\Poles;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -56,7 +57,7 @@ class TestimonialController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'role' => ['nullable', 'string', 'max:150'],
-            'pole' => ['nullable', Rule::in(array_keys(config('eden.poles')))],
+            'pole' => ['nullable', Rule::in(array_keys(Poles::all()))],
             'quote' => ['required', 'string', 'max:2000'],
             'rating' => ['nullable', 'integer', 'between:1,5'],
             'position' => ['nullable', 'integer', 'min:0', 'max:9999'],

@@ -23,7 +23,7 @@
                     <span @class(['rounded-full px-2.5 py-1 text-xs font-semibold', 'bg-green-50 text-green-700' => $t->is_published, 'bg-slate-100 text-slate-600' => ! $t->is_published])>{{ $t->is_published ? 'En ligne' : 'Masqué' }}</span>
                 </div>
                 <p class="mt-4 line-clamp-3 text-sm leading-relaxed text-slate-600">« {{ $t->quote }} »</p>
-                <p class="mt-3 text-xs text-slate-400">{{ $t->pole ? config("eden.poles.{$t->pole}.name", $t->pole) : 'Général' }} · ordre {{ $t->position }}</p>
+                <p class="mt-3 text-xs text-slate-400">{{ $t->pole ? (\App\Support\Poles::find($t->pole)['name'] ?? $t->pole) : 'Général' }} · ordre {{ $t->position }}</p>
             </a>
         @empty
             <div class="card p-10 text-center text-slate-500 md:col-span-2">Aucun témoignage.</div>

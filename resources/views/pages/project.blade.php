@@ -66,7 +66,7 @@
                 <div class="absolute -right-10 -bottom-16 -z-10 size-48 rounded-full bg-accent-500/40 blur-3xl"></div>
                 <p class="font-display text-xl font-semibold">Un projet similaire ?</p>
                 <p class="mt-2 text-sm text-brand-100/70">Parlez-nous de votre activité : devis gratuit et sans engagement.</p>
-                <a href="{{ route('pole.web') }}#devis" class="btn-accent mt-6 w-full">Demander un devis <x-icon name="arrow-right" class="size-4" /></a>
+                <a href="{{ (\App\Support\Poles::published()[$project->pole]['url'] ?? route('contact')).'#devis' }}" class="btn-accent mt-6 w-full">Demander un devis <x-icon name="arrow-right" class="size-4" /></a>
             </div>
         </aside>
     </section>

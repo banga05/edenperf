@@ -1,7 +1,7 @@
 @use('App\Support\Site')
 @php
-    $servicesActive = request()->routeIs('pole.*');
-    $quoteUrl = request()->routeIs('pole.*') ? '#devis' : route('contact').'#devis';
+    $servicesActive = request()->routeIs('pole.show');
+    $quoteUrl = request()->routeIs('pole.show') ? '#devis' : route('contact').'#devis';
     $navLink = fn (bool $active) => 'rounded-full px-4 py-2 text-sm font-medium transition '.($active ? 'text-brand-700 bg-brand-50' : 'text-slate-700 hover:text-brand-700');
 @endphp
 
@@ -45,7 +45,7 @@
                     <div class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl shadow-brand-950/15">
                         <div class="grid gap-1 p-3">
                             @foreach ($navPoles as $key => $p)
-                                <a href="{{ route('pole.'.$key) }}" class="group/item flex items-start gap-4 rounded-2xl p-3 transition hover:bg-brand-50/70">
+                                <a href="{{ $p['url'] }}" class="group/item flex items-start gap-4 rounded-2xl p-3 transition hover:bg-brand-50/70">
                                     <span class="{{ $p['color'] === 'orange' ? 'icon-tile-accent' : 'icon-tile' }} !size-11"><x-icon :name="$p['icon']" class="size-5" /></span>
                                     <span>
                                         <span class="flex items-center gap-1.5 font-semibold text-ink group-hover/item:text-brand-700">{{ $p['name'] }} <x-icon name="arrow-right" class="size-3.5 opacity-0 transition group-hover/item:translate-x-0.5 group-hover/item:opacity-100" /></span>
@@ -87,7 +87,7 @@
             <a href="{{ route('home') }}" class="rounded-2xl px-4 py-3 text-base font-semibold text-ink hover:bg-slate-50">Accueil</a>
             <p class="mt-3 px-4 text-xs font-semibold tracking-[0.16em] text-slate-400 uppercase">Services</p>
             @foreach ($navPoles as $key => $p)
-                <a href="{{ route('pole.'.$key) }}" @class(['flex items-center gap-3 rounded-2xl px-3 py-3', 'bg-brand-50' => request()->routeIs('pole.'.$key)])>
+                <a href="{{ $p['url'] }}" @class(['flex items-center gap-3 rounded-2xl px-3 py-3', 'bg-brand-50' => request()->is($p['slug'])])>
                     <span class="{{ $p['color'] === 'orange' ? 'icon-tile-accent' : 'icon-tile' }} !size-10 !rounded-xl"><x-icon :name="$p['icon']" class="size-5" /></span>
                     <span class="font-semibold text-ink">{{ $p['name'] }}</span>
                 </a>

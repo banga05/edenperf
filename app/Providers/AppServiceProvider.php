@@ -24,8 +24,8 @@ class AppServiceProvider extends ServiceProvider
 
         // $site (paramètres) et $navPoles (pôles publiés) disponibles dans toutes les vues
         View::composer('*', function ($view) {
-            $view->with('site', once(fn () => Setting::values()));
-            $view->with('navPoles', once(fn () => Poles::published()));
+            $view->with('site', Setting::values());   // en cache (vidé à chaque enregistrement)
+            $view->with('navPoles', Poles::published()); // idem
         });
     }
 }

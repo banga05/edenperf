@@ -25,7 +25,7 @@
             <h2 class="text-sm font-semibold tracking-[0.14em] !text-white uppercase">Services</h2>
             <ul class="mt-5 space-y-3 text-sm">
                 @foreach ($navPoles as $key => $p)
-                    <li><a href="{{ route('pole.'.$key) }}" class="transition hover:text-white">{{ $p['name'] }}</a></li>
+                    <li><a href="{{ $p['url'] }}" class="transition hover:text-white">{{ $p['name'] }}</a></li>
                 @endforeach
             </ul>
         </div>

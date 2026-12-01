@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Faq;
+use App\Support\Poles;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -59,7 +60,7 @@ class FaqController extends Controller
     private function validated(Request $request): array
     {
         $data = $request->validate([
-            'pole' => ['nullable', Rule::in(array_keys(config('eden.poles')))],
+            'pole' => ['nullable', Rule::in(array_keys(Poles::all()))],
             'question' => ['required', 'string', 'max:255'],
             'answer' => ['required', 'string', 'max:5000'],
             'position' => ['nullable', 'integer', 'min:0', 'max:9999'],

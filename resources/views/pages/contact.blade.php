@@ -3,18 +3,20 @@
     $mapQuery = rawurlencode($site['address'].', '.$site['city'].', '.$site['country']);
 @endphp
 <x-layouts.site title="Contact et demande de devis" description="Contactez Eden Performances à Dakar (Fass Delorme) : téléphone, WhatsApp, e-mail ou formulaire. Devis gratuit pour vos sites web, formations et tableaux de bord Excel.">
-    <x-page-hero eyebrow="Contact" title="Parlons de votre projet" lead="Une question, un devis, une inscription ? Écrivez-nous : nous répondons en général dans la journée." :crumbs="[['label' => 'Contact']]">
+    <x-page-hero eyebrow="Contact" :title="$site['contact_page']['title']" :lead="$site['contact_page']['lead']" :crumbs="[['label' => 'Contact']]">
         <div class="pb-16 sm:pb-20"></div>
         <x-slot:aside>
+            @if ($site['contact_page']['image'])
             <div class="relative mx-auto hidden max-w-xl pb-16 lg:block">
                 <div class="overflow-hidden rounded-[2rem] border border-white/15 shadow-2xl shadow-black/40">
-                    <img src="{{ asset('images/photos/contact.jpg') }}" alt="L'équipe échange autour d'un ordinateur portable" width="1400" height="933" class="aspect-[4/3] w-full object-cover" fetchpriority="high">
+                    <img src="{{ \App\Support\Media::url($site['contact_page']['image']) }}" alt="L'équipe échange autour d'un ordinateur portable" width="1400" height="933" class="aspect-[4/3] w-full object-cover" fetchpriority="high">
                 </div>
                 <div class="animate-float absolute top-6 -left-8 flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-2xl">
                     <span class="flex size-10 items-center justify-center rounded-xl bg-[#25D366] text-white"><x-icon name="whatsapp" class="size-5" /></span>
                     <span><span class="block text-sm font-semibold text-ink">Réponse rapide</span><span class="block text-xs text-slate-500">en général dans la journée</span></span>
                 </div>
             </div>
+            @endif
         </x-slot:aside>
     </x-page-hero>
 
@@ -50,7 +52,7 @@
             </div>
         </div>
 
-        <x-quote-form title="Envoyez-nous votre demande" />
+        <x-quote-form :title="$site['contact_page']['form_title']" />
     </section>
 
     @if ($faqs->isNotEmpty())

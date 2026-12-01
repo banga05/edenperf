@@ -27,23 +27,13 @@
             'mainEntity' => $faqs->map(fn ($f) => ['@type' => 'Question', 'name' => $f->question, 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f->answer]])->all(),
         ];
     }
-    $offerIcons = [
-        'web' => ['layout', 'cart', 'briefcase', 'device', 'search', 'wrench'],
-        'formations' => ['book', 'chart', 'code', 'layout', 'database', 'users'],
-        'dashboards' => ['chart', 'cube', 'banknotes', 'users', 'briefcase', 'academic'],
-    ][$pole['key']] ?? [];
-    $offersTitle = [
-        'web' => 'Des solutions web pour chaque besoin',
-        'formations' => 'Nos modules de formation',
-        'dashboards' => 'Ce que votre tableau de bord peut suivre',
-    ][$pole['key']] ?? 'Nos services';
     $waText = 'Bonjour Eden Performances, je souhaite des informations sur : '.$pole['name'].'.';
 @endphp
 <x-layouts.site :title="$pole['meta_title']" :description="$pole['meta_description']" :schema="$schema">
 
     <x-page-hero :eyebrow="$pole['name']" :title="$pole['headline']" :lead="$pole['tagline']" :crumbs="[['label' => $pole['name']]]">
         <div class="mt-10 flex flex-col gap-3 sm:flex-row">
-            <a href="#devis" class="btn-accent !px-7 !py-4 text-base">{{ $pole['key'] === 'formations' ? 'Je veux me former' : 'Demander un devis gratuit' }} <x-icon name="arrow-right" class="size-4" /></a>
+            <a href="#devis" class="btn-accent !px-7 !py-4 text-base">{{ $pole['cta_label'] }} <x-icon name="arrow-right" class="size-4" /></a>
             <a href="{{ Site::whatsapp($waText) }}" target="_blank" rel="noopener" class="btn-ghost-light !px-7 !py-4 text-base"><x-icon name="whatsapp" class="size-5 text-[#25D366]" /> WhatsApp</a>
         </div>
         <ul class="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm text-brand-100/80">
@@ -54,12 +44,18 @@
         <x-slot:aside>
             <div class="absolute inset-10 -z-10 rounded-full bg-brand-500/30 blur-3xl"></div>
             <div class="relative mx-auto max-w-xl lg:max-w-none">
-                <div class="overflow-hidden rounded-[2rem] border border-white/15 shadow-2xl shadow-black/40">
-                    <img src="{{ asset($pole['image']) }}" alt="{{ $pole['image_alt'] }}" width="1400" height="933" class="aspect-[4/3] w-full object-cover" fetchpriority="high">
-                </div>
-                <div class="absolute -bottom-10 -left-4 hidden w-56 rounded-2xl bg-white p-2 shadow-2xl sm:block lg:-left-12 lg:w-64">
-                    <x-illustration :name="$pole['key']" :bg="false" class="w-full" />
-                </div>
+                @if ($pole['image_url'])
+                    <div class="overflow-hidden rounded-[2rem] border border-white/15 shadow-2xl shadow-black/40">
+                        <img src="{{ $pole['image_url'] }}" alt="{{ $pole['image_alt'] }}" width="1400" height="933" class="aspect-[4/3] w-full object-cover" fetchpriority="high">
+                    </div>
+                    @if ($pole['illustration'])
+                        <div class="absolute -bottom-10 -left-4 hidden w-56 rounded-2xl bg-white p-2 shadow-2xl sm:block lg:-left-12 lg:w-64">
+                            <x-illustration :name="$pole['illustration']" :bg="false" class="w-full" />
+                        </div>
+                    @endif
+                @elseif ($pole['illustration'])
+                    <x-illustration :name="$pole['illustration']" :bg="false" class="w-full drop-shadow-2xl" />
+                @endif
                 <div class="animate-float absolute -top-5 -right-3 flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-2xl lg:-right-6">
                     <span class="flex size-10 items-center justify-center rounded-xl bg-accent-500 text-white"><x-icon name="sparkles" class="size-5" /></span>
                     <span><span class="block text-sm font-semibold text-ink">Devis gratuit</span><span class="block text-xs text-slate-500">Réponse sous 24 h</span></span>
@@ -75,7 +71,7 @@
             <div class="grid gap-6 lg:grid-cols-2 lg:items-end">
                 <div>
                     <span class="eyebrow">Ce que nous proposons</span>
-                    <h2 class="section-title">{{ $offersTitle }}</h2>
+                    <h2 class="section-title">{{ $pole['offers_title'] }}</h2>
                 </div>
                 <p class="section-lead lg:mt-0">{{ $pole['excerpt'] }}</p>
             </div>
@@ -83,7 +79,7 @@
                 @foreach ($pole['offers'] as $i => $offer)
                     <div class="card card-hover reveal group relative overflow-hidden p-7 sm:p-8" style="--delay: {{ ($i % 3) * 80 }}ms">
                         <span class="absolute -top-3 right-5 font-display text-7xl font-bold text-slate-100 transition group-hover:text-brand-50">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>
-                        <span class="relative {{ $i % 2 ? 'icon-tile-accent' : 'icon-tile' }}"><x-icon :name="$offerIcons[$i] ?? 'check'" class="size-6" /></span>
+                        <span class="relative {{ $i % 2 ? 'icon-tile-accent' : 'icon-tile' }}"><x-icon :name="$offer['icon'] ?? 'check'" class="size-6" /></span>
                         <h3 class="relative mt-6 text-xl font-semibold">{{ $offer['title'] }}</h3>
                         <p class="relative mt-3 leading-relaxed">{{ $offer['text'] }}</p>
                     </div>
@@ -175,7 +171,7 @@
             <span class="eyebrow">Découvrez aussi</span>
             <div class="mt-6 grid gap-6 md:grid-cols-2">
                 @foreach ($otherPoles as $key => $other)
-                    <a href="{{ route('pole.'.$key) }}" class="card card-hover group flex items-center gap-5 p-6 sm:p-7">
+                    <a href="{{ $other['url'] }}" class="card card-hover group flex items-center gap-5 p-6 sm:p-7">
                         <span class="{{ $other['color'] === 'orange' ? 'icon-tile-accent' : 'icon-tile' }} !size-14"><x-icon :name="$other['icon']" class="size-7" /></span>
                         <span class="flex-1">
                             <span class="block font-display text-xl font-semibold text-ink">{{ $other['name'] }}</span>

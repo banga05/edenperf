@@ -23,7 +23,7 @@
         </div>
         <select name="pole" class="field sm:!w-60" onchange="this.form.submit()">
             <option value="">Tous les pôles</option>
-            @foreach (config('eden.poles') as $key => $p)
+            @foreach (\App\Support\Poles::all() as $key => $p)
                 <option value="{{ $key }}" @selected($filters['pole'] === $key)>{{ $p['name'] }}</option>
             @endforeach
             <option value="general" @selected($filters['pole'] === 'general')>Demandes générales</option>

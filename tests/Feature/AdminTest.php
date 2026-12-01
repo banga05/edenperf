@@ -128,12 +128,10 @@ class AdminTest extends TestCase
             ['value' => '200', 'suffix' => '+', 'label' => 'formés'],
             ['value' => '100', 'suffix' => ' %', 'label' => 'engagés'],
         ];
-        $payload['poles_published'] = ['web' => '1', 'formations' => '0', 'dashboards' => '1'];
 
         $this->put('/admin/parametres', $payload)->assertSessionHasNoErrors();
 
         $this->get('/')->assertSee('+221 77 999 99 99')->assertSee('à vos côtés');
-        $this->get('/formations-informatiques')->assertNotFound();
     }
 
     public function test_password_change_requires_current_password(): void

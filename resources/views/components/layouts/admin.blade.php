@@ -2,8 +2,10 @@
 @php
     $newQuotes = \App\Models\QuoteRequest::query()->where('status', 'nouveau')->count();
     $nav = [
-        ['route' => 'admin.dashboard', 'match' => 'admin.dashboard', 'icon' => 'layout', 'label' => 'Tableau de bord'],
+        ['route' => 'admin.dashboard', 'match' => 'admin.dashboard', 'icon' => 'chart', 'label' => 'Tableau de bord'],
         ['route' => 'admin.quotes.index', 'match' => 'admin.quotes.*', 'icon' => 'chat', 'label' => 'Demandes', 'badge' => $newQuotes],
+        ['route' => 'admin.poles.index', 'match' => 'admin.poles.*', 'icon' => 'cube', 'label' => 'Pôles'],
+        ['route' => 'admin.pages.index', 'match' => 'admin.pages.*', 'icon' => 'layout', 'label' => 'Pages du site'],
         ['route' => 'admin.projects.index', 'match' => 'admin.projects.*', 'icon' => 'briefcase', 'label' => 'Réalisations'],
         ['route' => 'admin.testimonials.index', 'match' => 'admin.testimonials.*', 'icon' => 'star', 'label' => 'Témoignages'],
         ['route' => 'admin.faqs.index', 'match' => 'admin.faqs.*', 'icon' => 'book', 'label' => 'FAQ'],

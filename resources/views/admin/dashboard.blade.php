@@ -67,7 +67,7 @@
             <section class="card p-5 sm:p-6">
                 <h2 class="text-lg font-semibold">Par pôle</h2>
                 <ul class="mt-4 divide-y divide-slate-100 text-sm">
-                    @foreach (config('eden.poles') as $key => $p)
+                    @foreach (\App\Support\Poles::all() as $key => $p)
                         <li class="flex items-center justify-between py-2.5"><a href="{{ route('admin.quotes.index', ['pole' => $key]) }}" class="text-slate-700 hover:text-brand-700">{{ $p['name'] }}</a><span class="font-semibold text-ink">{{ $byPole[$key] ?? 0 }}</span></li>
                     @endforeach
                     <li class="flex items-center justify-between py-2.5"><a href="{{ route('admin.quotes.index', ['pole' => 'general']) }}" class="text-slate-700 hover:text-brand-700">Demandes générales</a><span class="font-semibold text-ink">{{ $byPole['general'] ?? 0 }}</span></li>

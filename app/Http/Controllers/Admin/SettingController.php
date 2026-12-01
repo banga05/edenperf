@@ -28,7 +28,6 @@ class SettingController extends Controller
         return view('admin.settings', [
             'values' => Setting::values(),
             'fields' => self::FIELDS,
-            'poles' => config('eden.poles'),
         ]);
     }
 
@@ -60,12 +59,6 @@ class SettingController extends Controller
             'suffix' => (string) ($s['suffix'] ?? ''),
             'label' => trim($s['label']),
         ])->values()->all());
-
-        $published = [];
-        foreach (array_keys(config('eden.poles')) as $key) {
-            $published[$key] = $request->boolean("poles_published.$key");
-        }
-        Setting::put('poles_published', $published);
 
         return back()->with('success', 'Paramètres enregistrés. Le site est à jour.');
     }

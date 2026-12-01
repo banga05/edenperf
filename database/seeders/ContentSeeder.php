@@ -9,7 +9,7 @@ use Illuminate\Database\Seeder;
 
 /**
  * Contenu de départ (repris de l'ancien edenperf.com + textes provisoires).
- * Idempotent : peut être relancé sans créer de doublons.
+ * Idempotent : peut être relancé sans doublons ni écraser ce qui a été modifié au back-office.
  */
 class ContentSeeder extends Seeder
 {
@@ -44,7 +44,7 @@ class ContentSeeder extends Seeder
         ];
 
         foreach ($items as $i => $item) {
-            Testimonial::updateOrCreate(['name' => $item['name']], $item + ['rating' => 5, 'position' => $i]);
+            Testimonial::firstOrCreate(['name' => $item['name']], $item + ['rating' => 5, 'position' => $i]);
         }
     }
 
@@ -78,13 +78,13 @@ class ContentSeeder extends Seeder
         ];
 
         foreach ($items as $i => [$pole, $question, $answer]) {
-            Faq::updateOrCreate(['question' => $question], ['pole' => $pole, 'answer' => $answer, 'position' => $i]);
+            Faq::firstOrCreate(['question' => $question], ['pole' => $pole, 'answer' => $answer, 'position' => $i]);
         }
     }
 
     private function projects(): void
     {
-        Project::updateOrCreate(['slug' => 'restaurant-chez-sarah'], [
+        Project::firstOrCreate(['slug' => 'restaurant-chez-sarah'], [
             'title' => 'Restaurant Chez Sarah : un système complet de commande en ligne',
             'client' => 'Restaurant Chez Sarah',
             'pole' => 'web',
@@ -130,7 +130,7 @@ Le site est en ligne sur [restaurantchezsarah.com](https://restaurantchezsarah.c
 MD,
         ]);
 
-        Project::updateOrCreate(['slug' => 'logiciel-gestion-scolaire-keur-khady-niane'], [
+        Project::firstOrCreate(['slug' => 'logiciel-gestion-scolaire-keur-khady-niane'], [
             'title' => 'Logiciel de gestion scolaire pour les Ets Keur Khady Niane',
             'client' => 'Ets Keur Khady Niane (Guédiawaye)',
             'pole' => 'web',

@@ -6,13 +6,6 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PageController::class, 'home'])->name('home');
 
-// Une page par pôle (URL lisible définie dans config/eden.php)
-foreach (config('eden.poles') as $key => $pole) {
-    Route::get($pole['slug'], [PageController::class, 'pole'])
-        ->defaults('key', $key)
-        ->name('pole.'.$key);
-}
-
 Route::get('realisations', [PageController::class, 'projects'])->name('projects');
 Route::get('realisations/{project}', [PageController::class, 'project'])->name('projects.show');
 Route::get('contact', [PageController::class, 'contact'])->name('contact');
@@ -27,3 +20,9 @@ Route::get('politique-de-confidentialite', [PageController::class, 'privacy'])->
 
 Route::get('sitemap.xml', [PageController::class, 'sitemap'])->name('sitemap');
 Route::get('robots.txt', [PageController::class, 'robots'])->name('robots');
+
+// Pages des pôles (adresse définie au back-office) — à garder EN DERNIER.
+// Exclut /admin et /up pour ne pas masquer le back-office ni le contrôle de santé.
+Route::get('{poleSlug}', [PageController::class, 'pole'])
+    ->where('poleSlug', '(?!admin$|up$)[a-z0-9]+(?:-[a-z0-9]+)*')
+    ->name('pole.show');

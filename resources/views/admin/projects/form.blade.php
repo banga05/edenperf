@@ -62,7 +62,7 @@
                         <label for="pole" class="field-label">Pôle</label>
                         <select id="pole" name="pole" class="field">
                             <option value="">—</option>
-                            @foreach (config('eden.poles') as $key => $p)<option value="{{ $key }}" @selected(old('pole', $project->pole) === $key)>{{ $p['short'] }}</option>@endforeach
+                            @foreach (\App\Support\Poles::all() as $key => $p)<option value="{{ $key }}" @selected(old('pole', $project->pole) === $key)>{{ $p['short'] }}</option>@endforeach
                         </select>
                     </div>
                     <div>

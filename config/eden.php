@@ -4,10 +4,11 @@
 |--------------------------------------------------------------------------
 | Contenu du site Eden Performances
 |--------------------------------------------------------------------------
-| - "settings" : valeurs PAR DÉFAUT des paramètres (coordonnées, chiffres clés…).
-|   Elles seront modifiables depuis le back-office (table settings).
-| - "poles"    : textes de chaque pôle + champs du formulaire de devis adapté.
-|   La publication de chaque pôle est réglée par settings.poles_published.
+| - "settings"      : valeurs PAR DÉFAUT des paramètres et des textes des pages.
+|   Tout est modifiable depuis le back-office (table settings) : ces valeurs
+|   ne servent que tant que rien n'a été enregistré.
+| - "default_poles" : pôles créés à l'installation (migration des pôles).
+|   Ensuite, les pôles vivent en base (table poles) et se gèrent au back-office.
 */
 
 return [
@@ -45,14 +46,135 @@ return [
             ['value' => '98', 'suffix' => ' %', 'label' => 'clients satisfaits'],
         ],
 
-        'poles_published' => [
-            'web' => true,
-            'formations' => true,
-            'dashboards' => true,
+        // ─── Référencement (Google, partage sur les réseaux) ───
+        'seo' => [
+            'title' => 'Eden Performances — Sites web, formations et dashboards Excel à Dakar',
+            'description' => 'Eden Performances, à Dakar : création de sites et applications web sur mesure, formations informatiques et tableaux de bord Excel pour PME. Devis gratuit.',
+            'og_image' => 'images/og-eden-performances.jpg',
+        ],
+
+        // ─── Textes de la page d'accueil ───
+        'home' => [
+            'hero_badge' => 'Agence digitale & centre de formation à Dakar',
+            'hero_title' => 'Des outils numériques qui font grandir votre entreprise.',
+            'hero_highlight' => 'grandir',
+            'hero_lead' => 'Sites et applications web sur mesure, formations informatiques et tableaux de bord Excel : nous équipons les PME sénégalaises pour vendre plus, gérer mieux et décider vite.',
+            'hero_cta' => 'Demander un devis gratuit',
+            'hero_cta2' => 'Voir nos réalisations',
+            'hero_points' => ['Devis gratuit', 'Réponse sous 24 h'],
+            'clients_title' => 'Ils nous font confiance',
+            'clients_text' => 'Entreprises, écoles, restaurants…',
+
+            'services_eyebrow' => 'Nos expertises',
+            'services_title' => 'Trois pôles, un seul partenaire pour digitaliser votre activité',
+            'services_highlight' => 'digitaliser',
+            'services_lead' => 'Nous vous équipons, nous formons vos équipes et nous vous aidons à piloter vos chiffres. Le tout avec un interlocuteur unique, à Dakar.',
+
+            'why_eyebrow' => 'Pourquoi Eden Performances',
+            'why_title' => 'Un partenaire proche, exigeant et à votre écoute',
+            'why_lead' => "À l'ère du numérique, digitaliser son activité est indispensable pour grandir. Nous proposons des solutions de qualité, accessibles et pensées pour la réalité des entreprises sénégalaises.",
+            'why_image' => 'images/photos/equipe.jpg',
+            'why_badge' => 'Basés à Dakar',
+            'why_items' => [
+                ['icon' => 'users', 'title' => 'Accessibilité', 'text' => 'Des services clairs, faciles à utiliser, et une réponse dans la journée.'],
+                ['icon' => 'shield', 'title' => 'Qualité', 'text' => 'Un vrai rapport qualité/prix et un travail soigné, testé avant livraison.'],
+                ['icon' => 'bolt', 'title' => 'Performance', 'text' => 'Des outils rapides et sécurisés, même sur un petit téléphone.'],
+                ['icon' => 'chat', 'title' => 'Accompagnement', 'text' => 'Formation, maintenance et réponses rapides sur WhatsApp.'],
+            ],
+
+            'method_eyebrow' => 'Notre méthode',
+            'method_title' => 'Simple, transparent, efficace',
+            'method_lead' => 'De la première discussion au suivi après livraison, vous savez toujours où en est votre projet.',
+            'method_steps' => [
+                ['icon' => 'chat', 'title' => 'Écoute', 'text' => 'Un échange (sur place, par téléphone ou WhatsApp) pour comprendre votre activité et vos objectifs.'],
+                ['icon' => 'layout', 'title' => 'Proposition', 'text' => 'Un devis clair et détaillé, sans frais cachés. Vous décidez en toute liberté.'],
+                ['icon' => 'code', 'title' => 'Réalisation', 'text' => 'Nous avançons par étapes, avec vos retours à chaque livraison.'],
+                ['icon' => 'shield', 'title' => 'Suivi', 'text' => 'Formation, maintenance et évolutions : nous restons à vos côtés.'],
+            ],
+
+            'testimonials_eyebrow' => 'Témoignages',
+            'testimonials_title' => 'Ce que disent nos clients',
+            'testimonials_lead' => 'Des entreprises, des écoles et des particuliers qui ont choisi Eden Performances.',
+
+            'faq_title' => 'Vous avez des questions ?',
+            'faq_lead' => "Et si la vôtre n'y est pas, écrivez-nous : nous répondons vite.",
+
+            'cta_title' => "Prêt à donner un coup d'accélérateur à votre activité ?",
+            'cta_text' => 'Parlez-nous de votre projet. Le premier échange et le devis sont gratuits et sans engagement.',
+        ],
+
+        'contact_page' => [
+            'title' => 'Parlons de votre projet',
+            'lead' => 'Une question, un devis, une inscription ? Écrivez-nous : nous répondons en général dans la journée.',
+            'image' => 'images/photos/contact.jpg',
+            'form_title' => 'Envoyez-nous votre demande',
+        ],
+
+        'projects_page' => [
+            'title' => 'Des projets concrets, utilisés chaque jour',
+            'lead' => 'Sites de commande, applications métiers, logiciels de gestion : découvrez comment nous aidons nos clients à vendre, gérer et décider plus vite.',
+        ],
+
+        // Pages légales en Markdown. Remplacements automatiques : {raison_sociale}, {adresse},
+        // {ville}, {pays}, {rccm}, {ninea}, {telephone}, {email}
+        'legal_page' => [
+            'body' => <<<'MD'
+## Éditeur du site
+
+**{raison_sociale}**, société à responsabilité limitée de droit sénégalais.
+Siège : {adresse}, {ville}, {pays}.
+RCCM : {rccm} — NINEA : {ninea}.
+Téléphone : {telephone} — E-mail : {email}.
+
+Directeur de la publication : le gérant de {raison_sociale}.
+
+## Hébergement
+
+Le site est hébergé par 20i Ltd (Royaume-Uni), via son revendeur HostMaria.
+
+## Propriété intellectuelle
+
+L'ensemble des contenus de ce site (textes, logo, illustrations, mise en page) est la propriété de {raison_sociale}, sauf mention contraire. Les photos d'illustration proviennent de la banque d'images libre de droits Unsplash. Toute reproduction sans autorisation écrite est interdite.
+
+## Responsabilité
+
+{raison_sociale} s'efforce de fournir des informations exactes et à jour, sans pouvoir en garantir l'exhaustivité. Les liens vers des sites tiers sont fournis à titre indicatif.
+MD,
+        ],
+
+        'privacy_page' => [
+            'body' => <<<'MD'
+{raison_sociale} attache une grande importance à la protection de vos données personnelles, conformément à la loi sénégalaise n° 2008-12 du 25 janvier 2008 sur la protection des données à caractère personnel.
+
+## Données collectées
+
+Lorsque vous remplissez un formulaire (demande de devis, inscription, contact), nous collectons : votre nom, votre numéro de téléphone / WhatsApp, et le cas échéant votre e-mail, le nom de votre structure et les informations que vous décrivez dans votre message.
+
+## Utilisation
+
+- répondre à votre demande et vous recontacter (téléphone, WhatsApp, e-mail) ;
+- établir un devis, organiser une formation ou réaliser une prestation ;
+- assurer le suivi de la relation commerciale.
+
+Vos données ne sont **jamais vendues ni cédées** à des tiers.
+
+## Durée de conservation
+
+Les données des demandes sont conservées au maximum 3 ans après le dernier contact, puis supprimées.
+
+## Cookies
+
+Ce site utilise uniquement des cookies techniques nécessaires à son fonctionnement (session, sécurité des formulaires). Aucun cookie publicitaire ni de pistage n'est déposé.
+
+## Vos droits
+
+Vous pouvez demander l'accès, la rectification ou la suppression de vos données en écrivant à {email} ou au {telephone}. Vous pouvez également saisir la Commission de protection des données personnelles (CDP) du Sénégal.
+MD,
         ],
     ],
 
-    'poles' => [
+    // Pôles créés à l'installation (voir la migration create_poles_table)
+    'default_poles' => [
 
         'web' => [
             'name' => 'Sites & applications web',

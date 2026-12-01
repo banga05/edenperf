@@ -21,12 +21,14 @@ class PageController extends Controller
         ]);
     }
 
-    public function pole(string $key): View
+    public function pole(string $poleSlug): View
     {
-        abort_unless(Poles::isPublished($key), 404);
+        $pole = Poles::findBySlug($poleSlug);
+        abort_unless($pole && $pole['is_published'], 404);
+        $key = $pole['key'];
 
         return view('pages.pole', [
-            'pole' => Poles::find($key),
+            'pole' => $pole,
             'faqs' => Faq::visible()->where('pole', $key)->get(),
             'testimonials' => Testimonial::visible()->where('pole', $key)->get(),
             'projects' => Project::visible()->where('pole', $key)->take(2)->get(),
@@ -79,8 +81,8 @@ class PageController extends Controller
             ['loc' => route('home'), 'priority' => '1.0'],
         ];
 
-        foreach (Poles::published() as $key => $pole) {
-            $urls[] = ['loc' => route('pole.'.$key), 'priority' => '0.9'];
+        foreach (Poles::published() as $pole) {
+            $urls[] = ['loc' => $pole['url'], 'priority' => '0.9'];
         }
 
         $urls[] = ['loc' => route('projects'), 'priority' => '0.7'];

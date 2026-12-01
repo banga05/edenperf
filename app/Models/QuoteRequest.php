@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Poles;
 use Illuminate\Database\Eloquent\Model;
 
 class QuoteRequest extends Model
@@ -23,7 +24,7 @@ class QuoteRequest extends Model
 
     public function poleLabel(): string
     {
-        return config("eden.poles.{$this->pole}.name", 'Demande générale');
+        return Poles::find($this->pole)['name'] ?? ($this->pole === 'general' ? 'Demande générale' : ucfirst((string) $this->pole));
     }
 
     /** Lien WhatsApp vers le prospect (ajoute l'indicatif +221 aux numéros sénégalais à 9 chiffres). */
@@ -50,7 +51,7 @@ class QuoteRequest extends Model
      */
     public function readableDetails(): array
     {
-        $fields = collect(config("eden.poles.{$this->pole}.form", []))->keyBy('name');
+        $fields = collect(Poles::find($this->pole)['form'] ?? [])->keyBy('name');
         $out = [];
 
         foreach ($this->details ?? [] as $name => $value) {

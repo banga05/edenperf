@@ -1,5 +1,5 @@
 <x-layouts.site title="Nos réalisations" description="Sites de commande en ligne, applications métiers, logiciels de gestion : découvrez les projets réalisés par Eden Performances pour des entreprises au Sénégal.">
-    <x-page-hero eyebrow="Portfolio" title="Des projets concrets, utilisés chaque jour" lead="Sites de commande, applications métiers, logiciels de gestion : découvrez comment nous aidons nos clients à vendre, gérer et décider plus vite." :crumbs="[['label' => 'Réalisations']]" />
+    <x-page-hero eyebrow="Portfolio" :title="$site['projects_page']['title']" :lead="$site['projects_page']['lead']" :crumbs="[['label' => 'Réalisations']]" />
 
     <section class="section">
         <div class="container-page">

@@ -42,6 +42,13 @@ Back-office (français, utilisable sur téléphone) :
 
 Ordre de réalisation convenu : **1) vitrine + demandes de devis**, 2) publications, 3) formations & inscriptions.
 
+## Contenu du site (où ça se règle)
+
+- **Pôles** : table `poles` (back-office → Pôles) — textes, offres, étapes, questions du formulaire de devis, photo, SEO, adresse, ordre, publication. Clé interne `key` stable (utilisée par demandes/FAQ/témoignages/réalisations). Les choix des questions sont stockés en liste `[{value,label}]` (MySQL réordonne les objets JSON) → lire avec `Pole::optionsMap()`.
+- **Textes des pages, coordonnées, chiffres clés, SEO, logos clients** : table `settings` (back-office → Pages du site / Paramètres). Valeurs par défaut dans `config/eden.php` (`settings`), utilisées tant que rien n'est enregistré.
+- `ContentSeeder` est non destructif (`firstOrCreate`) : le relancer n'écrase pas ce qui a été modifié au back-office.
+- Docker sous Windows : si une vue modifiée ne change pas à l'écran, `docker compose -f docker-compose.local.yml exec app php artisan view:clear` (décalage d'horloge hôte/conteneur).
+
 ## Hébergement (production)
 
 - Hébergeur **HostMaria** (revendeur de la plateforme **20i / StackCP**), offre « Business Plan SSD Cloud », serveurs à Londres. Panneau : https://www.stackcp.com/services/a6ff0077b7367b34

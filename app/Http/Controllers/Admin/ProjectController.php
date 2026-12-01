@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Project;
 use App\Support\Media;
+use App\Support\Poles;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -61,7 +62,7 @@ class ProjectController extends Controller
             'title' => ['required', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255', Rule::unique('projects', 'slug')->ignore($project->id)],
             'client' => ['nullable', 'string', 'max:255'],
-            'pole' => ['nullable', Rule::in(array_keys(config('eden.poles')))],
+            'pole' => ['nullable', Rule::in(array_keys(Poles::all()))],
             'summary' => ['required', 'string', 'max:500'],
             'body' => ['nullable', 'string', 'max:50000'],
             'features_text' => ['nullable', 'string', 'max:5000'],

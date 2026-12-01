@@ -7,9 +7,9 @@
 ])
 @use('App\Support\Site')
 @php
-    $fullTitle = $title ? $title.' | '.$site['company_name'] : $site['company_name'].' — Sites web, formations et dashboards Excel à Dakar';
-    $description ??= 'Eden Performances, à Dakar : création de sites et applications web sur mesure, formations informatiques et tableaux de bord Excel pour PME. Devis gratuit.';
-    $image ??= asset('images/og-eden-performances.jpg');
+    $fullTitle = $title ? $title.' | '.$site['company_name'] : $site['seo']['title'];
+    $description ??= $site['seo']['description'];
+    $image ??= \App\Support\Media::url($site['seo']['og_image']);
     $canonical = url()->current();
     $schemas = array_merge([Site::organizationSchema()], $schema);
 @endphp

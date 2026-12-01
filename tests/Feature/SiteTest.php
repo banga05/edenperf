@@ -3,8 +3,9 @@
 namespace Tests\Feature;
 
 use App\Mail\NewQuoteRequest;
+use App\Models\Pole;
 use App\Models\QuoteRequest;
-use App\Models\Setting;
+use App\Support\Poles;
 use Database\Seeders\ContentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
@@ -32,7 +33,8 @@ class SiteTest extends TestCase
 
     public function test_unpublished_pole_is_hidden(): void
     {
-        Setting::put('poles_published', ['web' => true, 'formations' => false, 'dashboards' => true]);
+        Pole::where('key', 'formations')->update(['is_published' => false]);
+        Poles::flush();
 
         $this->get('/formations-informatiques')->assertNotFound();
         $this->get('/')->assertDontSee('Je veux me former');

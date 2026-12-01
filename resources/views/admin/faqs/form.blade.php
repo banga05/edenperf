@@ -23,7 +23,7 @@
                 <label for="pole" class="field-label">Afficher sur</label>
                 <select id="pole" name="pole" class="field">
                     <option value="">Accueil et Contact (générale)</option>
-                    @foreach (config('eden.poles') as $key => $p)<option value="{{ $key }}" @selected(old('pole', $faq->pole) === $key)>Page {{ $p['name'] }}</option>@endforeach
+                    @foreach (\App\Support\Poles::all() as $key => $p)<option value="{{ $key }}" @selected(old('pole', $faq->pole) === $key)>Page {{ $p['name'] }}</option>@endforeach
                 </select>
             </div>
             <div>

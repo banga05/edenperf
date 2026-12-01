@@ -4,6 +4,8 @@ use App\Http\Controllers\Admin\AccountController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FaqController;
+use App\Http\Controllers\Admin\PageContentController;
+use App\Http\Controllers\Admin\PoleController;
 use App\Http\Controllers\Admin\ProjectController;
 use App\Http\Controllers\Admin\QuoteRequestController;
 use App\Http\Controllers\Admin\SettingController;
@@ -29,6 +31,12 @@ Route::middleware('auth')->name('admin.')->group(function () {
     Route::get('demandes/{quote}', [QuoteRequestController::class, 'show'])->name('quotes.show');
     Route::patch('demandes/{quote}', [QuoteRequestController::class, 'update'])->name('quotes.update');
     Route::delete('demandes/{quote}', [QuoteRequestController::class, 'destroy'])->name('quotes.destroy');
+
+    Route::resource('poles', PoleController::class)->except('show')->names('poles');
+
+    Route::get('pages', [PageContentController::class, 'index'])->name('pages.index');
+    Route::get('pages/{page}', [PageContentController::class, 'edit'])->name('pages.edit');
+    Route::put('pages/{page}', [PageContentController::class, 'update'])->name('pages.update');
 
     Route::resource('realisations', ProjectController::class)->except('show')
         ->parameters(['realisations' => 'project'])->names('projects');
