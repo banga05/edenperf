@@ -27,7 +27,8 @@ Route::middleware('guest')->group(function () {
     Route::post('connexion', [AuthController::class, 'store'])->name('admin.login.store');
 });
 
-Route::middleware('auth')->name('admin.')->group(function () {
+// « auth.session » : permet de déconnecter les autres appareils (changement de mot de passe)
+Route::middleware(['auth', 'auth.session'])->name('admin.')->group(function () {
     Route::post('deconnexion', [AuthController::class, 'destroy'])->name('logout');
 
     Route::get('/', DashboardController::class)->name('dashboard');
@@ -74,4 +75,6 @@ Route::middleware('auth')->name('admin.')->group(function () {
 
     Route::get('mon-compte', [AccountController::class, 'edit'])->name('account.edit');
     Route::put('mon-compte', [AccountController::class, 'update'])->name('account.update');
+    Route::put('mon-compte/mot-de-passe', [AccountController::class, 'password'])->name('account.password');
+    Route::post('mon-compte/deconnecter-appareils', [AccountController::class, 'logoutOthers'])->name('account.logout-others');
 });

@@ -42,6 +42,19 @@ class AuthController extends Controller
         RateLimiter::clear($key);
         $request->session()->regenerate();
 
+        // Mémorise la connexion précédente (affichée dans « Mon compte ») avant de la remplacer
+        $user = $request->user();
+        $request->session()->put('previous_login', [
+            'at' => $user->last_login_at?->toIso8601String(),
+            'ip' => $user->last_login_ip,
+            'agent' => $user->last_login_agent,
+        ]);
+        $user->forceFill([
+            'last_login_at' => now(),
+            'last_login_ip' => $request->ip(),
+            'last_login_agent' => Str::limit((string) $request->userAgent(), 290, ''),
+        ])->save();
+
         return redirect()->intended(route('admin.dashboard'));
     }
 

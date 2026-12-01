@@ -2,19 +2,30 @@
 @php
     $newQuotes = \App\Models\QuoteRequest::query()->where('status', 'nouveau')->count();
     $newRegistrations = \App\Models\Registration::query()->where('status', 'nouveau')->count();
-    $nav = [
-        ['route' => 'admin.dashboard', 'match' => 'admin.dashboard', 'icon' => 'chart', 'label' => 'Tableau de bord'],
-        ['route' => 'admin.quotes.index', 'match' => 'admin.quotes.*', 'icon' => 'chat', 'label' => 'Demandes', 'badge' => $newQuotes],
-        ['route' => 'admin.registrations.index', 'match' => 'admin.registrations.*', 'icon' => 'users', 'label' => 'Inscriptions', 'badge' => $newRegistrations],
-        ['route' => 'admin.trainings.index', 'match' => 'admin.trainings.*', 'icon' => 'academic', 'label' => 'Formations'],
-        ['route' => 'admin.poles.index', 'match' => 'admin.poles.*', 'icon' => 'cube', 'label' => 'Pôles'],
-        ['route' => 'admin.pages.index', 'match' => 'admin.pages.*', 'icon' => 'layout', 'label' => 'Pages du site'],
-        ['route' => 'admin.posts.index', 'match' => ['admin.posts.*', 'admin.post-categories.*'], 'icon' => 'book', 'label' => 'Publications'],
-        ['route' => 'admin.projects.index', 'match' => 'admin.projects.*', 'icon' => 'briefcase', 'label' => 'Réalisations'],
-        ['route' => 'admin.testimonials.index', 'match' => 'admin.testimonials.*', 'icon' => 'star', 'label' => 'Témoignages'],
-        ['route' => 'admin.faqs.index', 'match' => 'admin.faqs.*', 'icon' => 'chat', 'label' => 'FAQ'],
-        ['route' => 'admin.settings.edit', 'match' => 'admin.settings.*', 'icon' => 'wrench', 'label' => 'Paramètres'],
-        ['route' => 'admin.account.edit', 'match' => 'admin.account.*', 'icon' => 'shield', 'label' => 'Mon compte'],
+    $user = auth()->user();
+    $initials = collect(preg_split('/\s+/', trim($user->name)))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('');
+
+    // Menu regroupé par catégories (un groupe = un ensemble d'écrans liés)
+    $groups = [
+        ['key' => 'clients', 'label' => 'Clients', 'icon' => 'chat', 'items' => [
+            ['route' => 'admin.quotes.index', 'match' => 'admin.quotes.*', 'icon' => 'chat', 'label' => 'Demandes de devis', 'badge' => $newQuotes],
+        ]],
+        ['key' => 'formations', 'label' => 'Formations', 'icon' => 'academic', 'items' => [
+            ['route' => 'admin.registrations.index', 'match' => 'admin.registrations.*', 'icon' => 'users', 'label' => 'Inscriptions', 'badge' => $newRegistrations],
+            ['route' => 'admin.trainings.index', 'match' => 'admin.trainings.*', 'icon' => 'academic', 'label' => 'Catalogue et sessions'],
+        ]],
+        ['key' => 'site', 'label' => 'Contenu du site', 'icon' => 'layout', 'items' => [
+            ['route' => 'admin.pages.index', 'match' => 'admin.pages.*', 'icon' => 'layout', 'label' => 'Pages du site'],
+            ['route' => 'admin.poles.index', 'match' => 'admin.poles.*', 'icon' => 'cube', 'label' => 'Pôles'],
+            ['route' => 'admin.posts.index', 'match' => ['admin.posts.*', 'admin.post-categories.*'], 'icon' => 'book', 'label' => 'Publications'],
+            ['route' => 'admin.projects.index', 'match' => 'admin.projects.*', 'icon' => 'briefcase', 'label' => 'Réalisations'],
+            ['route' => 'admin.testimonials.index', 'match' => 'admin.testimonials.*', 'icon' => 'star', 'label' => 'Témoignages'],
+            ['route' => 'admin.faqs.index', 'match' => 'admin.faqs.*', 'icon' => 'search', 'label' => 'Questions fréquentes'],
+        ]],
+        ['key' => 'reglages', 'label' => 'Réglages', 'icon' => 'wrench', 'items' => [
+            ['route' => 'admin.settings.edit', 'match' => 'admin.settings.*', 'icon' => 'wrench', 'label' => 'Paramètres'],
+            ['route' => 'admin.account.edit', 'match' => 'admin.account.*', 'icon' => 'shield', 'label' => 'Mon compte'],
+        ]],
     ];
 @endphp
 <!DOCTYPE html>
@@ -58,29 +69,63 @@
                 </a>
                 <button type="button" data-admin-menu class="inline-flex size-10 items-center justify-center rounded-xl text-white hover:bg-white/10 lg:hidden"><x-icon name="x" class="size-5" /><span class="sr-only">Fermer</span></button>
             </div>
-            <nav class="flex-1 space-y-1 overflow-y-auto p-4" aria-label="Back-office">
-                @foreach ($nav as $item)
-                    @php $active = request()->routeIs($item['match']); @endphp
-                    <a href="{{ route($item['route']) }}" @class([
-                        'flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-medium transition',
-                        'bg-white/10 text-white' => $active,
-                        'text-brand-100/70 hover:bg-white/5 hover:text-white' => ! $active,
-                    ])>
-                        <x-icon :name="$item['icon']" @class(['size-5', 'text-accent-400' => $active]) />
-                        <span class="flex-1">{{ $item['label'] }}</span>
-                        @if (! empty($item['badge']))
-                            <span class="rounded-full bg-accent-500 px-2 py-0.5 text-xs font-semibold text-white">{{ $item['badge'] }}</span>
-                        @endif
-                    </a>
+            <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Back-office">
+                @php $dashActive = request()->routeIs('admin.dashboard'); @endphp
+                <a href="{{ route('admin.dashboard') }}" @class([
+                    'mb-3 flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-semibold transition',
+                    'bg-gradient-to-r from-brand-600 to-brand-700 text-white shadow-lg shadow-black/20' => $dashActive,
+                    'text-brand-100/80 hover:bg-white/5 hover:text-white' => ! $dashActive,
+                ])>
+                    <x-icon name="chart" @class(['size-5', 'text-accent-300' => $dashActive]) /> Tableau de bord
+                </a>
+
+                @foreach ($groups as $group)
+                    @php
+                        $groupActive = collect($group['items'])->contains(fn ($i) => request()->routeIs($i['match']));
+                        $groupBadge = collect($group['items'])->sum(fn ($i) => (int) ($i['badge'] ?? 0));
+                    @endphp
+                    <details data-nav-group="{{ $group['key'] }}" @if ($groupActive) data-active open @else open @endif class="group/nav">
+                        <summary class="flex cursor-pointer list-none items-center gap-2 rounded-lg px-3.5 pt-4 pb-2 text-[11px] font-semibold tracking-[0.14em] text-brand-100/45 uppercase transition select-none hover:text-brand-100/80 [&::-webkit-details-marker]:hidden">
+                            <span class="flex-1">{{ $group['label'] }}</span>
+                            @if ($groupBadge)
+                                <span class="rounded-full bg-accent-500 px-1.5 py-0.5 text-[10px] leading-none font-bold tracking-normal text-white group-open/nav:hidden">{{ $groupBadge }}</span>
+                            @endif
+                            <x-icon name="chevron-down" class="size-3.5 transition group-open/nav:rotate-180" />
+                        </summary>
+                        <div class="relative ml-5 space-y-0.5 border-l border-white/10 pl-2">
+                            @foreach ($group['items'] as $item)
+                                @php $active = request()->routeIs($item['match']); @endphp
+                                <a href="{{ route($item['route']) }}" @class([
+                                    'relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition',
+                                    'bg-white/10 text-white before:absolute before:top-1/2 before:-left-[9px] before:h-5 before:w-0.5 before:-translate-y-1/2 before:rounded-full before:bg-accent-400' => $active,
+                                    'text-brand-100/70 hover:bg-white/5 hover:text-white' => ! $active,
+                                ]) @if ($active) aria-current="page" @endif>
+                                    <x-icon :name="$item['icon']" @class(['size-[1.15rem]', 'text-accent-400' => $active]) />
+                                    <span class="flex-1">{{ $item['label'] }}</span>
+                                    @if (! empty($item['badge']))
+                                        <span class="rounded-full bg-accent-500 px-2 py-0.5 text-xs font-semibold text-white">{{ $item['badge'] }}</span>
+                                    @endif
+                                </a>
+                            @endforeach
+                        </div>
+                    </details>
                 @endforeach
             </nav>
-            <div class="space-y-1 border-t border-white/10 p-4">
-                <a href="{{ route('home') }}" target="_blank" class="flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-medium text-brand-100/70 hover:bg-white/5 hover:text-white"><x-icon name="external" class="size-5" /> Voir le site</a>
-                <form method="POST" action="{{ route('admin.logout') }}">
-                    @csrf
-                    <button type="submit" class="flex w-full items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-medium text-brand-100/70 hover:bg-white/5 hover:text-white"><x-icon name="arrow-right" class="size-5" /> Se déconnecter</button>
-                </form>
-                <p class="px-3.5 pt-2 text-xs text-brand-100/40">Connecté : {{ auth()->user()->name }}</p>
+            <div class="border-t border-white/10 p-3">
+                <a href="{{ route('admin.account.edit') }}" class="flex items-center gap-3 rounded-2xl p-2.5 transition hover:bg-white/5">
+                    <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent-400 to-accent-600 font-display text-sm font-semibold text-white">{{ $initials }}</span>
+                    <span class="min-w-0 flex-1 leading-tight">
+                        <span class="block truncate text-sm font-semibold text-white">{{ $user->name }}</span>
+                        <span class="block truncate text-xs text-brand-100/50">{{ $user->email }}</span>
+                    </span>
+                </a>
+                <div class="mt-1 grid grid-cols-2 gap-1">
+                    <a href="{{ route('home') }}" target="_blank" class="flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-medium text-brand-100/70 hover:bg-white/5 hover:text-white"><x-icon name="external" class="size-4" /> Voir le site</a>
+                    <form method="POST" action="{{ route('admin.logout') }}">
+                        @csrf
+                        <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-medium text-brand-100/70 hover:bg-white/5 hover:text-white"><x-icon name="arrow-right" class="size-4" /> Déconnexion</button>
+                    </form>
+                </div>
             </div>
         </aside>
         <div data-admin-overlay hidden class="fixed inset-0 z-40 bg-brand-950/60 backdrop-blur-sm lg:hidden"></div>

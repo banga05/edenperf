@@ -44,6 +44,7 @@ return [
         'file' => 'Le fichier :attribute doit faire :size Ko.',
     ],
     'current_password' => 'Le mot de passe actuel est incorrect.',
+    'different' => 'Les champs :attribute et :other doivent être différents.',
     'required_with' => 'Le champ :attribute est obligatoire quand :values est rempli.',
     'uploaded' => "Le fichier :attribute n'a pas pu être envoyé (trop lourd ?).",
 

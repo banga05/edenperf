@@ -12,6 +12,7 @@ use App\Models\User;
 use Database\Seeders\ContentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -138,10 +139,39 @@ class AdminTest extends TestCase
     {
         $this->actingAs($this->admin);
 
-        $this->put('/admin/mon-compte', ['name' => 'Admin', 'email' => 'admin@example.com', 'password' => 'nouveau-mot-de-passe', 'password_confirmation' => 'nouveau-mot-de-passe'])
+        $this->put('/admin/mon-compte/mot-de-passe', ['password' => 'nouveau-mot-de-passe', 'password_confirmation' => 'nouveau-mot-de-passe'])
             ->assertSessionHasErrors('current_password');
-
-        $this->put('/admin/mon-compte', ['name' => 'Admin', 'email' => 'admin@example.com', 'current_password' => 'un-mot-de-passe-solide', 'password' => 'nouveau-mot-de-passe', 'password_confirmation' => 'nouveau-mot-de-passe'])
+        $this->put('/admin/mon-compte/mot-de-passe', ['current_password' => 'faux', 'password' => 'nouveau-mot-de-passe', 'password_confirmation' => 'nouveau-mot-de-passe'])
+            ->assertSessionHasErrors('current_password');
+        $this->put('/admin/mon-compte/mot-de-passe', ['current_password' => 'un-mot-de-passe-solide', 'password' => 'nouveau-mot-de-passe', 'password_confirmation' => 'nouveau-mot-de-passe'])
             ->assertSessionHasNoErrors();
+        $this->assertTrue(Hash::check('nouveau-mot-de-passe', $this->admin->fresh()->password));
+    }
+
+    public function test_profile_identity_update_and_login_history(): void
+    {
+        $this->post('/admin/connexion', ['email' => 'admin@example.com', 'password' => 'un-mot-de-passe-solide'], ['User-Agent' => 'Mozilla/5.0 (Windows NT 10.0) Chrome/130.0'])
+            ->assertRedirect(route('admin.dashboard'));
+        $this->assertNotNull($this->admin->fresh()->last_login_at);
+
+        $this->get('/admin/mon-compte')->assertOk()->assertSee('Chrome sur Windows')->assertSee('Cet appareil');
+
+        $this->put('/admin/mon-compte', ['name' => 'Banga Admin', 'email' => 'banga@example.com'])->assertSessionHasNoErrors();
+        $this->assertSame('banga@example.com', $this->admin->fresh()->email);
+
+        $this->post('/admin/mon-compte/deconnecter-appareils', ['logout_password' => 'faux'])->assertSessionHasErrors('logout_password');
+        $this->post('/admin/mon-compte/deconnecter-appareils', ['logout_password' => 'un-mot-de-passe-solide'])->assertSessionHasNoErrors();
+    }
+
+    public function test_dashboard_shows_activity_and_todo_list(): void
+    {
+        QuoteRequest::create(['pole' => 'web', 'name' => 'Awa Diop', 'phone' => '771234567']);
+        $this->actingAs($this->admin);
+
+        $this->get('/admin')->assertOk()
+            ->assertSee('Activité des 8 dernières semaines')
+            ->assertSee('Awa Diop')
+            ->assertSee('1 élément(s) à traiter', false)
+            ->assertSee('Contenu du site');
     }
 }
