@@ -1,0 +1,125 @@
+# ═══════════════════════════════════════════════════════════════════════
+# Environnement de développement local — Eden Performances
+#
+# Reproduit la prod HostMaria / 20i : PHP 8.3 + MySQL 8.
+# (La prod n'utilise PAS Docker : déploiement SSH/Git + Composer,
+#  assets Vite compilés en local avec `npm run build`.)
+#
+#   Site      : http://localhost:8090
+#   MySQL     : 127.0.0.1:13306  (base edenperf / utilisateur edenperf / secret)
+#
+# Performances (Docker Desktop / WSL2) :
+#   - vendor/ vit dans un volume Docker (installé automatiquement au démarrage
+#     quand composer.lock change) ; le vendor/ Windows reste pour l'IDE / Herd
+#   - cache et sessions dans Redis, vues compilées dans /tmp du conteneur
+#
+# Démarrer   :  docker compose -f docker-compose.local.yml up -d --build
+# Arrêter    :  docker compose -f docker-compose.local.yml down
+# Artisan    :  docker compose -f docker-compose.local.yml exec app php artisan migrate
+# Après composer require/update : docker compose -f docker-compose.local.yml restart app
+# ═══════════════════════════════════════════════════════════════════════
+name: edenperf-local
+
+services:
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "8090:80"
+    volumes:
+      - ./deploy/nginx/local.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./:/var/www/html:ro
+      # public/storage (lien créé par storage:link sous Windows) n'est pas suivi
+      # par Linux : on monte storage/app/public à sa place.
+      - ./storage/app/public:/var/www/html/public/storage:ro
+    depends_on:
+      - app
+
+  # Donne le volume vendor (créé par root) à l'utilisateur de PHP
+  vendor-init:
+    image: alpine:3.20
+    command: chown 1000:1000 /vendor
+    volumes:
+      - vendor:/vendor
+
+  app:
+    build:
+      context: ./deploy/php
+      dockerfile: Dockerfile
+    image: edenperf-php:8.3
+    user: "1000:1000"
+    working_dir: /var/www/html
+    command:
+      - sh
+      - -c
+      - |
+        H=$$(md5sum composer.lock | cut -d' ' -f1)
+        if [ "$$(cat vendor/.composer-lock.md5 2>/dev/null)" != "$$H" ]; then
+          composer install --no-interaction --prefer-dist --no-progress && echo "$$H" > vendor/.composer-lock.md5
+        fi
+        mkdir -p /tmp/views
+        exec php-fpm
+    volumes:
+      - ./:/var/www/html
+      - vendor:/var/www/html/vendor
+      - ./storage/app/public:/var/www/html/public/storage
+      - ./deploy/php/php.ini:/usr/local/etc/php/conf.d/zz-custom.ini:ro
+    # Ces variables priment sur le .env
+    environment:
+      APP_ENV: local
+      APP_URL: http://localhost:8090
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: edenperf
+      DB_USERNAME: edenperf
+      DB_PASSWORD: secret
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      CACHE_STORE: redis
+      SESSION_DRIVER: redis
+      MAIL_MAILER: log
+      VIEW_COMPILED_PATH: /tmp/views
+    depends_on:
+      vendor-init:
+        condition: service_completed_successfully
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: edenperf
+      MYSQL_USER: edenperf
+      MYSQL_PASSWORD: secret
+      MYSQL_ROOT_PASSWORD: root
+      TZ: Africa/Dakar
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "13306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uedenperf", "-psecret"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  redis:
+    image: redis:7-alpine
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  mysql_data:
+  redis_data:
+  vendor:

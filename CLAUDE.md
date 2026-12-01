@@ -50,12 +50,14 @@ Ordre de réalisation convenu : **1) vitrine + demandes de devis**, 2) publicati
 - DNS chez **Cloudflare** (proxy activé). E-mails via 20i (mx.stackmail.com).
 - Le compte héberge **d'autres projets** (agrigovconnect, mercato, sama_stock, charles_ciss, marketing, sarah/laravel12, tests…) et l'ancien site (`eden_performances`, PHP maison ; `public_html` contient une ancienne appli Laravel). **Ne rien modifier ni supprimer** de ces dossiers. Déployer le nouveau site dans un **dossier séparé**, vérifier quel dossier sert edenperf.com, puis **basculer** à la fin avec retour arrière possible.
 
-## Local — à DOCKERISER (demande du propriétaire, 2026-11-30)
+## Local — Docker (en place depuis 2026-12-01)
 
-- **Première tâche de la prochaine session : dockeriser tout le projet** pour le développement local, sur le modèle du projet Restaurant Chez Sarah (`C:\Users\banga\Herd\restaurant-api\docker-compose.local.yml` + `deploy/` : conteneurs app PHP-FPM, nginx, base, redis ; port local dédié, ex. 8090, différent de Chez Sarah qui utilise 8088).
-- La stack Docker doit **reproduire la prod** : **PHP 8.3** + **MySQL 8** (pas PostgreSQL, pas SQLite), pour éviter les surprises au déploiement chez HostMaria.
-- La prod reste un **hébergement mutualisé sans Docker** (HostMaria/20i) : Docker sert au développement ; le déploiement se fait par SSH/Git + Composer, assets Vite compilés en local.
-- `APP_LOCALE=fr`, fuseau `Africa/Dakar`. (Actuellement `.env` = SQLite par défaut de Laravel → passer sur MySQL avec Docker.)
+- `docker-compose.local.yml` + `deploy/` (php/Dockerfile PHP 8.3-FPM, nginx/local.conf) : app, nginx, **MySQL 8.0**, redis.
+- Site : **http://localhost:8090** — MySQL exposé sur **127.0.0.1:13306** (base/utilisateur `edenperf`, mdp local `secret`). Le `.env` pointe aussi dessus, donc Herd et `php artisan` côté Windows utilisent la même base.
+- Démarrer : `docker compose -f docker-compose.local.yml up -d --build` — artisan : `docker compose -f docker-compose.local.yml exec app php artisan …`
+- `vendor/` du conteneur dans un volume Docker (réinstallé auto quand composer.lock change). Cache + sessions en redis **en local seulement** (la prod mutualisée n'a pas redis → database/file).
+- `composer.json` fixe `config.platform.php = 8.3.0` : ne pas retirer (sinon le lock tire des paquets PHP 8.4 incompatibles avec la prod).
+- Prod sans Docker (HostMaria/20i) : déploiement SSH/Git + Composer, assets Vite compilés en local.
 
 ## Références
 
