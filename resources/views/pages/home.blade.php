@@ -113,7 +113,7 @@
                         @if ($featured?->cover)
                             <div class="pointer-events-none mt-8 -mr-10 -mb-12 ml-8 sm:ml-24">
                                 <x-browser-frame :url="$featured->url" class="shadow-2xl shadow-brand-900/20 transition duration-500 group-hover:-translate-y-2">
-                                    <img src="{{ asset($featured->cover) }}" alt="" loading="lazy" class="aspect-[16/8] w-full object-cover object-top">
+                                    <img src="{{ \App\Support\Media::url($featured->cover) }}" alt="" loading="lazy" class="aspect-[16/8] w-full object-cover object-top">
                                 </x-browser-frame>
                             </div>
                         @endif
@@ -183,11 +183,11 @@
                 <div class="reveal relative pb-10 sm:pb-16" style="--delay: 120ms">
                     <div class="absolute -inset-6 -z-10 rounded-[3rem] bg-gradient-to-tr from-brand-200/70 via-transparent to-accent-200/70 blur-2xl"></div>
                     <x-browser-frame :url="$featured->url" class="shadow-[0_40px_80px_-30px_rgb(6_17_49/0.45)]">
-                        <img src="{{ asset($featured->cover) }}" alt="Page d'accueil du site {{ $featured->client }}" width="1400" height="665" loading="lazy" class="w-full">
+                        <img src="{{ \App\Support\Media::url($featured->cover) }}" alt="Page d'accueil du site {{ $featured->client }}" width="1400" height="665" loading="lazy" class="w-full">
                     </x-browser-frame>
                     @if ($featured->cover_mobile)
                         <x-browser-frame class="absolute right-4 -bottom-2 w-[55%] shadow-[0_30px_60px_-20px_rgb(6_17_49/0.5)] sm:-right-6">
-                            <img src="{{ asset($featured->cover_mobile) }}" alt="Menu en ligne du site {{ $featured->client }}" loading="lazy" class="w-full">
+                            <img src="{{ \App\Support\Media::url($featured->cover_mobile) }}" alt="Menu en ligne du site {{ $featured->client }}" loading="lazy" class="w-full">
                         </x-browser-frame>
                     @endif
                 </div>

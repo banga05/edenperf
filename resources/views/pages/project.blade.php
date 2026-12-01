@@ -5,7 +5,7 @@
         'name' => $project->title,
         'description' => $project->summary,
         'creator' => ['@id' => url('/').'#organisation'],
-        'image' => $project->cover ? asset($project->cover) : null,
+        'image' => $project->cover ? \App\Support\Media::url($project->cover) : null,
         'url' => url()->current(),
     ], [
         '@context' => 'https://schema.org',
@@ -17,7 +17,7 @@
         ],
     ]];
 @endphp
-<x-layouts.site :title="$project->title" :description="$project->summary" :image="$project->cover ? asset($project->cover) : null" :schema="$schema">
+<x-layouts.site :title="$project->title" :description="$project->summary" :image="$project->cover ? \App\Support\Media::url($project->cover) : null" :schema="$schema">
     <div class="relative">
         <x-page-hero eyebrow="Étude de cas" :title="$project->title" :lead="$project->summary" :crumbs="[['label' => 'Réalisations', 'url' => route('projects')], ['label' => $project->client ?? $project->title]]">
             <div class="mt-8 flex flex-wrap gap-2">
@@ -31,7 +31,7 @@
         <div class="container-page relative z-10 -mt-24 sm:-mt-36">
             <x-browser-frame :url="$project->url" class="shadow-[0_50px_100px_-40px_rgb(6_17_49/0.6)]">
                 @if ($project->cover)
-                    <img src="{{ asset($project->cover) }}" alt="Aperçu : {{ $project->title }}" width="1400" height="665" class="w-full">
+                    <img src="{{ \App\Support\Media::url($project->cover) }}" alt="Aperçu : {{ $project->title }}" width="1400" height="665" class="w-full">
                 @else
                     <x-illustration name="school" class="w-full" />
                 @endif
@@ -59,7 +59,7 @@
             </div>
             @if ($project->cover_mobile)
                 <x-browser-frame class="shadow-xl">
-                    <img src="{{ asset($project->cover_mobile) }}" alt="Autre écran : {{ $project->title }}" loading="lazy" class="w-full">
+                    <img src="{{ \App\Support\Media::url($project->cover_mobile) }}" alt="Autre écran : {{ $project->title }}" loading="lazy" class="w-full">
                 </x-browser-frame>
             @endif
             <div class="relative isolate overflow-hidden rounded-3xl bg-brand-950 p-7 text-white">

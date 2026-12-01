@@ -1,0 +1,45 @@
+<?php
+
+use App\Http\Controllers\Admin\AccountController;
+use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\FaqController;
+use App\Http\Controllers\Admin\ProjectController;
+use App\Http\Controllers\Admin\QuoteRequestController;
+use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\Admin\TestimonialController;
+use Illuminate\Support\Facades\Route;
+
+/*
+| Back-office (préfixe /admin). Pas d'inscription : les comptes sont créés
+| avec la commande « php artisan eden:admin ».
+*/
+
+Route::middleware('guest')->group(function () {
+    Route::get('connexion', [AuthController::class, 'create'])->name('login');
+    Route::post('connexion', [AuthController::class, 'store'])->name('admin.login.store');
+});
+
+Route::middleware('auth')->name('admin.')->group(function () {
+    Route::post('deconnexion', [AuthController::class, 'destroy'])->name('logout');
+
+    Route::get('/', DashboardController::class)->name('dashboard');
+
+    Route::get('demandes', [QuoteRequestController::class, 'index'])->name('quotes.index');
+    Route::get('demandes/{quote}', [QuoteRequestController::class, 'show'])->name('quotes.show');
+    Route::patch('demandes/{quote}', [QuoteRequestController::class, 'update'])->name('quotes.update');
+    Route::delete('demandes/{quote}', [QuoteRequestController::class, 'destroy'])->name('quotes.destroy');
+
+    Route::resource('realisations', ProjectController::class)->except('show')
+        ->parameters(['realisations' => 'project'])->names('projects');
+    Route::resource('temoignages', TestimonialController::class)->except('show')
+        ->parameters(['temoignages' => 'testimonial'])->names('testimonials');
+    Route::resource('faq', FaqController::class)->except('show')
+        ->parameters(['faq' => 'faq'])->names('faqs');
+
+    Route::get('parametres', [SettingController::class, 'edit'])->name('settings.edit');
+    Route::put('parametres', [SettingController::class, 'update'])->name('settings.update');
+
+    Route::get('mon-compte', [AccountController::class, 'edit'])->name('account.edit');
+    Route::put('mon-compte', [AccountController::class, 'update'])->name('account.update');
+});

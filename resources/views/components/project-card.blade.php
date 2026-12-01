@@ -3,7 +3,7 @@
     <a href="{{ route('projects.show', $project) }}" class="relative block overflow-hidden rounded-3xl bg-gradient-to-br from-brand-100 via-brand-50 to-accent-50 p-5 pb-0 transition duration-300 group-hover:shadow-[0_30px_60px_-30px_rgb(3_50_156/0.45)] sm:p-7 sm:pb-0" tabindex="-1" aria-hidden="true">
         <x-browser-frame :url="$project->url" class="rounded-b-none border-b-0 shadow-xl transition duration-500 group-hover:-translate-y-2">
             @if ($project->cover)
-                <img src="{{ asset($project->cover) }}" alt="" loading="lazy" class="aspect-[16/9] w-full object-cover object-top">
+                <img src="{{ \App\Support\Media::url($project->cover) }}" alt="" loading="lazy" class="aspect-[16/9] w-full object-cover object-top">
             @else
                 <x-illustration name="school" class="aspect-[16/9] w-full" />
             @endif

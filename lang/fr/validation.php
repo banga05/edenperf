@@ -31,5 +31,21 @@ return [
     'boolean' => 'Le champ :attribute doit être vrai ou faux.',
     'url' => 'Le champ :attribute doit être une adresse web valide.',
 
+    'between' => [
+        'numeric' => 'Le champ :attribute doit être entre :min et :max.',
+        'string' => 'Le champ :attribute doit contenir entre :min et :max caractères.',
+        'array' => 'Le champ :attribute doit contenir entre :min et :max éléments.',
+        'file' => 'Le fichier :attribute doit faire entre :min et :max Ko.',
+    ],
+    'size' => [
+        'array' => 'Le champ :attribute doit contenir :size éléments.',
+        'string' => 'Le champ :attribute doit contenir :size caractères.',
+        'numeric' => 'Le champ :attribute doit valoir :size.',
+        'file' => 'Le fichier :attribute doit faire :size Ko.',
+    ],
+    'current_password' => 'Le mot de passe actuel est incorrect.',
+    'required_with' => 'Le champ :attribute est obligatoire quand :values est rempli.',
+    'uploaded' => "Le fichier :attribute n'a pas pu être envoyé (trop lourd ?).",
+
     'attributes' => [],
 ];

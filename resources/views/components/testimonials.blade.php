@@ -15,7 +15,7 @@
                 <blockquote class="mt-5 flex-1 text-[15px] leading-relaxed text-slate-700 sm:text-base">« {{ $t->quote }} »</blockquote>
                 <figcaption class="mt-7 flex items-center gap-4 border-t border-slate-100 pt-6">
                     @if ($t->logo)
-                        <img src="{{ asset($t->logo) }}" alt="" width="52" height="52" loading="lazy" class="size-13 rounded-2xl border border-slate-200 bg-white object-contain p-1.5">
+                        <img src="{{ \App\Support\Media::url($t->logo) }}" alt="" width="52" height="52" loading="lazy" class="size-13 rounded-2xl border border-slate-200 bg-white object-contain p-1.5">
                     @else
                         <span class="flex size-13 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-600 to-brand-800 font-display text-lg font-semibold text-white">{{ $t->initials() }}</span>
                     @endif
