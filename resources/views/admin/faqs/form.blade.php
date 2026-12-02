@@ -7,7 +7,7 @@
         </div>
     </x-slot:header>
 
-    <form method="POST" action="{{ $editing ? route('admin.faqs.update', $faq) : route('admin.faqs.store') }}" class="grid max-w-6xl gap-6 lg:grid-cols-[1fr_21rem]" data-once data-dirty-form>
+    <form method="POST" action="{{ $editing ? route('admin.faqs.update', $faq) : route('admin.faqs.store') }}" class="grid gap-6 lg:grid-cols-[1fr_21rem]" data-once data-dirty-form>
         @csrf
         @if ($editing) @method('PUT') @endif
 
@@ -59,7 +59,7 @@
     </form>
 
     @if ($editing)
-        <div class="mt-10 mb-24 flex max-w-6xl flex-col gap-3 rounded-3xl border border-red-100 bg-red-50/40 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div class="mt-10 mb-24 flex flex-col gap-3 rounded-3xl border border-red-100 bg-red-50/40 p-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <p class="font-semibold text-red-800">Supprimer la question</p>
                 <p class="text-sm text-red-700/80">Pour la retirer du site sans la perdre, désactivez « Visible sur le site ».</p>

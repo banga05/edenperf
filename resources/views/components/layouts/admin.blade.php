@@ -124,7 +124,7 @@
         {{-- Contenu --}}
         <main class="min-w-0 flex-1">
             <x-admin.topbar :title="$title" :user="$user" :unread="$unreadNotifs" :dot="$newQuotes || $newRegistrations" />
-            <div class="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
+            <div class="mx-auto w-full max-w-[1800px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
                 @if ($header)
                     <div class="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-center sm:justify-between">
                         {{ $header }}

@@ -6,7 +6,7 @@
         </div>
     </x-slot:header>
 
-    <div class="grid max-w-5xl gap-6 lg:grid-cols-[1fr_22rem]">
+    <div class="grid gap-6 lg:grid-cols-[1fr_22rem]">
         <div class="space-y-3">
             @forelse ($categories as $c)
                 <details class="card group">

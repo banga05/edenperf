@@ -158,8 +158,8 @@
         </div>
 
         {{-- ═══ Barre d'enregistrement ═══ --}}
-        <div class="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] shadow-[0_-8px_24px_-12px_rgba(6,17,49,.25)] backdrop-blur lg:left-72">
-            <div class="mx-auto flex max-w-6xl items-center justify-between gap-3">
+        <div class="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] shadow-[0_-8px_24px_-12px_rgba(6,17,49,.25)] backdrop-blur sm:px-6 lg:left-72 lg:px-8">
+            <div class="mx-auto flex max-w-[1800px] items-center justify-between gap-3">
                 <p class="flex items-center gap-2 text-sm text-slate-500" data-dirty-label aria-live="polite">
                     <span class="size-2 rounded-full bg-slate-300" data-dirty-dot></span>
                     <span data-dirty-text>Aucune modification</span>
