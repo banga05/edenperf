@@ -33,12 +33,12 @@
                 </p>
             </div>
             <div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-                @foreach ([
-                    ['route' => route('admin.posts.create'), 'icon' => 'book', 'label' => 'Nouvel article'],
-                    ['route' => route('admin.trainings.index'), 'icon' => 'clock', 'label' => 'Ajouter une session'],
-                    ['route' => route('admin.projects.create'), 'icon' => 'briefcase', 'label' => 'Nouvelle réalisation'],
+                @foreach (array_filter([
+                    auth()->user()->can('publications-gerer') ? ['route' => route('admin.posts.create'), 'icon' => 'book', 'label' => 'Nouvel article'] : null,
+                    auth()->user()->can('formations-gerer') ? ['route' => route('admin.trainings.index'), 'icon' => 'clock', 'label' => 'Ajouter une session'] : null,
+                    auth()->user()->can('realisations-gerer') ? ['route' => route('admin.projects.create'), 'icon' => 'briefcase', 'label' => 'Nouvelle réalisation'] : null,
                     ['route' => route('home'), 'icon' => 'external', 'label' => 'Voir le site', 'blank' => true],
-                ] as $a)
+                ]) as $a)
                     <a href="{{ $a['route'] }}" @if (! empty($a['blank'])) target="_blank" @endif class="flex items-center gap-2 rounded-2xl border border-white/15 bg-white/10 px-4 py-2.5 text-sm font-medium text-white backdrop-blur transition hover:bg-white/20">
                         <x-icon :name="$a['icon']" class="size-4 text-accent-300" /> {{ $a['label'] }}
                     </a>
@@ -70,17 +70,18 @@
         @endforeach
     </div>
 
-    <div class="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-[1.55fr_1fr] [&>*]:min-w-0">
+    <div @class(['mt-6 grid grid-cols-1 gap-6 [&>*]:min-w-0', 'xl:grid-cols-[1.55fr_1fr]' => $show['chart']])>
         {{-- ═══ Activité (graphique) ═══ --}}
+        @if ($show['chart'])
         <section class="card p-5 sm:p-6">
             <div class="flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <h2 class="text-lg font-semibold">Activité des 8 dernières semaines</h2>
-                    <p class="text-sm text-slate-500">{{ $weeksTotalQ }} demande(s) de devis · {{ $weeksTotalR }} inscription(s)</p>
+                    <p class="text-sm text-slate-500">{{ collect([$show['quotes'] ? $weeksTotalQ.' demande(s) de devis' : null, $show['registrations'] ? $weeksTotalR.' inscription(s)' : null])->filter()->join(' · ') }}</p>
                 </div>
                 <div class="flex gap-4 text-sm text-slate-600" aria-hidden="true">
-                    <span class="flex items-center gap-2"><span class="size-3 rounded-[3px] bg-[#1a3cc9]"></span>Devis</span>
-                    <span class="flex items-center gap-2"><span class="size-3 rounded-[3px] bg-[#e0652a]"></span>Inscriptions</span>
+                    @if ($show['quotes'])<span class="flex items-center gap-2"><span class="size-3 rounded-[3px] bg-[#1a3cc9]"></span>Devis</span>@endif
+                    @if ($show['registrations'])<span class="flex items-center gap-2"><span class="size-3 rounded-[3px] bg-[#e0652a]"></span>Inscriptions</span>@endif
                 </div>
             </div>
 
@@ -97,7 +98,7 @@
                         @foreach ($weeks as $w)
                             @php $total = $w['quotes'] + $w['registrations']; @endphp
                             <div class="group relative flex h-full w-full max-w-12 cursor-default flex-col items-center justify-end" tabindex="0"
-                                 data-tip="<strong>{{ $w['range'] }}</strong><br>Devis : {{ $w['quotes'] }}<br>Inscriptions : {{ $w['registrations'] }}">
+                                 data-tip="<strong>{{ $w['range'] }}</strong>@if ($show['quotes'])<br>Devis : {{ $w['quotes'] }}@endif @if ($show['registrations'])<br>Inscriptions : {{ $w['registrations'] }}@endif">
                                 @if ($total)
                                     <span class="mb-1 text-xs font-semibold text-slate-700">{{ $total }}</span>
                                 @endif
@@ -135,6 +136,7 @@
                 </div>
             </details>
         </section>
+        @endif
 
         {{-- ═══ À traiter ═══ --}}
         <section class="card flex flex-col overflow-hidden">
@@ -174,18 +176,23 @@
                     @endif
                 @endforelse
             </div>
-            <div class="grid grid-cols-2 border-t border-slate-100 text-center text-sm font-semibold">
-                <a href="{{ route('admin.quotes.index', ['statut' => 'nouveau']) }}" class="border-r border-slate-100 px-3 py-3 text-brand-700 hover:bg-slate-50">Demandes ({{ $todoCounts['quotes'] }})</a>
-                <a href="{{ route('admin.registrations.index', ['statut' => 'nouveau']) }}" class="px-3 py-3 text-brand-700 hover:bg-slate-50">Inscriptions ({{ $todoCounts['registrations'] }})</a>
+            @if ($show['quotes'] || $show['registrations'])
+            <div class="flex border-t border-slate-100 text-center text-sm font-semibold [&>*+*]:border-l [&>*+*]:border-slate-100">
+                @if ($show['quotes'])<a href="{{ route('admin.quotes.index', ['statut' => 'nouveau']) }}" class="flex-1 px-3 py-3 text-brand-700 hover:bg-slate-50">Demandes ({{ $todoCounts['quotes'] }})</a>@endif
+                @if ($show['registrations'])<a href="{{ route('admin.registrations.index', ['statut' => 'nouveau']) }}" class="flex-1 px-3 py-3 text-brand-700 hover:bg-slate-50">Inscriptions ({{ $todoCounts['registrations'] }})</a>@endif
             </div>
+            @endif
             @if ($upcomingReminders)
-                <a href="{{ route('admin.quotes.index', ['relances' => 1]) }}" class="flex items-center justify-center gap-2 border-t border-slate-100 px-3 py-2.5 text-xs text-slate-500 hover:bg-slate-50"><x-icon name="bell" class="size-3.5" /> {{ $upcomingReminders }} relance(s) prévue(s) les prochains jours</a>
+                <a href="{{ $show['quotes'] ? route('admin.quotes.index', ['relances' => 1]) : route('admin.registrations.index', ['relances' => 1]) }}" class="flex items-center justify-center gap-2 border-t border-slate-100 px-3 py-2.5 text-xs text-slate-500 hover:bg-slate-50"><x-icon name="bell" class="size-3.5" /> {{ $upcomingReminders }} relance(s) prévue(s) les prochains jours</a>
             @endif
         </section>
     </div>
 
-    <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3 [&>*]:min-w-0">
+    @php $blocks = (int) $show['quotes'] + (int) $show['trainings'] + (int) ! empty($content); @endphp
+    @if ($blocks)
+    <div @class(['mt-6 grid grid-cols-1 gap-6 [&>*]:min-w-0', 'lg:grid-cols-3' => $blocks === 3, 'lg:grid-cols-2' => $blocks === 2])>
         {{-- ═══ Suivi des devis ═══ --}}
+        @if ($show['quotes'])
         <section class="card p-5 sm:p-6">
             <div class="flex items-center justify-between">
                 <h2 class="text-lg font-semibold">Suivi des devis</h2>
@@ -203,18 +210,20 @@
                 @endforeach
             </ul>
         </section>
+        @endif
 
         {{-- ═══ Prochaines sessions ═══ --}}
+        @if ($show['trainings'])
         <section class="card p-5 sm:p-6">
             <div class="flex items-center justify-between">
                 <h2 class="text-lg font-semibold">Prochaines sessions</h2>
-                <a href="{{ route('admin.trainings.index') }}" class="text-sm font-semibold text-brand-700">Formations →</a>
+                @can('formations-voir')<a href="{{ route('admin.trainings.index') }}" class="text-sm font-semibold text-brand-700">Formations →</a>@endcan
             </div>
             <ul class="mt-4 space-y-3">
                 @forelse ($sessions as $s)
                     @php $taken = min($s->seats, $s->takenSeats()); $pct = $s->seats ? round(100 * $taken / $s->seats) : 0; @endphp
                     <li>
-                        <a href="{{ route('admin.trainings.edit', $s->training) }}#sessions" class="flex items-center gap-3 rounded-2xl p-2 hover:bg-slate-50">
+                        <a href="{{ auth()->user()->can('formations-voir') ? route('admin.trainings.edit', $s->training).'#sessions' : route('admin.registrations.index', ['session' => $s->id]) }}" class="flex items-center gap-3 rounded-2xl p-2 hover:bg-slate-50">
                             <span class="flex w-12 shrink-0 flex-col items-center rounded-xl bg-brand-950 py-1.5 text-white">
                                 <span class="font-display text-lg leading-none font-semibold">{{ $s->starts_on->format('d') }}</span>
                                 <span class="text-[10px] uppercase">{{ $s->starts_on->translatedFormat('M') }}</span>
@@ -233,8 +242,10 @@
                 @endforelse
             </ul>
         </section>
+        @endif
 
         {{-- ═══ Contenu du site ═══ --}}
+        @if (! empty($content))
         <section class="card p-5 sm:p-6">
             <h2 class="text-lg font-semibold">Contenu du site</h2>
             <ul class="mt-4 grid grid-cols-2 gap-2.5">
@@ -255,5 +266,7 @@
                 <p class="mt-4 text-xs text-slate-500">Dernier article : <a href="{{ route('admin.posts.edit', $lastPost) }}" class="font-medium text-ink hover:text-brand-700">{{ \Illuminate\Support\Str::limit($lastPost->title, 50) }}</a>, {{ $lastPost->published_at->diffForHumans() }}.</p>
             @endif
         </section>
+        @endif
     </div>
+    @endif
 </x-layouts.admin>

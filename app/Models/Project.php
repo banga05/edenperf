@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use App\Support\Poles;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -9,6 +10,8 @@ use Illuminate\Support\Str;
 
 class Project extends Model
 {
+    use Auditable;
+
     protected $fillable = [
         'slug', 'title', 'client', 'pole', 'summary', 'body', 'features', 'tags', 'url',
         'cover', 'cover_mobile', 'year', 'is_featured', 'is_published', 'position',

@@ -10,6 +10,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use App\Support\Notifier;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Throwable;
@@ -78,6 +79,8 @@ class QuoteRequestController extends Controller
             'ip' => $request->ip(),
             'user_agent' => Str::limit((string) $request->userAgent(), 490, ''),
         ]);
+
+        Notifier::send('quote.new', 'Nouvelle demande de '.$quote->name, $quote->poleLabel().' · '.$quote->phone, route('admin.quotes.show', $quote));
 
         try {
             Mail::to(Setting::get('notification_email'))->send(new NewQuoteRequest($quote));

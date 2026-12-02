@@ -94,7 +94,7 @@ return [
         'users' => [
             'provider' => 'users',
             'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),
-            'expire' => 60,
+            'expire' => 48 * 60, // minutes : 48 h (sert aussi aux invitations de collaborateurs)
             'throttle' => 60,
         ],
     ],

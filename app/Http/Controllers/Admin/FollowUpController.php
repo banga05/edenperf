@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Suivi d'une demande de devis ou d'une inscription : notes, relance, messages envoyés.
@@ -89,6 +90,7 @@ class FollowUpController extends Controller
     private function record(string $type, int $id): Model
     {
         abort_unless(isset(self::TYPES[$type]), 404);
+        abort_unless(Gate::allows($type === 'demandes' ? 'devis-traiter' : 'inscriptions-traiter'), 403);
 
         return self::TYPES[$type]::findOrFail($id);
     }

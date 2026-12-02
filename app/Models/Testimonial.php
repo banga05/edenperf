@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use App\Support\Poles;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class Testimonial extends Model
 {
+    use Auditable;
+
     protected $fillable = ['name', 'role', 'pole', 'quote', 'logo', 'rating', 'is_published', 'position'];
 
     protected $casts = ['is_published' => 'boolean'];

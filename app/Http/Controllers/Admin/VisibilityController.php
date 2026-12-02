@@ -9,6 +9,7 @@ use App\Models\Project;
 use App\Models\Testimonial;
 use App\Models\Training;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Interrupteur « En ligne / Masqué » directement depuis les listes du back-office.
@@ -17,17 +18,18 @@ use Illuminate\Http\RedirectResponse;
 class VisibilityController extends Controller
 {
     public const TYPES = [
-        'poles' => [Pole::class, 'Pôle'],
-        'formations' => [Training::class, 'Formation'],
-        'realisations' => [Project::class, 'Réalisation'],
-        'temoignages' => [Testimonial::class, 'Témoignage'],
-        'faq' => [Faq::class, 'Question'],
+        'poles' => [Pole::class, 'Pôle', 'poles-gerer'],
+        'formations' => [Training::class, 'Formation', 'formations-gerer'],
+        'realisations' => [Project::class, 'Réalisation', 'realisations-gerer'],
+        'temoignages' => [Testimonial::class, 'Témoignage', 'temoignages-gerer'],
+        'faq' => [Faq::class, 'Question', 'faq-gerer'],
     ];
 
     public function __invoke(string $type, int $id): RedirectResponse
     {
         abort_unless(isset(self::TYPES[$type]), 404);
-        [$class, $label] = self::TYPES[$type];
+        [$class, $label, $permission] = self::TYPES[$type];
+        abort_unless(Gate::allows($permission), 403);
 
         $record = $class::findOrFail($id);
         $record->update(['is_published' => ! $record->is_published]);

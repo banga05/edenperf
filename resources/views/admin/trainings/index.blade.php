@@ -19,7 +19,7 @@
         </div>
         <div class="flex flex-wrap gap-2">
             <a href="{{ route('trainings.index') }}" target="_blank" class="btn-outline"><x-icon name="external" class="size-4" /> Catalogue</a>
-            <a href="{{ route('admin.trainings.create') }}" class="btn-accent">+ Nouvelle formation</a>
+            @can('formations-gerer')<a href="{{ route('admin.trainings.create') }}" class="btn-accent">+ Nouvelle formation</a>@endcan
         </div>
     </x-slot:header>
 

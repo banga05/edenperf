@@ -9,8 +9,10 @@
             <p class="mt-1 text-sm text-slate-500">Vos articles : utiles à vos clients et à votre place sur Google.</p>
         </div>
         <div class="flex flex-wrap gap-2">
-            <a href="{{ route('admin.post-categories.index') }}" class="btn-outline"><x-icon name="layout" class="size-4" /> Catégories</a>
-            <a href="{{ route('admin.posts.create') }}" class="btn-accent">+ Nouvel article</a>
+            @can('publications-gerer')
+                <a href="{{ route('admin.post-categories.index') }}" class="btn-outline"><x-icon name="layout" class="size-4" /> Catégories</a>
+                <a href="{{ route('admin.posts.create') }}" class="btn-accent">+ Nouvel article</a>
+            @endcan
         </div>
     </x-slot:header>
 

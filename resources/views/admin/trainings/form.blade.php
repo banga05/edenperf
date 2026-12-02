@@ -18,7 +18,7 @@
         </div>
         @if ($editing)
             <div class="flex flex-wrap gap-2">
-                <a href="{{ route('admin.registrations.index', ['formation' => $training->id]) }}" class="btn-outline"><x-icon name="users" class="size-4" /> Inscriptions</a>
+                @can('inscriptions-voir')<a href="{{ route('admin.registrations.index', ['formation' => $training->id]) }}" class="btn-outline"><x-icon name="users" class="size-4" /> Inscriptions</a>@endcan
                 @if ($training->is_published)<a href="{{ route('trainings.show', $training) }}" target="_blank" class="btn-outline"><x-icon name="external" class="size-4" /> Voir</a>@endif
             </div>
         @endif
@@ -96,7 +96,9 @@
             </x-admin.section>
         </div>
 
+        @can('formations-gerer')
         <x-admin.save-bar :label="$editing ? 'Enregistrer la formation' : 'Créer la formation'" :back="route('admin.trainings.index')" />
+        @endcan
     </form>
 
     {{-- ═══ Sessions ═══ --}}
@@ -107,7 +109,7 @@
                     <h2 class="text-xl font-semibold">Sessions et dates</h2>
                     <p class="mt-1 max-w-2xl text-sm text-slate-500">Les places restantes se calculent toutes seules. Une session complète met les nouvelles inscriptions en liste d'attente.</p>
                 </div>
-                <a href="#nouvelle-session" class="btn-accent">+ Ajouter une session</a>
+                @can('formations-gerer')<a href="#nouvelle-session" class="btn-accent">+ Ajouter une session</a>@endcan
             </div>
 
             @forelse ($training->sessions as $s)
@@ -138,10 +140,12 @@
                         <x-icon name="chevron-down" class="size-5 shrink-0 text-slate-400 transition group-open:rotate-180" />
                     </summary>
                     <div class="border-t border-slate-100 bg-slate-50/50 p-4 sm:p-5">
+                        @can('inscriptions-exporter')
                         <div class="mb-5 grid grid-cols-2 gap-2 sm:flex">
                             <a href="{{ route('admin.registrations.index', ['session' => $s->id]) }}" class="btn-outline !py-2.5 text-sm"><x-icon name="users" class="size-4" /> Inscrits</a>
                             <a href="{{ route('admin.sessions.export', $s) }}" class="btn-outline !py-2.5 text-sm"><x-icon name="database" class="size-4" /> Liste Excel</a>
                         </div>
+                        @endcan
                         <form method="POST" action="{{ route('admin.sessions.update', $s) }}" class="space-y-4" data-once>
                             @csrf
                             @method('PUT')
@@ -158,6 +162,7 @@
                 <x-admin.empty icon="calendar" title="Aucune session programmée" text="Sans date, les visiteurs peuvent quand même se pré-inscrire : vous les recontactez quand une session est fixée." />
             @endforelse
 
+            @can('formations-gerer')
             <form id="nouvelle-session" method="POST" action="{{ route('admin.sessions.store', $training) }}" class="card scroll-mt-24 space-y-4 border-2 border-dashed !border-accent-200 p-5 sm:p-6" data-once>
                 @csrf
                 <div class="flex items-center gap-3">
@@ -170,8 +175,10 @@
                 @include('admin.trainings._session-fields', ['s' => new \App\Models\TrainingSession(['format' => 'presentiel', 'seats' => 10, 'is_open' => true, 'location' => $site['address'].', '.$site['city']])])
                 <button type="submit" class="btn-accent w-full sm:w-auto">Ajouter la session</button>
             </form>
+            @endcan
         </section>
 
+        @can('formations-supprimer')
         <div class="mt-10 mb-24 flex flex-col gap-3 rounded-3xl border border-red-100 bg-red-50/40 p-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <p class="font-semibold text-red-800">Supprimer la formation</p>
@@ -179,6 +186,7 @@
             </div>
             <x-admin.delete-button :action="route('admin.trainings.destroy', $training)" label="Supprimer la formation" confirm="Supprimer cette formation et ses sessions ?" />
         </div>
+        @endcan
     @else
         <div class="h-24"></div>
     @endif

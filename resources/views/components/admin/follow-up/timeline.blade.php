@@ -1,11 +1,13 @@
 @props(['record', 'received' => 'Demande reçue via le site'])
 {{-- Historique : notes internes, changements de statut, relances, messages. --}}
 @php
+    $canEdit = auth()->user()?->can($record instanceof \App\Models\QuoteRequest ? 'devis-traiter' : 'inscriptions-traiter');
     $tones = ['note' => 'bg-amber-50 text-amber-700', 'status' => 'bg-brand-50 text-brand-700', 'reminder' => 'bg-red-50 text-red-600', 'message' => 'bg-green-50 text-green-700'];
 @endphp
 <section id="historique" class="card scroll-mt-6 p-5 sm:p-7">
     <h2 class="text-lg font-semibold">Historique et notes</h2>
 
+    @if ($canEdit)
     <form method="POST" action="{{ $record->followUpRoute('note') }}" class="mt-4" data-once>
         @csrf
         <label class="block"><span class="sr-only">Nouvelle note</span>
@@ -16,6 +18,7 @@
             <button type="submit" class="btn-primary !py-2.5"><x-icon name="pencil" class="size-4" /> Ajouter la note</button>
         </div>
     </form>
+    @endif
 
     <ol class="relative mt-6 space-y-5 before:absolute before:top-2 before:bottom-2 before:left-[1.125rem] before:w-px before:bg-slate-200">
         @foreach ($record->activities as $a)
@@ -25,7 +28,7 @@
                     <div @class(['text-sm leading-relaxed whitespace-pre-line', 'rounded-2xl bg-amber-50/60 px-4 py-3 text-slate-800' => $a->type === 'note', 'text-slate-700' => $a->type !== 'note'])>{{ $a->body }}</div>
                     <div class="mt-1 flex items-center gap-2 text-xs text-slate-500">
                         <span title="{{ $a->created_at->timezone('Africa/Dakar')->format('d/m/Y à H:i') }}">{{ $a->user?->name ?? 'Système' }} · {{ $a->created_at->timezone('Africa/Dakar')->translatedFormat('j M Y, H:i') }}</span>
-                        @if ($a->type === 'note')
+                        @if ($a->type === 'note' && $canEdit)
                             <form method="POST" action="{{ $record->followUpRoute('note.destroy', ['activity' => $a->id]) }}" data-confirm-inline>
                                 @csrf @method('DELETE')
                                 <button type="submit" class="rounded px-1 text-slate-400 hover:text-red-600" data-confirm-label="Confirmer ?">Supprimer</button>

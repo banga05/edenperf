@@ -5,7 +5,7 @@
          data-whatsapp="{{ $record->whatsappUrl() }}" data-email="{{ $record->email }}" data-subject="{{ $subject }}">
     <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="text-lg font-semibold">Messages tout prêts</h2>
-        <a href="{{ route('admin.settings.edit') }}#messages" class="text-sm font-medium text-brand-700 hover:underline">Modifier les modèles</a>
+        @can('parametres-gerer')<a href="{{ route('admin.settings.edit') }}#messages" class="text-sm font-medium text-brand-700 hover:underline">Modifier les modèles</a>@endcan
     </div>
 
     @if (! $templates)

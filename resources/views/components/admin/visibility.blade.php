@@ -1,5 +1,8 @@
 @props(['type', 'record', 'on' => 'En ligne', 'off' => 'Masqué'])
 {{-- Interrupteur « En ligne / Masqué » utilisable directement dans une liste. --}}
+@cannot(\App\Http\Controllers\Admin\VisibilityController::TYPES[$type][2])
+    <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold {{ $record->is_published ? 'bg-green-50 text-green-700' : 'bg-slate-100 text-slate-600' }}"><span class="size-1.5 rounded-full {{ $record->is_published ? 'bg-green-500' : 'bg-slate-400' }}"></span>{{ $record->is_published ? $on : $off }}</span>
+@else
 <form method="POST" action="{{ route('admin.visibility', ['type' => $type, 'id' => $record->id]) }}" {{ $attributes->class(['shrink-0']) }}>
     @csrf
     @method('PATCH')
@@ -12,3 +15,4 @@
         {{ $record->is_published ? $on : $off }}
     </button>
 </form>
+@endcannot

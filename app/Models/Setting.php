@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 use Throwable;
@@ -12,6 +13,8 @@ use Throwable;
  */
 class Setting extends Model
 {
+    use Auditable;
+
     protected $fillable = ['key', 'value'];
 
     protected $casts = ['value' => 'json'];

@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use App\Support\Notifier;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -101,6 +102,18 @@ class TrainingController extends Controller
             ]);
         });
         $registration->load('training', 'session');
+
+        // Notifications du back-office
+        $who = $registration->name.($registration->participants > 1 ? ' ('.$registration->participants.' pers.)' : '');
+        $url = route('admin.registrations.show', $registration);
+        if ($registration->status === 'attente') {
+            Notifier::send('registration.waitlist', $who.' en liste d\'attente', $training->title.' · session complète', $url);
+        } else {
+            Notifier::send('registration.new', 'Nouvelle inscription : '.$who, $training->title.($registration->session ? ' · '.$registration->session->datesLabel() : ' · sans date'), $url);
+            if ($registration->session && $registration->session->remainingSeats() <= 0) {
+                Notifier::send('session.full', 'Session complète : '.$training->title, ucfirst($registration->session->datesLabel()).' · '.$registration->session->seats.' places prises', route('admin.trainings.edit', $training).'#sessions');
+            }
+        }
 
         try {
             Mail::to(Setting::get('notification_email'))->send(new NewRegistration($registration));

@@ -20,7 +20,7 @@
             <h1 class="text-2xl font-semibold sm:text-3xl">Inscriptions</h1>
             <p class="mt-1 text-sm text-slate-500">Les personnes inscrites à vos formations, du premier contact au paiement.</p>
         </div>
-        <a href="{{ route('admin.trainings.index') }}" class="btn-outline"><x-icon name="academic" class="size-4" /> Formations et sessions</a>
+        @can('formations-voir')<a href="{{ route('admin.trainings.index') }}" class="btn-outline"><x-icon name="academic" class="size-4" /> Formations et sessions</a>@endcan
     </x-slot:header>
 
     <x-admin.kpis :items="[
@@ -78,7 +78,7 @@
                 </div>
                 <div class="flex flex-wrap gap-2">
                     <a href="{{ route('admin.sessions.export', $session) }}" class="btn bg-white text-brand-950 hover:bg-brand-50"><x-icon name="database" class="size-4" /> Liste Excel</a>
-                    <a href="{{ route('admin.trainings.edit', $session->training) }}#sessions" class="btn border border-white/20 text-white hover:bg-white/10">Modifier la session</a>
+                    @can('formations-voir')<a href="{{ route('admin.trainings.edit', $session->training) }}#sessions" class="btn border border-white/20 text-white hover:bg-white/10">Modifier la session</a>@endcan
                     <a href="{{ route('admin.registrations.index') }}" class="btn text-white/80 hover:bg-white/10" aria-label="Retirer le filtre de session">✕</a>
                 </div>
             </div>
@@ -146,6 +146,7 @@
 
                     <div class="flex items-center gap-2 pl-14 sm:pl-0">
                         {{-- Statut modifiable sur place --}}
+                        @can('inscriptions-traiter')
                         <form method="POST" action="{{ route('admin.registrations.status', $r) }}" class="relative">
                             @csrf
                             @method('PATCH')
@@ -156,6 +157,9 @@
                             </select>
                             <x-icon name="chevron-down" class="pointer-events-none absolute top-1/2 right-2.5 size-3.5 -translate-y-1/2 opacity-70" />
                         </form>
+                        @else
+                        <x-admin.registration-status :status="$r->status" />
+                        @endcan
                         <span class="ml-auto flex items-center gap-1 sm:ml-0">
                             <a href="{{ $r->whatsappUrl() }}" target="_blank" rel="noopener" class="flex size-9 items-center justify-center rounded-full text-[#25D366] hover:bg-green-50" title="WhatsApp" aria-label="Écrire à {{ $r->name }} sur WhatsApp"><x-icon name="whatsapp" class="size-5" /></a>
                             <a href="tel:{{ preg_replace('/[^0-9+]/', '', $r->phone) }}" class="flex size-9 items-center justify-center rounded-full text-brand-700 hover:bg-brand-50" title="Appeler {{ $r->phone }}" aria-label="Appeler {{ $r->name }}"><x-icon name="phone" class="size-4" /></a>

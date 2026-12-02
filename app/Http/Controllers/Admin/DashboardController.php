@@ -12,6 +12,7 @@ use App\Models\Testimonial;
 use App\Models\Training;
 use App\Models\TrainingSession;
 use App\Support\Poles;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -48,19 +49,24 @@ class DashboardController extends Controller
             $weeks[] = [
                 'label' => $from->translatedFormat('j M'),
                 'range' => 'Semaine du '.$from->translatedFormat('j F'),
-                'quotes' => $count(QuoteRequest::class, $from->copy()->utc(), $to->copy()->utc()),
-                'registrations' => $count(Registration::class, $from->copy()->utc(), $to->copy()->utc()),
+                'quotes' => Gate::allows('devis-voir') ? $count(QuoteRequest::class, $from->copy()->utc(), $to->copy()->utc()) : 0,
+                'registrations' => Gate::allows('inscriptions-voir') ? $count(Registration::class, $from->copy()->utc(), $to->copy()->utc()) : 0,
                 'current' => $i === 7,
             ];
         }
 
+        // Droits de la personne connectée : chaque bloc n'apparaît que pour les parties autorisées
+        $can = fn (string $permission) => Gate::allows($permission);
+        $canQuotes = $can('devis-voir');
+        $canRegs = $can('inscriptions-voir');
+
         // ── À traiter : nouvelles demandes et inscriptions, les plus récentes d'abord ──
-        $todo = QuoteRequest::query()->where('status', 'nouveau')->latest()->take(8)->get()
+        $todo = QuoteRequest::query()->when(! $canQuotes, fn ($q) => $q->whereRaw('1 = 0'))->where('status', 'nouveau')->latest()->take(8)->get()
             ->map(fn ($q) => [
                 'type' => 'Devis', 'name' => $q->name, 'detail' => $q->poleLabel(), 'at' => $q->created_at,
                 'url' => route('admin.quotes.show', $q), 'whatsapp' => $q->whatsappUrl(), 'icon' => 'chat',
             ])
-            ->concat(Registration::query()->with('training')->where('status', 'nouveau')->latest()->take(8)->get()
+            ->concat(Registration::query()->with('training')->when(! $canRegs, fn ($q) => $q->whereRaw('1 = 0'))->where('status', 'nouveau')->latest()->take(8)->get()
                 ->map(fn ($r) => [
                     'type' => 'Inscription', 'name' => $r->name, 'detail' => $r->training?->title, 'at' => $r->created_at,
                     'url' => route('admin.registrations.show', $r), 'whatsapp' => $r->whatsappUrl(), 'icon' => 'academic',
@@ -69,48 +75,54 @@ class DashboardController extends Controller
 
         // ── Relances : en retard ou prévues aujourd'hui (heure de Dakar) ──
         $endOfToday = $now->copy()->endOfDay()->utc();
-        $reminders = collect([
-            [QuoteRequest::class, 'Devis', 'admin.quotes.show', []],
-            [Registration::class, 'Inscription', 'admin.registrations.show', ['training']],
-        ])->flatMap(fn ($c) => $c[0]::query()->with($c[3])->whereNotNull('remind_at')->where('remind_at', '<=', $endOfToday)->get()
+        $reminders = collect(array_filter([
+            $canQuotes ? [QuoteRequest::class, 'Devis', 'admin.quotes.show', []] : null,
+            $canRegs ? [Registration::class, 'Inscription', 'admin.registrations.show', ['training']] : null,
+        ]))->flatMap(fn ($c) => $c[0]::query()->with($c[3])->whereNotNull('remind_at')->where('remind_at', '<=', $endOfToday)->get()
             ->map(fn ($r) => [
                 'type' => $c[1], 'name' => $r->name, 'note' => $r->remind_note ?: $r->followUpSubject(),
                 'when' => $r->reminderLabel(), 'state' => $r->reminderState(), 'at' => $r->remind_at,
                 'url' => route($c[2], $r).'#relance', 'whatsapp' => $r->whatsappUrl(),
             ]))
             ->sortBy('at')->values();
-        $upcomingReminders = QuoteRequest::where('remind_at', '>', $endOfToday)->count()
-            + Registration::where('remind_at', '>', $endOfToday)->count();
+        $upcomingReminders = ($canQuotes ? QuoteRequest::where('remind_at', '>', $endOfToday)->count() : 0)
+            + ($canRegs ? Registration::where('remind_at', '>', $endOfToday)->count() : 0);
 
         return view('admin.dashboard', [
             'reminders' => $reminders,
             'upcomingReminders' => $upcomingReminders,
             'now' => $now,
-            'kpis' => [
-                ['label' => 'Demandes de devis', 'sub' => 'ce mois-ci', 'value' => $quotesMonth, 'delta' => $this->delta($quotesMonth, $quotesPrev), 'icon' => 'chat', 'href' => route('admin.quotes.index')],
-                ['label' => 'Inscriptions', 'sub' => 'ce mois-ci', 'value' => $regsMonth, 'delta' => $this->delta($regsMonth, $regsPrev), 'icon' => 'academic', 'href' => route('admin.registrations.index')],
-                ['label' => 'Taux de réussite', 'sub' => $decided ? "sur {$decided} devis tranché(s)" : 'aucun devis tranché', 'value' => $decided ? round(100 * ($byStatus['gagne'] ?? 0) / $decided).' %' : '—', 'delta' => null, 'icon' => 'chart', 'href' => route('admin.quotes.index', ['statut' => 'gagne'])],
-                ['label' => 'Places réservées', 'sub' => $upcoming->count().' session(s) à venir', 'value' => $seatsTotal ? $seatsTaken.' / '.$seatsTotal : '—', 'delta' => null, 'icon' => 'users', 'href' => route('admin.trainings.index')],
+            'show' => [
+                'quotes' => $canQuotes,
+                'registrations' => $canRegs,
+                'trainings' => $can('formations-voir') || $canRegs,
+                'chart' => $canQuotes || $canRegs,
             ],
+            'kpis' => array_values(array_filter([
+                $canQuotes ? ['label' => 'Demandes de devis', 'sub' => 'ce mois-ci', 'value' => $quotesMonth, 'delta' => $this->delta($quotesMonth, $quotesPrev), 'icon' => 'chat', 'href' => route('admin.quotes.index')] : null,
+                $canRegs ? ['label' => 'Inscriptions', 'sub' => 'ce mois-ci', 'value' => $regsMonth, 'delta' => $this->delta($regsMonth, $regsPrev), 'icon' => 'academic', 'href' => route('admin.registrations.index')] : null,
+                $canQuotes ? ['label' => 'Taux de réussite', 'sub' => $decided ? "sur {$decided} devis tranché(s)" : 'aucun devis tranché', 'value' => $decided ? round(100 * ($byStatus['gagne'] ?? 0) / $decided).' %' : '—', 'delta' => null, 'icon' => 'chart', 'href' => route('admin.quotes.index', ['statut' => 'gagne'])] : null,
+                ($can('formations-voir') || $canRegs) ? ['label' => 'Places réservées', 'sub' => $upcoming->count().' session(s) à venir', 'value' => $seatsTotal ? $seatsTaken.' / '.$seatsTotal : '—', 'delta' => null, 'icon' => 'users', 'href' => route($can('formations-voir') ? 'admin.trainings.index' : 'admin.registrations.index')] : null,
+            ])),
             'weeks' => $weeks,
             'todo' => $todo,
             'todoCounts' => [
-                'quotes' => (int) ($byStatus['nouveau'] ?? 0),
-                'registrations' => Registration::where('status', 'nouveau')->count(),
-                'waiting' => Registration::where('status', 'attente')->count(),
+                'quotes' => $canQuotes ? (int) ($byStatus['nouveau'] ?? 0) : 0,
+                'registrations' => $canRegs ? Registration::where('status', 'nouveau')->count() : 0,
+                'waiting' => $canRegs ? Registration::where('status', 'attente')->count() : 0,
             ],
             'pipeline' => collect(QuoteRequest::STATUSES)->map(fn ($label, $key) => ['label' => $label, 'count' => (int) ($byStatus[$key] ?? 0)])->all(),
             'pipelineTotal' => (int) $byStatus->sum(),
             'sessions' => $upcoming->take(4),
-            'content' => [
-                ['label' => 'Pôles en ligne', 'value' => count(Poles::published()), 'of' => count(Poles::all()), 'href' => route('admin.poles.index'), 'icon' => 'cube'],
-                ['label' => 'Articles publiés', 'value' => Post::published()->count(), 'extra' => $this->postsExtra(), 'href' => route('admin.posts.index'), 'icon' => 'book'],
-                ['label' => 'Formations en ligne', 'value' => Training::where('is_published', true)->count(), 'href' => route('admin.trainings.index'), 'icon' => 'academic'],
-                ['label' => 'Réalisations', 'value' => Project::where('is_published', true)->count(), 'href' => route('admin.projects.index'), 'icon' => 'briefcase'],
-                ['label' => 'Témoignages', 'value' => Testimonial::where('is_published', true)->count(), 'href' => route('admin.testimonials.index'), 'icon' => 'star'],
-                ['label' => 'Questions FAQ', 'value' => Faq::where('is_published', true)->count(), 'href' => route('admin.faqs.index'), 'icon' => 'chat'],
-            ],
-            'lastPost' => Post::published()->latest('published_at')->first(),
+            'content' => array_values(array_filter([
+                $can('poles-gerer') ? ['label' => 'Pôles en ligne', 'value' => count(Poles::published()), 'of' => count(Poles::all()), 'href' => route('admin.poles.index'), 'icon' => 'cube'] : null,
+                $can('publications-voir') ? ['label' => 'Articles publiés', 'value' => Post::published()->count(), 'extra' => $this->postsExtra(), 'href' => route('admin.posts.index'), 'icon' => 'book'] : null,
+                $can('formations-voir') ? ['label' => 'Formations en ligne', 'value' => Training::where('is_published', true)->count(), 'href' => route('admin.trainings.index'), 'icon' => 'academic'] : null,
+                $can('realisations-gerer') ? ['label' => 'Réalisations', 'value' => Project::where('is_published', true)->count(), 'href' => route('admin.projects.index'), 'icon' => 'briefcase'] : null,
+                $can('temoignages-gerer') ? ['label' => 'Témoignages', 'value' => Testimonial::where('is_published', true)->count(), 'href' => route('admin.testimonials.index'), 'icon' => 'star'] : null,
+                $can('faq-gerer') ? ['label' => 'Questions FAQ', 'value' => Faq::where('is_published', true)->count(), 'href' => route('admin.faqs.index'), 'icon' => 'chat'] : null,
+            ])),
+            'lastPost' => $can('publications-voir') ? Post::published()->latest('published_at')->first() : null,
         ]);
     }
 

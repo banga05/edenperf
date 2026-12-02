@@ -62,6 +62,7 @@
         </div>
 
         {{-- Étapes du suivi : cliquer pour changer le statut --}}
+        @can('inscriptions-traiter')
         <form method="POST" action="{{ route('admin.registrations.status', $r) }}" class="border-t border-white/10 bg-black/15 px-5 py-4 sm:px-7">
             @csrf
             @method('PATCH')
@@ -97,6 +98,7 @@
                 </div>
             </div>
         </form>
+        @endcan
     </section>
 
     {{-- Sur téléphone, les deux colonnes se fondent et l'ordre est réglé par order-* --}}
@@ -128,6 +130,7 @@
                     </div>
                 @endif
 
+                @can('inscriptions-traiter')
                 <form method="POST" action="{{ route('admin.registrations.update', $r) }}" class="space-y-4" data-once>
                     @csrf
                     @method('PATCH')
@@ -157,6 +160,7 @@
                         <button type="submit" class="btn-primary !py-2.5">Enregistrer</button>
                     </div>
                 </form>
+                @endcan
             </x-admin.section>
 
             {{-- ═══ Son profil ═══ --}}
@@ -177,14 +181,14 @@
                 </x-admin.section>
             @endif
 
-            <div class="max-lg:order-5"><x-admin.follow-up.messages :record="$r" :subject="'Votre inscription — '.$r->training->title" /></div>
+            @can('inscriptions-traiter')<div class="max-lg:order-5"><x-admin.follow-up.messages :record="$r" :subject="'Votre inscription — '.$r->training->title" /></div>@endcan
 
             <div class="max-lg:order-6"><x-admin.follow-up.timeline :record="$r" received="Inscription reçue via le site" /></div>
         </div>
 
         {{-- ═══ Colonne latérale ═══ --}}
         <div class="min-w-0 space-y-6 max-lg:contents">
-            <div class="max-lg:order-1"><x-admin.follow-up.reminder :record="$r" /></div>
+            @can('inscriptions-traiter')<div class="max-lg:order-1"><x-admin.follow-up.reminder :record="$r" /></div>@endcan
 
             <x-admin.section class="max-lg:order-4" title="Coordonnées" icon="users">
                 <ul class="-my-2 divide-y divide-slate-100 text-sm">
@@ -223,6 +227,7 @@
                 </x-admin.section>
             @endif
 
+            @can('formations-voir')
             <a href="{{ route('admin.trainings.edit', $r->training) }}" class="card card-hover flex items-center gap-3 p-4 max-lg:order-8">
                 <span class="icon-tile-accent !size-10 !rounded-xl"><x-icon :name="$r->training->icon ?: 'academic'" class="size-5" /></span>
                 <span class="min-w-0 flex-1">
@@ -231,11 +236,14 @@
                 </span>
                 <x-icon name="arrow-right" class="size-4 text-slate-400" />
             </a>
+            @endcan
 
+            @can('inscriptions-supprimer')
             <div class="flex flex-col gap-3 rounded-3xl border border-red-100 bg-red-50/40 p-5 max-lg:order-9">
                 <p class="text-sm text-red-700/80">Une inscription abandonnée n'a pas besoin d'être supprimée : passez-la en « Annulée » (la place est libérée).</p>
                 <x-admin.delete-button :action="route('admin.registrations.destroy', $r)" label="Supprimer l'inscription" confirm="Supprimer définitivement cette inscription et son historique ?" />
             </div>
+            @endcan
         </div>
     </div>
 </x-layouts.admin>

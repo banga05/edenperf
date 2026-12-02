@@ -27,6 +27,14 @@ Artisan::command('eden:relances', function () {
     }
 
     Mail::to(Setting::get('notification_email'))->send(new DueReminders($due->map(fn ($i) => collect($i)->except('record')->all())));
+    foreach ($due as $i) {
+        \App\Support\Notifier::send(
+            $i['type'] === 'Devis' ? 'quote.reminder' : 'registration.reminder',
+            'Relance à faire : '.$i['name'],
+            ($i['note'] ?: $i['subject']).' · prévue '.$i['when'],
+            $i['url'].'#relance'
+        );
+    }
     $due->each(fn ($i) => $i['record']->forceFill(['reminder_sent_at' => now()])->save());
     $this->info($due->count().' relance(s) envoyée(s) par e-mail.');
 
@@ -52,7 +60,9 @@ Artisan::command('eden:admin {email? : Adresse e-mail du compte}', function (?st
         return 1;
     }
 
-    $user = User::updateOrCreate(['email' => $email], ['name' => $name, 'password' => $password]);
+    $user = User::updateOrCreate(['email' => $email], ['name' => $name, 'password' => $password, 'role_id' => \App\Models\Role::where('slug', 'admin')->value('id'), 'is_active' => true]);
+    $user->activated_at ??= now();
+    $user->save();
     $this->info(($user->wasRecentlyCreated ? 'Compte créé' : 'Compte mis à jour')." : {$email}");
 
     return 0;

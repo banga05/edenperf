@@ -17,7 +17,7 @@ class DatabaseSeeder extends Seeder
         if (app()->environment('local')) {
             User::updateOrCreate(
                 ['email' => 'admin@edenperf.test'],
-                ['name' => 'Admin local', 'password' => 'password'],
+                ['name' => 'Admin local', 'password' => 'password', 'role_id' => \App\Models\Role::where('slug', 'admin')->value('id'), 'is_active' => true, 'activated_at' => now()],
             );
         }
     }

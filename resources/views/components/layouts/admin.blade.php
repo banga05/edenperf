@@ -1,32 +1,46 @@
 @props(['title' => 'Back-office', 'header' => null])
 @php
-    $newQuotes = \App\Models\QuoteRequest::query()->where('status', 'nouveau')->count();
-    $newRegistrations = \App\Models\Registration::query()->where('status', 'nouveau')->count();
     $user = auth()->user();
+    $unreadNotifs = $user->unreadNotifications()->count();
+    // Pastilles « nouveau » uniquement pour les parties que la personne peut ouvrir
+    $newQuotes = $user->can('devis-voir') ? \App\Models\QuoteRequest::query()->where('status', 'nouveau')->count() : 0;
+    $newRegistrations = $user->can('inscriptions-voir') ? \App\Models\Registration::query()->where('status', 'nouveau')->count() : 0;
     $initials = collect(preg_split('/\s+/', trim($user->name)))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('');
 
     // Menu regroupé par catégories (un groupe = un ensemble d'écrans liés)
     $groups = [
         ['key' => 'clients', 'label' => 'Clients', 'icon' => 'chat', 'items' => [
-            ['route' => 'admin.quotes.index', 'match' => 'admin.quotes.*', 'icon' => 'chat', 'label' => 'Demandes de devis', 'badge' => $newQuotes],
+            ['route' => 'admin.quotes.index', 'match' => 'admin.quotes.*', 'icon' => 'chat', 'label' => 'Demandes de devis', 'badge' => $newQuotes, 'can' => 'devis-voir'],
         ]],
         ['key' => 'formations', 'label' => 'Formations', 'icon' => 'academic', 'items' => [
-            ['route' => 'admin.registrations.index', 'match' => 'admin.registrations.*', 'icon' => 'users', 'label' => 'Inscriptions', 'badge' => $newRegistrations],
-            ['route' => 'admin.trainings.index', 'match' => 'admin.trainings.*', 'icon' => 'academic', 'label' => 'Catalogue et sessions'],
+            ['route' => 'admin.registrations.index', 'match' => 'admin.registrations.*', 'icon' => 'users', 'label' => 'Inscriptions', 'badge' => $newRegistrations, 'can' => 'inscriptions-voir'],
+            ['route' => 'admin.trainings.index', 'match' => 'admin.trainings.*', 'icon' => 'academic', 'label' => 'Catalogue et sessions', 'can' => 'formations-voir'],
         ]],
         ['key' => 'site', 'label' => 'Contenu du site', 'icon' => 'layout', 'items' => [
-            ['route' => 'admin.pages.index', 'match' => 'admin.pages.*', 'icon' => 'layout', 'label' => 'Pages du site'],
-            ['route' => 'admin.poles.index', 'match' => 'admin.poles.*', 'icon' => 'cube', 'label' => 'Pôles'],
-            ['route' => 'admin.posts.index', 'match' => ['admin.posts.*', 'admin.post-categories.*'], 'icon' => 'book', 'label' => 'Publications'],
-            ['route' => 'admin.projects.index', 'match' => 'admin.projects.*', 'icon' => 'briefcase', 'label' => 'Réalisations'],
-            ['route' => 'admin.testimonials.index', 'match' => 'admin.testimonials.*', 'icon' => 'star', 'label' => 'Témoignages'],
-            ['route' => 'admin.faqs.index', 'match' => 'admin.faqs.*', 'icon' => 'search', 'label' => 'Questions fréquentes'],
+            ['route' => 'admin.pages.index', 'match' => 'admin.pages.*', 'icon' => 'layout', 'label' => 'Pages du site', 'can' => 'pages-gerer'],
+            ['route' => 'admin.poles.index', 'match' => 'admin.poles.*', 'icon' => 'cube', 'label' => 'Pôles', 'can' => 'poles-gerer'],
+            ['route' => 'admin.posts.index', 'match' => ['admin.posts.*', 'admin.post-categories.*'], 'icon' => 'book', 'label' => 'Publications', 'can' => 'publications-voir'],
+            ['route' => 'admin.projects.index', 'match' => 'admin.projects.*', 'icon' => 'briefcase', 'label' => 'Réalisations', 'can' => 'realisations-gerer'],
+            ['route' => 'admin.testimonials.index', 'match' => 'admin.testimonials.*', 'icon' => 'star', 'label' => 'Témoignages', 'can' => 'temoignages-gerer'],
+            ['route' => 'admin.faqs.index', 'match' => 'admin.faqs.*', 'icon' => 'search', 'label' => 'Questions fréquentes', 'can' => 'faq-gerer'],
         ]],
         ['key' => 'reglages', 'label' => 'Réglages', 'icon' => 'wrench', 'items' => [
-            ['route' => 'admin.settings.edit', 'match' => 'admin.settings.*', 'icon' => 'wrench', 'label' => 'Paramètres'],
-            ['route' => 'admin.account.edit', 'match' => 'admin.account.*', 'icon' => 'shield', 'label' => 'Mon compte'],
+            ['route' => 'admin.settings.edit', 'match' => 'admin.settings.*', 'icon' => 'wrench', 'label' => 'Paramètres', 'can' => 'parametres-gerer'],
+            ['route' => 'admin.notifications.index', 'match' => 'admin.notifications.*', 'icon' => 'bell', 'label' => 'Notifications', 'badge' => $unreadNotifs],
+            ['route' => 'admin.account.edit', 'match' => 'admin.account.*', 'icon' => 'device', 'label' => 'Mon compte'],
+        ]],
+        ['key' => 'equipe', 'label' => 'Équipe & sécurité', 'icon' => 'shield', 'items' => [
+            ['route' => 'admin.users.index', 'match' => 'admin.users.*', 'icon' => 'users', 'label' => 'Utilisateurs', 'can' => 'utilisateurs-voir'],
+            ['route' => 'admin.roles.index', 'match' => ['admin.roles.*', 'admin.permissions.*'], 'icon' => 'shield', 'label' => 'Rôles & permissions', 'can' => 'roles-voir'],
+            ['route' => 'admin.audit.index', 'match' => 'admin.audit.*', 'icon' => 'clock', 'label' => "Journal d'activité", 'can' => 'journal-voir'],
         ]],
     ];
+    // Ne garder que les écrans autorisés, et les groupes non vides
+    $groups = collect($groups)->map(function ($g) use ($user) {
+        $g['items'] = array_values(array_filter($g['items'], fn ($i) => empty($i['can']) || $user->can($i['can'])));
+
+        return $g;
+    })->filter(fn ($g) => $g['items'])->values()->all();
 @endphp
 <!DOCTYPE html>
 <html lang="fr">
@@ -50,24 +64,34 @@
             <img src="{{ asset('images/logo/eden-mark-96.png') }}" alt="" class="size-9 rounded-lg bg-white p-1">
             <span class="font-display font-semibold text-white">Back-office</span>
         </a>
+        <div class="flex items-center gap-1">
+            <button type="button" data-notif-bell class="relative inline-flex size-11 items-center justify-center rounded-xl text-white hover:bg-white/10 " aria-label="Notifications">
+                <x-icon name="bell" class="size-6" />
+                <span data-notif-count @if (! $unreadNotifs) hidden @endif class="absolute top-1.5 right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-500 px-1 text-[11px] font-bold text-white ring-2 ring-brand-950">{{ $unreadNotifs > 99 ? '99+' : $unreadNotifs }}</span>
+            </button>
         <button type="button" data-admin-menu class="relative inline-flex size-11 items-center justify-center rounded-xl text-white hover:bg-white/10" aria-controls="admin-sidebar" aria-expanded="false">
             <span class="sr-only">Menu</span>
             <x-icon name="menu" class="size-6" />
             @if ($newQuotes || $newRegistrations)<span class="absolute top-2 right-2 size-2.5 rounded-full bg-accent-500 ring-2 ring-brand-950"></span>@endif
         </button>
+        </div>
     </div>
 
     <div class="lg:flex">
         {{-- Menu latéral --}}
         <aside id="admin-sidebar" class="fixed inset-y-0 left-0 z-50 flex w-72 -translate-x-full flex-col bg-brand-950 transition-transform duration-300 data-[open]:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0">
-            <div class="flex h-20 items-center justify-between gap-3 border-b border-white/10 px-6">
+            <div class="flex h-20 items-center justify-between gap-2 border-b border-white/10 pr-3 pl-5">
                 <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3">
                     <img src="{{ asset('images/logo/eden-mark-96.png') }}" alt="" class="size-10 rounded-xl bg-white p-1">
                     <span class="leading-tight">
-                        <span class="block font-display font-semibold text-white">Eden <span class="text-accent-400">Performances</span></span>
+                        <span class="block font-display font-semibold whitespace-nowrap text-white">Eden <span class="text-accent-400">Performances</span></span>
                         <span class="block text-xs text-brand-100/60">Back-office</span>
                     </span>
                 </a>
+                <button type="button" data-notif-bell class="relative inline-flex size-11 items-center justify-center rounded-xl text-white hover:bg-white/10 hidden lg:inline-flex" aria-label="Notifications">
+                <x-icon name="bell" class="size-6" />
+                <span data-notif-count @if (! $unreadNotifs) hidden @endif class="absolute top-1.5 right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-500 px-1 text-[11px] font-bold text-white ring-2 ring-brand-950">{{ $unreadNotifs > 99 ? '99+' : $unreadNotifs }}</span>
+            </button>
                 <button type="button" data-admin-menu class="inline-flex size-10 items-center justify-center rounded-xl text-white hover:bg-white/10 lg:hidden"><x-icon name="x" class="size-5" /><span class="sr-only">Fermer</span></button>
             </div>
             <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Back-office">
@@ -114,10 +138,10 @@
             </nav>
             <div class="border-t border-white/10 p-3">
                 <a href="{{ route('admin.account.edit') }}" class="flex items-center gap-3 rounded-2xl p-2.5 transition hover:bg-white/5">
-                    <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent-400 to-accent-600 font-display text-sm font-semibold text-white">{{ $initials }}</span>
+                    <x-admin.avatar :user="$user" size="size-10" class="ring-2 ring-white/15" />
                     <span class="min-w-0 flex-1 leading-tight">
                         <span class="block truncate text-sm font-semibold text-white">{{ $user->name }}</span>
-                        <span class="block truncate text-xs text-brand-100/50">{{ $user->email }}</span>
+                        <span class="block truncate text-xs text-brand-100/50">{{ $user->roleLabel() }}</span>
                     </span>
                 </a>
                 <div class="mt-1 grid grid-cols-2 gap-1">
@@ -158,5 +182,6 @@
             </div>
         </main>
     </div>
+    <x-admin.notification-panel />
 </body>
 </html>

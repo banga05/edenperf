@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use App\Support\Media;
 use App\Support\Poles;
 use Illuminate\Database\Eloquent\Model;
 
 class Pole extends Model
 {
+    use Auditable;
+
     public const COLORS = ['blue' => 'Bleu', 'orange' => 'Orange'];
 
     /** Illustrations vectorielles disponibles (composant x-illustration). */

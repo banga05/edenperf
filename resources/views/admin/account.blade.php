@@ -17,7 +17,7 @@
                 <h1 class="truncate text-2xl font-semibold !text-white sm:text-3xl">{{ $user->name }}</h1>
                 <p class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-brand-100/80">
                     <span class="flex items-center gap-1.5"><x-icon name="mail" class="size-4" /> {{ $user->email }}</span>
-                    <span class="flex items-center gap-1.5"><x-icon name="shield" class="size-4" /> Administrateur</span>
+                    <span class="flex items-center gap-1.5"><x-icon name="shield" class="size-4" /> {{ $user->roleLabel() }}</span>
                     <span class="flex items-center gap-1.5"><x-icon name="clock" class="size-4" /> Membre depuis {{ $user->created_at->translatedFormat('F Y') }}</span>
                 </p>
             </div>

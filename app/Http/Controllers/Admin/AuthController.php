@@ -40,6 +40,12 @@ class AuthController extends Controller
         }
 
         RateLimiter::clear($key);
+
+        if (! $request->user()->is_active) {
+            Auth::logout();
+            throw ValidationException::withMessages(['email' => 'Ce compte a été désactivé. Contactez l\'administrateur.']);
+        }
+
         $request->session()->regenerate();
 
         // Mémorise la connexion précédente (affichée dans « Mon compte ») avant de la remplacer

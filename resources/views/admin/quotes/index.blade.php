@@ -109,6 +109,7 @@
 
                     <div class="flex items-center gap-2 pl-14 sm:pl-0">
                         {{-- Statut modifiable sur place --}}
+                        @can('devis-traiter')
                         <form method="POST" action="{{ route('admin.quotes.status', $quote) }}" class="relative">
                             @csrf
                             @method('PATCH')
@@ -119,6 +120,9 @@
                             </select>
                             <x-icon name="chevron-down" class="pointer-events-none absolute top-1/2 right-2.5 size-3.5 -translate-y-1/2 opacity-70" />
                         </form>
+                        @else
+                        <x-admin.status-badge :status="$quote->status" />
+                        @endcan
                         <span class="ml-auto flex items-center gap-1 sm:ml-0">
                             <a href="{{ $quote->whatsappUrl() }}" target="_blank" rel="noopener" class="flex size-9 items-center justify-center rounded-full text-[#25D366] hover:bg-green-50" title="WhatsApp" aria-label="Écrire à {{ $quote->name }} sur WhatsApp"><x-icon name="whatsapp" class="size-5" /></a>
                             <a href="tel:{{ preg_replace('/[^0-9+]/', '', $quote->phone) }}" class="flex size-9 items-center justify-center rounded-full text-brand-700 hover:bg-brand-50" title="Appeler {{ $quote->phone }}" aria-label="Appeler {{ $quote->name }}"><x-icon name="phone" class="size-4" /></a>

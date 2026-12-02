@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use App\Support\Media;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -10,6 +11,8 @@ use Illuminate\Support\Str;
 
 class Training extends Model
 {
+    use Auditable;
+
     public const LEVELS = [
         'tous' => 'Tous niveaux',
         'debutant' => 'Débutant',

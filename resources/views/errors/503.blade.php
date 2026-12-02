@@ -1,0 +1,5 @@
+@extends('errors.layout')
+@section('title', 'Maintenance')
+@section('code', '')
+@section('heading', 'Site en maintenance')
+@section('message', 'Nous mettons le site à jour. Revenez dans quelques minutes.')

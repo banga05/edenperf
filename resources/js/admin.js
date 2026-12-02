@@ -489,3 +489,172 @@ document.addEventListener('change', (e) => {
     const img = input.closest('label')?.querySelector('[data-item-preview]');
     if (img) { img.src = URL.createObjectURL(file); img.hidden = false; }
 });
+
+// Utilisateurs : aperçu des droits du rôle choisi ; photo ronde
+document.querySelectorAll('[data-role-preview]').forEach((box) => {
+    const data = JSON.parse(box.querySelector('[data-role-data]').textContent);
+    const body = box.querySelector('[data-preview-body]');
+    const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const render = (id) => {
+        const role = data[id];
+        if (!role) { body.innerHTML = '<p class="text-sm text-slate-500">Choisissez un rôle.</p>'; return; }
+        if (role.all) {
+            body.innerHTML = '<p class="sm:col-span-2 flex items-center gap-3 rounded-2xl bg-accent-50 p-4 text-sm text-accent-800"><strong>Tout le back-office</strong>, y compris les utilisateurs, les rôles et le journal.</p>';
+            return;
+        }
+        const cats = Object.entries(role.cats);
+        body.innerHTML = cats.length
+            ? cats.map(([cat, perms]) => '<div class="rounded-2xl border border-slate-200 p-4"><p class="text-sm font-semibold text-ink">' + esc(cat) + '</p><ul class="mt-2 space-y-1">'
+                + perms.map((p) => '<li class="flex items-center gap-2 text-sm text-slate-600"><span class="size-1.5 rounded-full bg-green-500"></span>' + esc(p) + '</li>').join('') + '</ul></div>').join('')
+            : '<p class="sm:col-span-2 rounded-2xl bg-amber-50 p-4 text-sm text-amber-800">Ce rôle n\'a encore aucune permission : la personne ne verra que le tableau de bord.</p>';
+    };
+    const form = box.closest('form');
+    form.querySelectorAll('[data-role-choice]').forEach((radio) => radio.addEventListener('change', () => render(radio.value)));
+    render(form.querySelector('[data-role-choice]:checked')?.value);
+});
+document.querySelectorAll('[data-avatar-input]').forEach((input) => input.addEventListener('change', () => {
+    input.closest('label')?.querySelector('[data-avatar-placeholder]')?.setAttribute('hidden', '');
+}));
+
+// Rôles : grille des permissions (compteur, « tout » par catégorie, copie d'un rôle, recherche, couleur)
+document.querySelectorAll('[data-role-form]').forEach((form) => {
+    const perms = [...form.querySelectorAll('[data-perm]')];
+    const count = form.querySelector('[data-perm-count]');
+    const bar = form.querySelector('[data-count-bar]');
+    const groups = [...form.querySelectorAll('[data-perm-group]')];
+    const refresh = () => {
+        const on = perms.filter((p) => p.checked).length;
+        if (count) count.textContent = on;
+        if (bar) bar.style.width = (perms.length ? Math.round((100 * on) / perms.length) : 0) + '%';
+        groups.forEach((g) => {
+            const boxes = [...g.querySelectorAll('[data-perm]')];
+            const n = boxes.filter((b) => b.checked).length;
+            const toggle = g.querySelector('[data-group-toggle]');
+            toggle.checked = n === boxes.length && n > 0;
+            toggle.indeterminate = n > 0 && n < boxes.length;
+            const label = g.querySelector('[data-group-count]');
+            if (label) label.textContent = n + ' / ' + boxes.length;
+        });
+    };
+    const setAll = (boxes, value) => { boxes.forEach((b) => { b.checked = value; }); refresh(); form.dispatchEvent(new Event('change', { bubbles: true })); };
+
+    perms.forEach((p) => p.addEventListener('change', refresh));
+    groups.forEach((g) => g.querySelector('[data-group-toggle]').addEventListener('change', (e) => setAll([...g.querySelectorAll('[data-perm]')], e.target.checked)));
+    form.querySelector('[data-check-all]')?.addEventListener('click', () => setAll(perms, true));
+    form.querySelector('[data-uncheck-all]')?.addEventListener('click', () => setAll(perms, false));
+    form.querySelector('[data-copy-role]')?.addEventListener('change', (e) => {
+        if (!e.target.value && e.target.value !== '') return;
+        const wanted = e.target.value.split(',').filter(Boolean);
+        perms.forEach((p) => { p.checked = wanted.includes(p.value); });
+        refresh();
+        form.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+
+    // Recherche
+    const search = form.querySelector('[data-perm-search]');
+    const empty = form.querySelector('[data-perm-empty]');
+    search?.addEventListener('input', () => {
+        const q = search.value.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+        let shown = 0;
+        groups.forEach((g) => {
+            let visible = 0;
+            g.querySelectorAll('[data-perm-item]').forEach((li) => {
+                const ok = !q || li.dataset.search.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(q);
+                li.hidden = !ok;
+                if (ok) visible++;
+            });
+            g.hidden = visible === 0;
+            shown += visible;
+        });
+        if (empty) empty.hidden = shown > 0;
+    });
+
+    // Couleur : la barre du haut suit le choix
+    const colorBar = form.querySelector('[data-color-bar]');
+    form.querySelectorAll('[data-color-choice]').forEach((radio) => radio.addEventListener('change', () => {
+        colorBar.className = colorBar.className.replace(/bg-[a-z]+-\d{3}/g, '').trim() + ' ' + radio.dataset.solid;
+    }));
+    refresh();
+});
+
+// Journal : une ligne sans détail ne s'ouvre pas
+document.querySelectorAll('details[data-static] > summary').forEach((s) => s.addEventListener('click', (e) => e.preventDefault()));
+
+// ─── Notifications (cloche) : panneau, compteur, mise à jour automatique, alertes ───
+(() => {
+    const panel = document.querySelector('[data-notif-panel]');
+    if (!panel) return;
+    const overlay = document.querySelector('[data-notif-overlay]');
+    const list = panel.querySelector('[data-notif-list]');
+    const toasts = document.querySelector('[data-notif-toasts]');
+    const counters = document.querySelectorAll('[data-notif-count]');
+    const countLabel = panel.querySelector('[data-notif-count-label]');
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
+    const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const icon = (name) => document.querySelector(`template[data-notif-icon="${name}"]`)?.innerHTML
+        || document.querySelector('template[data-notif-icon="bell"]')?.innerHTML || '';
+    let known = null; // identifiants déjà vus (pour les alertes)
+
+    const setCount = (n) => {
+        counters.forEach((c) => { c.hidden = n === 0; c.textContent = n > 99 ? '99+' : n; });
+        if (countLabel) { countLabel.hidden = n === 0; countLabel.textContent = n; }
+        document.title = document.title.replace(/^\(\d+\+?\) /, '');
+        if (n > 0) document.title = '(' + (n > 99 ? '99+' : n) + ') ' + document.title;
+    };
+
+    const row = (n) => `<a href="${n.url}" class="flex gap-3 px-5 py-3.5 transition hover:bg-slate-50 ${n.unread ? 'bg-brand-50/40' : ''}">
+            <span class="flex size-10 shrink-0 items-center justify-center rounded-xl ${n.tone}">${icon(n.icon)}</span>
+            <span class="min-w-0 flex-1">
+                <span class="flex items-start justify-between gap-2"><span class="text-sm ${n.unread ? 'font-semibold text-ink' : 'font-medium text-slate-700'}">${esc(n.title)}</span>
+                ${n.unread ? '<span class="mt-1.5 size-2 shrink-0 rounded-full bg-accent-500"></span>' : ''}</span>
+                ${n.body ? `<span class="mt-0.5 block truncate text-xs text-slate-500">${esc(n.body)}</span>` : ''}
+                <span class="mt-1 block text-[11px] text-slate-400">${esc(n.label)} · ${esc(n.ago)}</span>
+            </span></a>`;
+
+    const render = (items) => {
+        list.innerHTML = items.length
+            ? items.map(row).join('')
+            : '<div class="flex flex-col items-center px-6 py-12 text-center"><span class="flex size-12 items-center justify-center rounded-full bg-green-50 text-green-600">' + icon('check') + '</span><p class="mt-3 text-sm font-medium text-ink">Aucune notification</p><p class="text-xs text-slate-500">Les nouveautés apparaîtront ici.</p></div>';
+    };
+
+    const toast = (n) => {
+        const el = document.createElement('a');
+        el.href = n.url;
+        el.className = 'pointer-events-auto flex gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl transition duration-300 translate-y-2 opacity-0';
+        el.innerHTML = `<span class="flex size-10 shrink-0 items-center justify-center rounded-xl ${n.tone}">${icon(n.icon)}</span><span class="min-w-0"><span class="block text-sm font-semibold text-ink">${esc(n.title)}</span>${n.body ? `<span class="block truncate text-xs text-slate-500">${esc(n.body)}</span>` : ''}</span>`;
+        toasts.appendChild(el);
+        requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+        setTimeout(() => { el.classList.add('opacity-0'); setTimeout(() => el.remove(), 300); }, 7000);
+    };
+
+    const refresh = async () => {
+        try {
+            const res = await fetch(panel.dataset.feed, { headers: { Accept: 'application/json' } });
+            if (!res.ok) return;
+            const data = await res.json();
+            setCount(data.unread);
+            render(data.items);
+            if (known) data.items.filter((n) => n.unread && !known.has(n.id)).slice(0, 3).forEach(toast);
+            known = new Set(data.items.map((n) => n.id));
+        } catch (e) { /* réseau indisponible : on réessaiera */ }
+    };
+
+    const open = (show) => {
+        panel.hidden = !show;
+        overlay.hidden = !show;
+        if (show) refresh();
+    };
+    document.querySelectorAll('[data-notif-bell]').forEach((b) => b.addEventListener('click', () => open(panel.hidden)));
+    overlay.addEventListener('click', () => open(false));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) open(false); });
+
+    panel.querySelector('[data-notif-read-all]').addEventListener('click', async () => {
+        await fetch(panel.dataset.readAll, { method: 'POST', headers: { 'X-CSRF-TOKEN': csrf, Accept: 'application/json' } }).catch(() => {});
+        refresh();
+    });
+
+    refresh();
+    // Vérifie les nouveautés toutes les 45 s quand l'onglet est affiché
+    setInterval(() => { if (document.visibilityState === 'visible') refresh(); }, 45000);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(); });
+})();

@@ -57,6 +57,7 @@
         </div>
 
         {{-- Étapes du suivi : cliquer pour changer le statut --}}
+        @can('devis-traiter')
         <form method="POST" action="{{ route('admin.quotes.status', $quote) }}" class="border-t border-white/10 bg-black/15 px-5 py-4 sm:px-7">
             @csrf
             @method('PATCH')
@@ -92,6 +93,7 @@
                 </div>
             </div>
         </form>
+        @endcan
     </section>
 
     {{-- Sur téléphone, les deux colonnes se fondent (max-lg:contents) et l'ordre est réglé par order-* :
@@ -121,14 +123,14 @@
                 @endif
             </x-admin.section>
 
-            <div class="max-lg:order-4"><x-admin.follow-up.messages :record="$quote" :subject="'Votre demande — Eden Performances'" /></div>
+            @can('devis-traiter')<div class="max-lg:order-4"><x-admin.follow-up.messages :record="$quote" :subject="'Votre demande — Eden Performances'" /></div>@endcan
 
             <div class="max-lg:order-5"><x-admin.follow-up.timeline :record="$quote" /></div>
         </div>
 
         {{-- ═══ Colonne latérale ═══ --}}
         <div class="min-w-0 space-y-6 max-lg:contents">
-            <div class="max-lg:order-1"><x-admin.follow-up.reminder :record="$quote" /></div>
+            @can('devis-traiter')<div class="max-lg:order-1"><x-admin.follow-up.reminder :record="$quote" /></div>@endcan
 
             <x-admin.section class="max-lg:order-3" title="Coordonnées" icon="users">
                 <ul class="-my-2 divide-y divide-slate-100 text-sm">
@@ -180,10 +182,12 @@
                 </dl>
             </details>
 
+            @can('devis-supprimer')
             <div class="flex flex-col gap-3 rounded-3xl border border-red-100 bg-red-50/40 p-5 max-lg:order-8">
                 <p class="text-sm text-red-700/80">Une demande perdue n'a pas besoin d'être supprimée : passez-la en « Perdu ».</p>
                 <x-admin.delete-button :action="route('admin.quotes.destroy', $quote)" label="Supprimer la demande" confirm="Supprimer définitivement cette demande et son historique ?" />
             </div>
+            @endcan
         </div>
     </div>
 </x-layouts.admin>

@@ -18,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         // Cloudflare / hébergeur en proxy : récupérer la vraie IP et le https
         $middleware->trustProxies(at: '*');
+        $middleware->alias(['active' => \App\Http\Middleware\EnsureUserIsActive::class]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

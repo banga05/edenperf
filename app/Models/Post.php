@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use App\Support\Media;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -10,6 +11,8 @@ use Illuminate\Support\Str;
 
 class Post extends Model
 {
+    use Auditable;
+
     protected $fillable = [
         'post_category_id', 'user_id', 'pole', 'title', 'slug', 'excerpt', 'body', 'cover', 'cover_alt',
         'meta_title', 'meta_description', 'is_featured', 'published_at',

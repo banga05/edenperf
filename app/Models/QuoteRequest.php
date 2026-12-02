@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use App\Models\Concerns\HasFollowUp;
 use App\Support\Poles;
 use Illuminate\Database\Eloquent\Model;
 
 class QuoteRequest extends Model
 {
+    use Auditable;
+
     use HasFollowUp;
 
     public const STATUSES = [

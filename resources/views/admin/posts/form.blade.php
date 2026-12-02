@@ -105,10 +105,13 @@
             </x-admin.section>
         </div>
 
+        @can('publications-gerer')
         <x-admin.save-bar :label="$editing ? 'Enregistrer' : 'Créer l\'article'" :back="route('admin.posts.index')" />
+        @endcan
     </form>
 
     @if ($editing)
+        @can('publications-supprimer')
         <div class="mt-10 mb-24 flex flex-col gap-3 rounded-3xl border border-red-100 bg-red-50/40 p-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <p class="font-semibold text-red-800">Supprimer l'article</p>
@@ -116,6 +119,7 @@
             </div>
             <x-admin.delete-button :action="route('admin.posts.destroy', $post)" label="Supprimer l'article" />
         </div>
+        @endcan
     @else
         <div class="h-24"></div>
     @endif
