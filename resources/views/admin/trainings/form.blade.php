@@ -103,7 +103,7 @@
 
     {{-- ═══ Sessions ═══ --}}
     @if ($editing)
-        <section id="sessions" data-section class="mt-10 scroll-mt-24 space-y-4 lg:scroll-mt-20">
+        <section id="sessions" data-section class="mt-10 scroll-mt-36 space-y-4">
             <div class="flex flex-wrap items-end justify-between gap-3">
                 <div>
                     <h2 class="text-xl font-semibold">Sessions et dates</h2>
@@ -163,7 +163,7 @@
             @endforelse
 
             @can('formations-gerer')
-            <form id="nouvelle-session" method="POST" action="{{ route('admin.sessions.store', $training) }}" class="card scroll-mt-24 space-y-4 border-2 border-dashed !border-accent-200 p-5 sm:p-6" data-once>
+            <form id="nouvelle-session" method="POST" action="{{ route('admin.sessions.store', $training) }}" class="card scroll-mt-36 space-y-4 border-2 border-dashed !border-accent-200 p-5 sm:p-6" data-once>
                 @csrf
                 <div class="flex items-center gap-3">
                     <span class="icon-tile-accent !size-10 !rounded-xl"><x-icon name="calendar" class="size-5" /></span>

@@ -23,7 +23,7 @@
         @if ($editing) @method('PUT') @endif
 
         {{-- ═══ Identité ═══ --}}
-        <section class="card overflow-hidden lg:sticky lg:top-6">
+        <section class="card overflow-hidden lg:sticky lg:top-20">
             <div class="relative h-24 bg-gradient-to-br from-brand-900 to-brand-700"><div class="bg-grid absolute inset-0 opacity-40"></div></div>
             <div class="-mt-14 flex flex-col items-center px-6 pb-6">
                 <label class="group relative cursor-pointer" title="Changer la photo">

@@ -65,7 +65,7 @@
         <div class="space-y-6">
             @foreach ($days as $date => $entries)
                 <section>
-                    <h2 class="sticky top-16 z-10 mb-3 inline-flex rounded-full bg-slate-100/90 px-3 py-1 text-xs font-semibold text-slate-600 backdrop-blur lg:top-2">{{ $dayLabel($date) }} · {{ $entries->count() }}</h2>
+                    <h2 class="sticky top-20 z-10 mb-3 inline-flex rounded-full bg-slate-100/90 px-3 py-1 text-xs font-semibold text-slate-600 backdrop-blur ">{{ $dayLabel($date) }} · {{ $entries->count() }}</h2>
                     <div class="card divide-y divide-slate-100 overflow-hidden">
                         @foreach ($entries as $log)
                             @php [$aLabel, $aTone, $aIcon] = $log->actionMeta(); $changes = $log->changes ?? []; @endphp

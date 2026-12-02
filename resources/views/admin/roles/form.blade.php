@@ -19,7 +19,7 @@
         @if ($editing) @method('PUT') @endif
 
         {{-- ═══ Colonne : identité du rôle ═══ --}}
-        <div class="space-y-6 lg:sticky lg:top-6">
+        <div class="space-y-6 lg:sticky lg:top-20">
             <section class="card overflow-hidden">
                 <div class="h-2 transition-colors {{ PermissionCatalog::color($color)[2] }}" data-color-bar></div>
                 <div class="space-y-5 p-5 sm:p-6">

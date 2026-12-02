@@ -1,7 +1,7 @@
 {{-- Panneau des notifications (ouvert par les cloches [data-notif-bell]) + alertes éphémères --}}
 <div data-notif-overlay hidden class="fixed inset-0 z-[55]"></div>
 <div data-notif-panel hidden data-feed="{{ route('admin.notifications.feed') }}" data-read-all="{{ route('admin.notifications.read-all') }}"
-     class="fixed inset-x-3 top-[4.5rem] z-[60] flex max-h-[calc(100dvh-6rem)] flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl lg:inset-x-auto lg:top-4 lg:left-[18.75rem] lg:w-[26rem]"
+     class="fixed inset-x-3 top-[4.5rem] z-[60] flex max-h-[calc(100dvh-6rem)] flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl sm:inset-x-auto sm:right-4 sm:w-[26rem] lg:right-6"
      role="dialog" aria-label="Notifications">
     <div class="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
         <p class="flex items-center gap-2 font-display text-lg font-semibold text-ink">Notifications <span data-notif-count-label class="rounded-full bg-accent-500 px-2 py-0.5 font-sans text-xs font-semibold text-white" hidden></span></p>

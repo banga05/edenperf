@@ -6,7 +6,7 @@
     $iconTone = ['late' => 'bg-red-600', 'today' => 'bg-amber-500', 'soon' => 'bg-brand-700'][$state] ?? '';
     $hasErrors = $errors->hasAny(['remind_at', 'remind_note', 'preset']);
 @endphp
-<section id="relance" class="scroll-mt-6">
+<section id="relance" class="scroll-mt-20">
     @if ($state)
         <div class="rounded-3xl border p-5 sm:p-6 {{ $tone }}">
             <div class="flex items-start gap-4">

@@ -39,7 +39,7 @@
         @method('PUT')
 
         {{-- ═══ Sommaire ═══ --}}
-        <nav class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] lg:sticky lg:top-6 lg:mx-0 lg:flex-col lg:self-start lg:overflow-visible lg:px-0" aria-label="Sections des paramètres" data-settings-nav>
+        <nav class="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] lg:sticky lg:top-20 lg:mx-0 lg:flex-col lg:self-start lg:overflow-visible lg:px-0" aria-label="Sections des paramètres" data-settings-nav>
             @foreach ($nav as $anchor => [$label, $icon])
                 @php
                     $keys = match ($anchor) { 'chiffres' => ['stats'], 'messages' => ['message_templates'], default => array_keys($groups[$anchor][3]) };
@@ -57,7 +57,7 @@
         <div class="min-w-0 space-y-6 pb-24">
             {{-- ═══ Champs simples, par thème ═══ --}}
             @foreach ($groups as $anchor => [$title, $icon, $intro, $groupFields])
-                <section id="{{ $anchor }}" class="card scroll-mt-6 overflow-hidden" data-section>
+                <section id="{{ $anchor }}" class="card scroll-mt-20 overflow-hidden" data-section>
                     <div class="flex items-start gap-4 border-b border-slate-100 px-5 py-4 sm:px-7 sm:py-5">
                         <span class="icon-tile !size-10 shrink-0 !rounded-xl"><x-icon :name="$icon" class="size-5" /></span>
                         <div>
@@ -90,7 +90,7 @@
             @endforeach
 
             {{-- ═══ Chiffres clés ═══ --}}
-            <section id="chiffres" class="card scroll-mt-6 overflow-hidden" data-section>
+            <section id="chiffres" class="card scroll-mt-20 overflow-hidden" data-section>
                 <div class="flex items-start gap-4 border-b border-slate-100 px-5 py-4 sm:px-7 sm:py-5">
                     <span class="icon-tile !size-10 shrink-0 !rounded-xl"><x-icon name="chart" class="size-5" /></span>
                     <div>
@@ -130,7 +130,7 @@
             </section>
 
             {{-- ═══ Messages tout prêts ═══ --}}
-            <section id="messages" class="card scroll-mt-6 overflow-hidden" data-section>
+            <section id="messages" class="card scroll-mt-20 overflow-hidden" data-section>
                 <div class="flex items-start gap-4 border-b border-slate-100 px-5 py-4 sm:px-7 sm:py-5">
                     <span class="icon-tile !size-10 shrink-0 !rounded-xl"><x-icon name="chat" class="size-5" /></span>
                     <div>

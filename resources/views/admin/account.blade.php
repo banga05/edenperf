@@ -30,7 +30,7 @@
 
     <div class="mt-6 grid gap-6 lg:grid-cols-[14rem_1fr]">
         {{-- Sommaire --}}
-        <nav class="flex gap-2 overflow-x-auto lg:sticky lg:top-6 lg:flex-col lg:self-start" aria-label="Sections du compte">
+        <nav class="flex gap-2 overflow-x-auto lg:sticky lg:top-20 lg:flex-col lg:self-start" aria-label="Sections du compte">
             @foreach (['profil' => ['users', 'Informations'], 'securite' => ['shield', 'Mot de passe'], 'connexions' => ['device', 'Connexions']] as $anchor => [$icon, $label])
                 <a href="#{{ $anchor }}" class="flex shrink-0 items-center gap-3 rounded-xl bg-white px-4 py-3 text-sm font-medium text-slate-700 ring-1 ring-slate-200 transition hover:text-brand-700 hover:ring-brand-200">
                     <x-icon :name="$icon" class="size-4 text-brand-600" /> {{ $label }}
@@ -40,7 +40,7 @@
 
         <div class="space-y-6">
             {{-- ═══ Informations ═══ --}}
-            <form id="profil" method="POST" action="{{ route('admin.account.update') }}" class="card scroll-mt-6" data-once>
+            <form id="profil" method="POST" action="{{ route('admin.account.update') }}" class="card scroll-mt-20" data-once>
                 @csrf
                 @method('PUT')
                 <div class="border-b border-slate-100 px-5 py-4 sm:px-7">
@@ -61,7 +61,7 @@
             </form>
 
             {{-- ═══ Mot de passe ═══ --}}
-            <form id="securite" method="POST" action="{{ route('admin.account.password') }}" class="card scroll-mt-6" data-once>
+            <form id="securite" method="POST" action="{{ route('admin.account.password') }}" class="card scroll-mt-20" data-once>
                 @csrf
                 @method('PUT')
                 <div class="border-b border-slate-100 px-5 py-4 sm:px-7">
@@ -96,7 +96,7 @@
             </form>
 
             {{-- ═══ Connexions ═══ --}}
-            <section id="connexions" class="card scroll-mt-6">
+            <section id="connexions" class="card scroll-mt-20">
                 <div class="border-b border-slate-100 px-5 py-4 sm:px-7">
                     <h2 class="text-lg font-semibold">Connexions</h2>
                     <p class="text-sm text-slate-500">Vérifiez que vous reconnaissez ces connexions.</p>

@@ -85,7 +85,7 @@
         </div>
 
         {{-- ═══ Réglages personnels ═══ --}}
-        <form id="reglages" method="POST" action="{{ route('admin.notifications.preferences') }}" class="card scroll-mt-6 overflow-hidden lg:sticky lg:top-6" data-once>
+        <form id="reglages" method="POST" action="{{ route('admin.notifications.preferences') }}" class="card scroll-mt-20 overflow-hidden lg:sticky lg:top-20" data-once>
             @csrf
             @method('PUT')
             <div class="border-b border-slate-100 px-5 py-4">

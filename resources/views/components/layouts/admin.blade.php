@@ -58,29 +58,10 @@
     @vite(['resources/css/app.css', 'resources/js/admin.js'])
 </head>
 <body class="min-h-screen bg-slate-100">
-    {{-- Barre supérieure mobile --}}
-    <div class="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-white/10 bg-brand-950 px-4 lg:hidden">
-        <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5">
-            <img src="{{ asset('images/logo/eden-mark-96.png') }}" alt="" class="size-9 rounded-lg bg-white p-1">
-            <span class="font-display font-semibold text-white">Back-office</span>
-        </a>
-        <div class="flex items-center gap-1">
-            <button type="button" data-notif-bell class="relative inline-flex size-11 items-center justify-center rounded-xl text-white hover:bg-white/10 " aria-label="Notifications">
-                <x-icon name="bell" class="size-6" />
-                <span data-notif-count @if (! $unreadNotifs) hidden @endif class="absolute top-1.5 right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-500 px-1 text-[11px] font-bold text-white ring-2 ring-brand-950">{{ $unreadNotifs > 99 ? '99+' : $unreadNotifs }}</span>
-            </button>
-        <button type="button" data-admin-menu class="relative inline-flex size-11 items-center justify-center rounded-xl text-white hover:bg-white/10" aria-controls="admin-sidebar" aria-expanded="false">
-            <span class="sr-only">Menu</span>
-            <x-icon name="menu" class="size-6" />
-            @if ($newQuotes || $newRegistrations)<span class="absolute top-2 right-2 size-2.5 rounded-full bg-accent-500 ring-2 ring-brand-950"></span>@endif
-        </button>
-        </div>
-    </div>
-
     <div class="lg:flex">
         {{-- Menu latéral --}}
         <aside id="admin-sidebar" class="fixed inset-y-0 left-0 z-50 flex w-72 -translate-x-full flex-col bg-brand-950 transition-transform duration-300 data-[open]:translate-x-0 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0">
-            <div class="flex h-20 items-center justify-between gap-2 border-b border-white/10 pr-3 pl-5">
+            <div class="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-white/10 pr-3 pl-5">
                 <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3">
                     <img src="{{ asset('images/logo/eden-mark-96.png') }}" alt="" class="size-10 rounded-xl bg-white p-1">
                     <span class="leading-tight">
@@ -88,10 +69,6 @@
                         <span class="block text-xs text-brand-100/60">Back-office</span>
                     </span>
                 </a>
-                <button type="button" data-notif-bell class="relative inline-flex size-11 items-center justify-center rounded-xl text-white hover:bg-white/10 hidden lg:inline-flex" aria-label="Notifications">
-                <x-icon name="bell" class="size-6" />
-                <span data-notif-count @if (! $unreadNotifs) hidden @endif class="absolute top-1.5 right-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-500 px-1 text-[11px] font-bold text-white ring-2 ring-brand-950">{{ $unreadNotifs > 99 ? '99+' : $unreadNotifs }}</span>
-            </button>
                 <button type="button" data-admin-menu class="inline-flex size-10 items-center justify-center rounded-xl text-white hover:bg-white/10 lg:hidden"><x-icon name="x" class="size-5" /><span class="sr-only">Fermer</span></button>
             </div>
             <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Back-office">
@@ -137,27 +114,17 @@
                 @endforeach
             </nav>
             <div class="border-t border-white/10 p-3">
-                <a href="{{ route('admin.account.edit') }}" class="flex items-center gap-3 rounded-2xl p-2.5 transition hover:bg-white/5">
-                    <x-admin.avatar :user="$user" size="size-10" class="ring-2 ring-white/15" />
-                    <span class="min-w-0 flex-1 leading-tight">
-                        <span class="block truncate text-sm font-semibold text-white">{{ $user->name }}</span>
-                        <span class="block truncate text-xs text-brand-100/50">{{ $user->roleLabel() }}</span>
-                    </span>
+                <a href="{{ route('home') }}" target="_blank" class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-brand-100/70 transition hover:bg-white/5 hover:text-white">
+                    <x-icon name="external" class="size-4" /> Voir le site
                 </a>
-                <div class="mt-1 grid grid-cols-2 gap-1">
-                    <a href="{{ route('home') }}" target="_blank" class="flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-medium text-brand-100/70 hover:bg-white/5 hover:text-white"><x-icon name="external" class="size-4" /> Voir le site</a>
-                    <form method="POST" action="{{ route('admin.logout') }}">
-                        @csrf
-                        <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-medium text-brand-100/70 hover:bg-white/5 hover:text-white"><x-icon name="arrow-right" class="size-4" /> Déconnexion</button>
-                    </form>
-                </div>
             </div>
         </aside>
         <div data-admin-overlay hidden class="fixed inset-0 z-40 bg-brand-950/60 backdrop-blur-sm lg:hidden"></div>
 
         {{-- Contenu --}}
         <main class="min-w-0 flex-1">
-            <div class="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10 lg:px-10">
+            <x-admin.topbar :title="$title" :user="$user" :unread="$unreadNotifs" :dot="$newQuotes || $newRegistrations" />
+            <div class="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
                 @if ($header)
                     <div class="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-center sm:justify-between">
                         {{ $header }}
@@ -183,5 +150,6 @@
         </main>
     </div>
     <x-admin.notification-panel />
+    <x-admin.logout-confirm />
 </body>
 </html>

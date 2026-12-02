@@ -658,3 +658,42 @@ document.querySelectorAll('details[data-static] > summary').forEach((s) => s.add
     setInterval(() => { if (document.visibilityState === 'visible') refresh(); }, 45000);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(); });
 })();
+
+// ─── Menu du profil (barre du haut) : fermeture au clic extérieur / Échap ───
+(() => {
+    const menu = document.querySelector('[data-user-menu]');
+    if (!menu) return;
+    document.addEventListener('click', (e) => { if (menu.open && !menu.contains(e.target)) menu.open = false; });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') menu.open = false; });
+    document.querySelectorAll('[data-notif-bell]').forEach((b) => b.addEventListener('click', () => { menu.open = false; }));
+})();
+
+// ─── Confirmation avant déconnexion ───
+(() => {
+    const modal = document.querySelector('[data-logout-modal]');
+    if (!modal) return;
+    const cancel = modal.querySelector('[data-logout-cancel]');
+    const confirmBtn = modal.querySelector('[data-logout-confirm]');
+    let form = null;
+    const close = () => { modal.hidden = true; form = null; };
+    document.addEventListener('submit', (e) => {
+        const f = e.target;
+        if (!(f instanceof HTMLFormElement) || !f.hasAttribute('data-logout') || f.dataset.confirmed) return;
+        e.preventDefault();
+        form = f;
+        confirmBtn.disabled = false;
+        document.querySelector('[data-user-menu]')?.removeAttribute('open');
+        modal.hidden = false;
+        cancel.focus();
+    }, true);
+    cancel.addEventListener('click', close);
+    modal.addEventListener('click', (e) => { if (!modal.querySelector('[data-logout-box]').contains(e.target)) close(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.hidden) close(); });
+    confirmBtn.addEventListener('click', () => {
+        if (!form) return;
+        confirmBtn.disabled = true;
+        confirmBtn.textContent = 'Déconnexion…';
+        form.dataset.confirmed = '1';
+        form.submit();
+    });
+})();

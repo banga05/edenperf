@@ -2,7 +2,7 @@
 <x-layouts.admin :title="$def['title']">
     <x-slot:header><x-admin.page-header :def="$def" /></x-slot:header>
 
-    <nav class="sticky top-16 z-20 -mx-4 mb-6 flex gap-2 overflow-x-auto bg-slate-100/90 px-4 py-2 backdrop-blur lg:top-0 lg:mx-0 lg:rounded-2xl lg:px-2">
+    <nav class="sticky top-16 z-20 -mx-4 mb-6 flex gap-2 overflow-x-auto bg-slate-100/90 px-4 py-2 backdrop-blur lg:top-16 lg:mx-0 lg:rounded-2xl lg:border lg:border-slate-200 lg:bg-white/90 lg:px-2">
         @foreach (['bandeau' => 'Bandeau', 'pourqui' => 'Pour qui ?', 'poles' => 'Pôles', 'pourquoi' => 'Pourquoi nous', 'methode' => 'Méthode', 'autres' => 'Témoignages & FAQ', 'appel' => 'Appel final'] as $a => $l)
             <a href="#{{ $a }}" class="shrink-0 rounded-full bg-white px-4 py-2 text-sm font-medium text-slate-700 ring-1 ring-slate-200 hover:text-brand-700">{{ $l }}</a>
         @endforeach
