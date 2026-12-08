@@ -17,7 +17,7 @@ jobs:
     name: Tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -28,7 +28,7 @@ jobs:
       - name: Dépendances PHP
         run: composer install --no-interaction --no-progress --prefer-dist
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
           cache: npm
@@ -56,9 +56,9 @@ jobs:
       SSH_TARGET: edenperf.com@ssh.gb.stackcp.com
       APP_DIR: edenperf_app
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
           cache: npm
@@ -101,8 +101,15 @@ jobs:
         if: always()
         run: $SSH $SSH_TARGET "cd $APP_DIR && php artisan up" || true
 
+      # Le filtre anti-robots de 20i / Cloudflare peut refuser (403) les serveurs de GitHub :
+      # dans ce cas simple avertissement. Échec seulement si le site est en panne (5xx) ou injoignable.
       - name: Vérification du site
         run: |
-          code=$(curl -s -o /dev/null -w "%{http_code}" -A "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36" https://edenperf.com/)
+          $SSH $SSH_TARGET "cd $APP_DIR && php artisan about --only=environment > /dev/null && echo 'Laravel démarre correctement'"
+          code=$(curl -s -o /dev/null -w "%{http_code}" --retry 3 --retry-delay 5 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36" -H "Accept: text/html" -H "Accept-Language: fr-FR,fr;q=0.9" https://edenperf.com/)
           echo "edenperf.com → $code"
-          test "$code" = "200"
+          case "$code" in
+            200) ;;
+            403|429) echo "::warning::edenperf.com a répondu $code aux serveurs de GitHub (filtre anti-robots) : vérifier le site dans un navigateur." ;;
+            *) echo "::error::edenperf.com a répondu $code"; exit 1 ;;
+          esac
