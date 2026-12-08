@@ -1,0 +1,108 @@
+name: Tests et mise en ligne
+
+# À chaque push et pull request : tests.
+# Sur main, si les tests passent : mise en ligne automatique sur edenperf.com (StackCP / 20i).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-cd-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, intl, pdo_sqlite, gd, zip
+          coverage: none
+
+      - name: Dépendances PHP
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Compilation de l'affichage (Vite)
+        run: |
+          npm ci
+          npm run build
+
+      - name: Préparation
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Tests
+        run: php artisan test
+
+  deploy:
+    name: Mise en ligne
+    needs: tests
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      SSH_TARGET: edenperf.com@ssh.gb.stackcp.com
+      APP_DIR: edenperf_app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Compilation de l'affichage (Vite)
+        run: |
+          npm ci
+          npm run build
+
+      - name: Clé SSH de déploiement
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          cat >> ~/.ssh/known_hosts <<'EOF'
+          ssh.gb.stackcp.com ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQCqvz3FTRiYcjKX/UR8bwS7L9h/ttdVtLE9mf9KdcxXx18Yl8GEjeeu5BGm9mMtM5owQZcHSCRn71m9iMVPAGVqrDGIOwnVAyOAym/wVkSfw18anuRUctU3t0ByuiRJT7GY5wHC60YYc3F+5TqrUOsxHIPiWXLGRpDvp/uBLmBrf5tuq8wPLipuoa4O4jopECmymj+IZbTMeJ8f2ISV12Fi2JrKvVxM6GGXgoKRLsTii5KV/kS9/CGU60KjCUnS8DSmOE9IRoS5rJNN9uQFPLfTeDoDM5TzyBQzfLgtd/4S/1iZmjQQ1hGde+bp18qWgfsZ37K6nIjoL28Kiq+NuBzr
+          ssh.gb.stackcp.com ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBKpq1ew4X6GvxlMOVJqvQWZR98gY3HiFVSLgeNvfMewVsqk5KuEfCLlZmsk5eSJVtP7h67upqf81/gpV1kCqDEI=
+          ssh.gb.stackcp.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAD9Kh9Z6nNayDTbhodFXARVMq0nFClVcf36Q8Xz5fE6
+          EOF
+          echo "SSH=ssh -i $HOME/.ssh/deploy_key -o BatchMode=yes" >> "$GITHUB_ENV"
+
+      - name: Code et dépendances sur le serveur
+        run: |
+          $SSH $SSH_TARGET "set -e; cd $APP_DIR
+            php artisan down --retry=15 || true
+            git pull --ff-only origin main
+            composer install --no-dev --optimize-autoloader --no-interaction --no-progress"
+
+      - name: Envoi de l'affichage compilé
+        run: rsync -az --delete -e "$SSH" public/build/ "$SSH_TARGET:$APP_DIR/public/build/"
+
+      - name: Base de données et caches
+        run: |
+          $SSH $SSH_TARGET "set -e; cd $APP_DIR
+            php artisan migrate --force
+            php artisan optimize
+            git log --oneline -1"
+
+      - name: Remise en ligne (toujours, même en cas d'erreur)
+        if: always()
+        run: $SSH $SSH_TARGET "cd $APP_DIR && php artisan up" || true
+
+      - name: Vérification du site
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" -A "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36" https://edenperf.com/)
+          echo "edenperf.com → $code"
+          test "$code" = "200"
