@@ -223,7 +223,7 @@ class UserController extends Controller
     private function storePhoto(Request $request, User $user): void
     {
         if ($request->hasFile('photo_file')) {
-            $user->update(['photo' => Media::replace($request->file('photo_file'), 'equipe', $user->photo)]);
+            $user->update(['photo' => Media::replace($request->file('photo_file'), 'equipe', $user->photo, 600)]);
         } elseif ($request->boolean('remove_photo') && $user->photo) {
             Media::delete($user->photo);
             $user->update(['photo' => null]);

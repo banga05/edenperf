@@ -68,7 +68,7 @@ class TestimonialController extends Controller
         $data['is_published'] = $request->boolean('is_published');
 
         if ($request->hasFile('logo_file')) {
-            $data['logo'] = Media::replace($request->file('logo_file'), 'clients', $testimonial->logo);
+            $data['logo'] = Media::replace($request->file('logo_file'), 'clients', $testimonial->logo, 600);
         } elseif ($request->boolean('remove_logo')) {
             Media::delete($testimonial->logo);
             $data['logo'] = null;

@@ -158,7 +158,7 @@ class PageContentController extends Controller
         foreach (array_values($request->input('clients', [])) as $i => $client) {
             $logo = $client['logo'] ?? null;
             if ($file = $request->file("clients.$i.logo_file")) {
-                $logo = Media::replace($file, 'clients', null);
+                $logo = Media::replace($file, 'clients', null, 600);
             }
             if (blank($client['name'] ?? null) && blank($logo)) {
                 continue;
@@ -205,7 +205,7 @@ class PageContentController extends Controller
 
         $data['og_image'] = $current['og_image'] ?? null;
         if ($request->hasFile('og_image_file')) {
-            $data['og_image'] = Media::replace($request->file('og_image_file'), 'pages', $data['og_image']);
+            $data['og_image'] = Media::replace($request->file('og_image_file'), 'pages', $data['og_image'], 1200, 'jpg');
         }
         unset($data['og_image_file']);
 
