@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\BlogController;
+use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\QuoteRequestController;
 use App\Http\Controllers\TrainingController;
@@ -21,6 +22,13 @@ Route::post('formations/{training}/inscription', [TrainingController::class, 're
 Route::get('publications', [BlogController::class, 'index'])->name('blog.index');
 Route::get('publications/categorie/{category}', [BlogController::class, 'category'])->name('blog.category');
 Route::get('publications/{post}', [BlogController::class, 'show'])->name('blog.show');
+
+Route::get('modeles-gratuits', [DownloadController::class, 'index'])->name('downloads.index');
+Route::get('modeles-gratuits/{download}', [DownloadController::class, 'show'])->name('downloads.show');
+Route::post('modeles-gratuits/{download}', [DownloadController::class, 'request'])
+    ->middleware('throttle:10,1')->name('downloads.request');
+Route::get('modeles-gratuits/fichier/{download:id}/{lead}', [DownloadController::class, 'file'])
+    ->whereNumber(['download', 'lead'])->middleware('signed')->name('downloads.file');
 
 Route::post('demande-de-devis', [QuoteRequestController::class, 'store'])
     ->middleware('throttle:5,1')

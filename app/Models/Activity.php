@@ -14,6 +14,7 @@ class Activity extends Model
         'status' => ['Suivi', 'refresh'],
         'reminder' => ['Relance', 'bell'],
         'message' => ['Message', 'chat'],
+        'download' => ['Téléchargement', 'download'],
     ];
 
     protected $fillable = ['type', 'body', 'user_id'];

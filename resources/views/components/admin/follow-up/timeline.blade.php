@@ -2,7 +2,7 @@
 {{-- Historique : notes internes, changements de statut, relances, messages. --}}
 @php
     $canEdit = auth()->user()?->can($record instanceof \App\Models\QuoteRequest ? 'devis-traiter' : 'inscriptions-traiter');
-    $tones = ['note' => 'bg-amber-50 text-amber-700', 'status' => 'bg-brand-50 text-brand-700', 'reminder' => 'bg-red-50 text-red-600', 'message' => 'bg-green-50 text-green-700'];
+    $tones = ['note' => 'bg-amber-50 text-amber-700', 'status' => 'bg-brand-50 text-brand-700', 'reminder' => 'bg-red-50 text-red-600', 'message' => 'bg-green-50 text-green-700', 'download' => 'bg-violet-50 text-violet-700'];
 @endphp
 <section id="historique" class="card scroll-mt-20 p-5 sm:p-7">
     <h2 class="text-lg font-semibold">Historique et notes</h2>

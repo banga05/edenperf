@@ -108,6 +108,49 @@
         </section>
     @endif
 
+    {{-- ═══ Modèles gratuits de ce pôle ═══ --}}
+    @if ($downloads->isNotEmpty())
+        <section class="section !pt-0">
+            <div class="container-page">
+                <div class="relative isolate overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-50 via-white to-accent-50 p-6 ring-1 ring-brand-100 sm:p-10">
+                    @if ($downloads->count() === 1)
+                        @php $d = $downloads->first(); @endphp
+                        <div class="grid items-center gap-10 lg:grid-cols-[1fr_24rem]">
+                            <div>
+                                <span class="eyebrow">Offert</span>
+                                <h2 class="section-title">Un modèle gratuit à télécharger</h2>
+                                <p class="section-lead">Testez par vous-même avant de vous lancer : prêt à l'emploi, sans engagement.</p>
+                                @if ($d->features)
+                                    <ul class="mt-6 grid gap-2 sm:grid-cols-2">
+                                        @foreach (array_slice($d->features, 0, 4) as $feature)
+                                            <li class="flex items-start gap-2 text-slate-700"><span class="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-accent-500 text-white"><x-icon name="check" class="size-3" /></span>{{ $feature }}</li>
+                                        @endforeach
+                                    </ul>
+                                @endif
+                                <a href="{{ route('downloads.show', $d) }}" class="btn-accent mt-8"><x-icon name="download" class="size-4" /> Télécharger gratuitement</a>
+                            </div>
+                            <x-download-card :download="$d" />
+                        </div>
+                    @else
+                        <div class="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+                            <div>
+                                <span class="eyebrow">Offert</span>
+                                <h2 class="section-title">Nos modèles gratuits à télécharger</h2>
+                                <p class="section-lead">Testez par vous-même avant de vous lancer : prêts à l'emploi, sans engagement.</p>
+                            </div>
+                            <a href="{{ route('downloads.index') }}" class="btn-outline">Tous les modèles <x-icon name="arrow-right" class="size-4" /></a>
+                        </div>
+                        <div class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                            @foreach ($downloads as $download)
+                                <x-download-card :download="$download" />
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+            </div>
+        </section>
+    @endif
+
     {{-- ═══ Étapes ═══ --}}
     <section class="section relative isolate overflow-hidden bg-brand-950">
         <div class="bg-grid mask-radial absolute inset-0 -z-10"></div>

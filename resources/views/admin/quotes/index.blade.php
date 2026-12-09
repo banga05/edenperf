@@ -10,8 +10,8 @@
     ];
     $dots = ['nouveau' => 'bg-accent-500', 'contacte' => 'bg-brand-600', 'devis_envoye' => 'bg-violet-500', 'gagne' => 'bg-green-600', 'perdu' => 'bg-slate-400'];
     $poles = \App\Support\Poles::all();
-    $base = array_filter(['pole' => $filters['pole'], 'q' => $filters['search']]);
-    $hasFilters = $filters['status'] || $filters['pole'] || $filters['search'] || $filters['reminders'];
+    $base = array_filter(['pole' => $filters['pole'], 'q' => $filters['search'], 'modele' => $filters['download']]);
+    $hasFilters = $filters['status'] || $filters['pole'] || $filters['search'] || $filters['reminders'] || $filters['download'];
     $initials = fn ($name) => collect(preg_split('/\s+/', trim($name)))->filter(fn ($w) => preg_match('/^\p{L}/u', $w))->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('');
     // Pôles + « demandes générales » (formulaire de contact)
     $poleCards = collect($poles)->map(fn ($p, $key) => ['key' => $key, 'name' => $p['short'], 'icon' => $p['icon'] ?? 'cube', 'orange' => ($p['color'] ?? '') === 'orange'])
@@ -48,6 +48,18 @@
                     @if ((int) ($stat->fresh ?? 0))<span class="rounded-full bg-accent-500 px-2 py-0.5 text-xs font-semibold text-white" title="Nouvelles">{{ (int) $stat->fresh }}</span>@endif
                 </a>
             @endforeach
+            @if ((int) ($downloadLeads->total ?? 0) || $filters['download'])
+                @php $active = (bool) $filters['download']; @endphp
+                <a href="{{ route('admin.quotes.index', array_filter(['modele' => $active ? null : 'tous', 'statut' => $filters['status'], 'q' => $filters['search']])) }}"
+                   @class(['card card-hover flex w-56 shrink-0 snap-start items-center gap-3 p-3.5 sm:w-auto', '!ring-2 !ring-brand-600' => $active])>
+                    <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-700"><x-icon name="download" class="size-5" /></span>
+                    <span class="min-w-0 flex-1">
+                        <span class="block truncate text-sm font-semibold text-ink">{{ $downloadName ?: 'Modèles gratuits' }}</span>
+                        <span class="block text-xs text-slate-500">{{ (int) ($downloadLeads->total ?? 0) }} prospect(s)</span>
+                    </span>
+                    @if ((int) ($downloadLeads->fresh ?? 0))<span class="rounded-full bg-accent-500 px-2 py-0.5 text-xs font-semibold text-white" title="Nouveaux">{{ (int) $downloadLeads->fresh }}</span>@endif
+                </a>
+            @endif
         </div>
     </section>
 
@@ -56,6 +68,7 @@
         @if ($filters['status'])<input type="hidden" name="statut" value="{{ $filters['status'] }}">@endif
         @if ($filters['reminders'])<input type="hidden" name="relances" value="1">@endif
         @if ($filters['pole'])<input type="hidden" name="pole" value="{{ $filters['pole'] }}">@endif
+        @if ($filters['download'])<input type="hidden" name="modele" value="{{ $filters['download'] }}">@endif
         <div class="relative flex-1">
             <x-icon name="search" class="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-slate-400" />
             <input type="search" name="q" value="{{ $filters['search'] }}" placeholder="Nom, téléphone, e-mail, entreprise…" class="field !rounded-2xl !py-3.5 !pl-12">
@@ -97,6 +110,7 @@
                                 <span class="font-semibold text-ink group-hover:text-brand-700">{{ $quote->name }}</span>
                                 @if ($quote->company)<span class="text-sm text-slate-500">· {{ $quote->company }}</span>@endif
                                 <x-admin.reminder-chip :record="$quote" />
+                                @if ($quote->download_id)<span class="inline-flex items-center gap-1 rounded-full bg-violet-50 px-2 py-0.5 text-xs font-semibold text-violet-700"><x-icon name="download" class="size-3" /> Modèle gratuit</span>@endif
                             </span>
                             <span class="block truncate text-sm text-slate-600">
                                 <span class="font-medium text-brand-700">{{ $quote->poleLabel() }}</span>@if ($firstDetail) · {{ $firstDetail }}@endif

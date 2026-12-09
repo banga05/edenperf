@@ -22,6 +22,7 @@
             ['route' => 'admin.posts.index', 'match' => ['admin.posts.*', 'admin.post-categories.*'], 'icon' => 'book', 'label' => 'Publications', 'can' => 'publications-voir'],
             ['route' => 'admin.projects.index', 'match' => 'admin.projects.*', 'icon' => 'briefcase', 'label' => 'Réalisations', 'can' => 'realisations-gerer'],
             ['route' => 'admin.testimonials.index', 'match' => 'admin.testimonials.*', 'icon' => 'star', 'label' => 'Témoignages', 'can' => 'temoignages-gerer'],
+            ['route' => 'admin.downloads.index', 'match' => 'admin.downloads.*', 'icon' => 'download', 'label' => 'Modèles gratuits', 'can' => 'modeles-gerer'],
             ['route' => 'admin.faqs.index', 'match' => 'admin.faqs.*', 'icon' => 'search', 'label' => 'Questions fréquentes', 'can' => 'faq-gerer'],
         ]],
         ['key' => 'reglages', 'label' => 'Réglages', 'icon' => 'wrench', 'items' => [
@@ -134,6 +135,11 @@
                 @if (session('success'))
                     <div class="mb-6 flex items-center gap-3 rounded-2xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800" role="status">
                         <x-icon name="check" class="size-5 shrink-0" /> {{ session('success') }}
+                    </div>
+                @endif
+                @if (session('warning'))
+                    <div class="mb-6 flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-800" role="alert">
+                        <x-icon name="bell" class="size-5 shrink-0" /> {{ session('warning') }}
                     </div>
                 @endif
                 @if ($errors->any())

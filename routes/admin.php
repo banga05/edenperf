@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AccountController;
 use App\Http\Controllers\Admin\AuditController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DownloadController;
 use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\FollowUpController;
 use App\Http\Controllers\Admin\NotificationController;
@@ -112,6 +113,8 @@ Route::middleware(['auth', 'auth.session', 'active'])->name('admin.')->group(fun
         ->parameters(['realisations' => 'project'])->names('projects')->middleware('can:realisations-gerer');
     Route::resource('temoignages', TestimonialController::class)->except('show')
         ->parameters(['temoignages' => 'testimonial'])->names('testimonials')->middleware('can:temoignages-gerer');
+    Route::resource('modeles', DownloadController::class)->except('show')
+        ->parameters(['modeles' => 'download'])->names('downloads')->middleware('can:modeles-gerer');
     Route::resource('faq', FaqController::class)->except('show')
         ->parameters(['faq' => 'faq'])->names('faqs')->middleware('can:faq-gerer');
 

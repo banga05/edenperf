@@ -19,7 +19,9 @@ class NewQuoteRequest extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: "Nouvelle demande — {$this->quote->poleLabel()} — {$this->quote->name}",
+            subject: $this->quote->download_id
+                ? "Modèle gratuit téléchargé — {$this->quote->download?->title} — {$this->quote->name}"
+                : "Nouvelle demande — {$this->quote->poleLabel()} — {$this->quote->name}",
             replyTo: $this->quote->email ? [new Address($this->quote->email, $this->quote->name)] : [],
         );
     }

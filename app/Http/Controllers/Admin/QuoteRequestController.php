@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Download;
 use App\Models\QuoteRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,17 +18,22 @@ class QuoteRequestController extends Controller
         $pole = $request->query('pole');
         $search = trim((string) $request->query('q'));
         $reminders = $request->boolean('relances');
+        // Prospects des modèles gratuits : « tous » ou l'identifiant d'un modèle
+        $download = $request->query('modele');
+        $download = $download === 'tous' || ctype_digit((string) $download) ? (string) $download : null;
 
         // Filtres communs (pôle, recherche) : servent aussi aux compteurs des pastilles de statut
         $scoped = fn () => QuoteRequest::query()
             ->when($pole, fn ($q) => $q->where('pole', $pole))
+            ->when($download === 'tous', fn ($q) => $q->whereNotNull('download_id'))
+            ->when($download && $download !== 'tous', fn ($q) => $q->where('download_id', $download))
             ->when($search !== '', function ($q) use ($search) {
                 $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $search).'%';
                 $q->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('phone', 'like', $like)
                     ->orWhere('email', 'like', $like)->orWhere('company', 'like', $like));
             });
 
-        $quotes = $scoped()
+        $quotes = $scoped()->with('download')
             ->when($reminders, fn ($q) => $q->withReminder())
             ->when($status && isset(QuoteRequest::STATUSES[$status]), fn ($q) => $q->where('status', $status))
             ->latest()
@@ -41,7 +47,10 @@ class QuoteRequestController extends Controller
         return view('admin.quotes.index', [
             'quotes' => $quotes,
             'counts' => $scoped()->selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status'),
-            'filters' => compact('status', 'pole', 'search', 'reminders'),
+            'filters' => compact('status', 'pole', 'search', 'reminders', 'download'),
+            'downloadName' => $download && $download !== 'tous' ? Download::whereKey($download)->value('title') : null,
+            'downloadLeads' => QuoteRequest::query()->whereNotNull('download_id')
+                ->selectRaw('count(*) as total, sum(case when status = ? then 1 else 0 end) as fresh', ['nouveau'])->first(),
             'reminderCount' => QuoteRequest::whereNotNull('remind_at')->count(),
             'kpis' => [
                 'new' => (int) ($byStatus['nouveau'] ?? 0),

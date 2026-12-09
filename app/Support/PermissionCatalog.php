@@ -39,6 +39,7 @@ class PermissionCatalog
             'realisations-gerer' => ['Réalisations', 'Gérer le portfolio.'],
             'temoignages-gerer' => ['Témoignages', 'Gérer les avis clients.'],
             'faq-gerer' => ['Questions fréquentes', 'Gérer la FAQ.'],
+            'modeles-gerer' => ['Modèles gratuits', 'Ajouter, modifier et masquer les modèles à télécharger.'],
         ]],
         'Paramètres' => ['wrench', 'Réglages généraux du site', [
             'parametres-gerer' => ['Paramètres du site', 'Coordonnées, chiffres clés, alertes e-mail, messages tout prêts.'],
@@ -64,7 +65,7 @@ class PermissionCatalog
         'formation' => ['Responsable formations', 'Gère le catalogue, les sessions et les inscriptions.', 'green', false,
             ['inscriptions-voir', 'inscriptions-traiter', 'inscriptions-exporter', 'formations-voir', 'formations-gerer']],
         'redacteur' => ['Rédacteur', 'Écrit les articles et met à jour le contenu du site.', 'violet', false,
-            ['publications-voir', 'publications-gerer', 'pages-gerer', 'realisations-gerer', 'temoignages-gerer', 'faq-gerer']],
+            ['publications-voir', 'publications-gerer', 'pages-gerer', 'realisations-gerer', 'temoignages-gerer', 'faq-gerer', 'modeles-gerer']],
     ];
 
     /** Couleurs proposées pour un rôle : clé => [fond doux, texte, plein]. */

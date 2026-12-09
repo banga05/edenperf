@@ -35,6 +35,9 @@
             <ul class="mt-5 space-y-3 text-sm">
                 <li><a href="{{ route('projects') }}" class="transition hover:text-white">Réalisations</a></li>
                 <li><a href="{{ route('trainings.index') }}" class="transition hover:text-white">Calendrier des formations</a></li>
+                @if (\App\Models\Download::visible()->exists())
+                    <li><a href="{{ route('downloads.index') }}" class="transition hover:text-white">Modèles Excel gratuits</a></li>
+                @endif
                 <li><a href="{{ route('blog.index') }}" class="transition hover:text-white">Publications</a></li>
                 <li><a href="{{ route('contact') }}" class="transition hover:text-white">Contact & devis</a></li>
                 <li><a href="{{ route('legal') }}" class="transition hover:text-white">Mentions légales</a></li>

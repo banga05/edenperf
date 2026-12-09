@@ -6,11 +6,11 @@ use App\Models\Concerns\Auditable;
 use App\Models\Concerns\HasFollowUp;
 use App\Support\Poles;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class QuoteRequest extends Model
 {
     use Auditable;
-
     use HasFollowUp;
 
     public const STATUSES = [
@@ -31,11 +31,22 @@ class QuoteRequest extends Model
     public const MESSAGE_SCOPE = 'devis';
 
     protected $fillable = [
-        'pole', 'name', 'phone', 'email', 'company', 'details', 'message',
+        'pole', 'download_id', 'downloaded_at', 'name', 'phone', 'email', 'company', 'details', 'message',
         'status', 'notes', 'source_url', 'ip', 'user_agent',
     ];
 
-    protected $casts = ['details' => 'array'];
+    protected $casts = ['details' => 'array', 'downloaded_at' => 'datetime'];
+
+    /** Modèle gratuit téléchargé (prospect venu d'un téléchargement). */
+    public function download(): BelongsTo
+    {
+        return $this->belongsTo(Download::class);
+    }
+
+    public function isDownloadLead(): bool
+    {
+        return $this->download_id !== null;
+    }
 
     public function poleLabel(): string
     {
@@ -44,7 +55,7 @@ class QuoteRequest extends Model
 
     public function followUpSubject(): string
     {
-        return $this->poleLabel();
+        return $this->download?->title ?? $this->poleLabel();
     }
 
     public function followUpSession(): string
@@ -66,6 +77,11 @@ class QuoteRequest extends Model
     {
         $fields = collect(Poles::find($this->pole)['form'] ?? [])->keyBy('name');
         $out = [];
+
+        if ($this->download_id) {
+            $out['Modèle gratuit'] = ($this->download?->title ?? 'modèle supprimé')
+                .($this->downloaded_at ? ' (téléchargé)' : ' (pas encore téléchargé)');
+        }
 
         foreach ($this->details ?? [] as $name => $value) {
             $field = $fields->get($name);

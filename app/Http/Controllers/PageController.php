@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Download;
 use App\Models\Faq;
 use App\Models\Post;
 use App\Models\PostCategory;
@@ -37,6 +38,7 @@ class PageController extends Controller
             'testimonials' => Testimonial::visible()->where('pole', $key)->get(),
             'projects' => Project::visible()->where('pole', $key)->take(2)->get(),
             'trainings' => Training::published()->where('pole', $key)->with('upcomingSessions')->get(),
+            'downloads' => Download::visible()->where('pole', $key)->take(3)->get(),
             'otherPoles' => collect(Poles::published())->except($key)->all(),
         ]);
     }
@@ -106,6 +108,14 @@ class PageController extends Controller
         }
         foreach (Post::published()->latest('published_at')->get() as $post) {
             $urls[] = ['loc' => route('blog.show', $post), 'priority' => '0.7', 'lastmod' => $post->updated_at?->toAtomString()];
+        }
+
+        $downloads = Download::visible()->get();
+        if ($downloads->isNotEmpty()) {
+            $urls[] = ['loc' => route('downloads.index'), 'priority' => '0.7'];
+            foreach ($downloads as $download) {
+                $urls[] = ['loc' => route('downloads.show', $download), 'priority' => '0.7', 'lastmod' => $download->updated_at?->toAtomString()];
+            }
         }
 
         $urls[] = ['loc' => route('contact'), 'priority' => '0.7'];

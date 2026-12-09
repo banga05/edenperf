@@ -1,5 +1,9 @@
 <x-mail::message>
+@if ($quote->download_id)
+# Nouveau prospect : modèle gratuit
+@else
 # Nouvelle demande : {{ $quote->poleLabel() }}
+@endif
 
 **{{ $quote->name }}**@if ($quote->company) — {{ $quote->company }}@endif
 
