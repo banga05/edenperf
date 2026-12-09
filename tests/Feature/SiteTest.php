@@ -99,4 +99,19 @@ class SiteTest extends TestCase
 
         $this->assertDatabaseHas('quote_requests', ['pole' => 'web', 'name' => 'Moussa']);
     }
+
+    public function test_brand_is_added_to_title_only_when_it_fits(): void
+    {
+        $this->get('/contact')->assertSee('<title>Contact et demande de devis | Eden Performances</title>', false);
+
+        $project = \App\Models\Project::create([
+            'title' => 'Un très long titre de réalisation qui dépasse déjà largement la limite',
+            'slug' => 'long-titre',
+            'summary' => 'Résumé.',
+            'is_published' => true,
+        ]);
+
+        $this->get('/realisations/'.$project->slug)
+            ->assertSee('<title>'.e($project->title).'</title>', false);
+    }
 }

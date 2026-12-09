@@ -7,7 +7,10 @@
 ])
 @use('App\Support\Site')
 @php
-    $fullTitle = $title ? $title.' | '.$site['company_name'] : $site['seo']['title'];
+    // Google coupe vers 60-65 caractères : la marque n'est ajoutée que si elle tient.
+    $fullTitle = $title
+        ? (mb_strlen($title.' | '.$site['company_name']) <= 65 ? $title.' | '.$site['company_name'] : $title)
+        : $site['seo']['title'];
     $description ??= $site['seo']['description'];
     $image ??= \App\Support\Media::url($site['seo']['og_image']);
     $canonical = url()->current();
