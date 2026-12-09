@@ -93,7 +93,7 @@ class TrainingController extends Controller
             'title' => 'titre', 'slug' => 'adresse', 'summary' => 'résumé', 'price' => 'prix', 'cover_file' => 'image',
         ]);
 
-        $data['objectives'] = collect(preg_split('/\r?\n/', (string) ($data['objectives_text'] ?? '')))
+        $data['objectives'] = collect(preg_split(self::LIST_LINES, (string) ($data['objectives_text'] ?? '')))
             ->map(fn ($l) => trim($l, " \t-•"))->filter()->values()->all();
         $data['position'] = (int) ($data['position'] ?? 0);
         $data['is_published'] = $request->boolean('is_published');

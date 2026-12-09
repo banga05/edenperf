@@ -92,7 +92,7 @@ class DownloadController extends Controller
             'image_file' => 'image', 'file' => 'fichier',
         ]);
 
-        $data['features'] = collect(preg_split('/\r?\n/', (string) ($data['features_text'] ?? '')))->map(fn ($l) => trim($l, " \t-•"))->filter()->values()->all();
+        $data['features'] = collect(preg_split(self::LIST_LINES, (string) ($data['features_text'] ?? '')))->map(fn ($l) => trim($l, " \t-•"))->filter()->values()->all();
         $data['position'] = (int) ($data['position'] ?? 0);
         $data['is_published'] = $request->boolean('is_published');
 

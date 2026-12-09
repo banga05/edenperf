@@ -132,6 +132,19 @@ class DownloadTest extends TestCase
         $this->get('/admin/modeles/suivi-de-tresorerie/edit')->assertOk()->assertSee('tresorerie-pme.xlsx');
     }
 
+    public function test_list_pasted_with_spaces_instead_of_line_breaks_is_split(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $download = $this->makeDownload();
+
+        $this->put('/admin/modeles/'.$download->slug, [
+            'title' => $download->title, 'slug' => $download->slug, 'summary' => $download->summary, 'is_published' => '1',
+            'features_text' => "Chiffre d'affaires par mois".str_repeat(' ', 40)."Top 10 des produits\r\nGraphiques  automatiques",
+        ])->assertRedirect();
+
+        $this->assertSame(["Chiffre d'affaires par mois", 'Top 10 des produits', 'Graphiques  automatiques'], $download->fresh()->features);
+    }
+
     public function test_template_without_file_stays_hidden(): void
     {
         $this->actingAs(User::factory()->create());

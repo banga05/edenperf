@@ -77,7 +77,7 @@ class ProjectController extends Controller
             'url' => 'adresse du site', 'year' => 'année', 'cover_file' => 'image principale', 'cover_mobile_file' => 'image secondaire',
         ]);
 
-        $data['features'] = collect(preg_split('/\r?\n/', (string) ($data['features_text'] ?? '')))->map(fn ($l) => trim($l, " \t-•"))->filter()->values()->all();
+        $data['features'] = collect(preg_split(self::LIST_LINES, (string) ($data['features_text'] ?? '')))->map(fn ($l) => trim($l, " \t-•"))->filter()->values()->all();
         $data['tags'] = collect(explode(',', (string) ($data['tags_text'] ?? '')))->map(fn ($t) => trim($t))->filter()->values()->all();
         $data['position'] = (int) ($data['position'] ?? 0);
         $data['is_featured'] = $request->boolean('is_featured');
