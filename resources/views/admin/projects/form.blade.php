@@ -47,6 +47,8 @@
                         <span class="mt-1.5 block text-xs text-slate-500">Petites pastilles affichées sous le titre.</span></label>
                 </div>
             </x-admin.section>
+
+            <x-admin.seo :model="$project" :prefix="parse_url(url('/'), PHP_URL_HOST).'/realisations/'" title-source="title" desc-source="summary" />
         </div>
 
         <div class="min-w-0 space-y-6">

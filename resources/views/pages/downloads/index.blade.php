@@ -5,7 +5,7 @@
         'itemListElement' => $downloads->values()->map(fn ($d, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'url' => route('downloads.show', $d), 'name' => $d->title])->all(),
     ]];
 @endphp
-<x-layouts.site title="Modèles Excel gratuits pour PME : tableaux de bord à télécharger" description="Téléchargez gratuitement nos modèles Excel pour PME : tableaux de bord de ventes, stocks, trésorerie. Prêts à l'emploi, conçus par Eden Performances à Dakar." :schema="$schema">
+<x-layouts.site title="Modèles Excel gratuits pour PME à télécharger" description="Téléchargez gratuitement nos modèles Excel pour PME : tableaux de bord de ventes, stocks, trésorerie. Prêts à l'emploi, conçus par Eden Performances à Dakar." :schema="$schema">
     <x-page-hero eyebrow="Modèles gratuits" title="Des modèles Excel prêts à l'emploi, offerts" lead="Des tableaux de bord simples et efficaces pour piloter votre activité. Indiquez vos coordonnées et téléchargez-les immédiatement." :crumbs="[['label' => 'Modèles gratuits']]" />
 
     <section class="container-page py-16 sm:py-20">

@@ -70,6 +70,8 @@ class ProjectController extends Controller
             'url' => ['nullable', 'url', 'max:255'],
             'year' => ['nullable', 'integer', 'between:2000,2100'],
             'position' => ['nullable', 'integer', 'min:0', 'max:9999'],
+            'meta_title' => ['nullable', 'string', 'max:160'],
+            'meta_description' => ['nullable', 'string', 'max:300'],
             'cover_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'cover_mobile_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ], [], [

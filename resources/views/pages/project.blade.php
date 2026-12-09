@@ -17,7 +17,7 @@
         ],
     ]];
 @endphp
-<x-layouts.site :title="$project->title" :description="$project->summary" :image="$project->cover ? \App\Support\Media::url($project->cover) : null" :schema="$schema">
+<x-layouts.site :title="$project->meta_title ?: $project->title" :description="$project->meta_description ?: $project->summary" :image="$project->cover ? \App\Support\Media::url($project->cover) : null" :schema="$schema">
     <div class="relative">
         <x-page-hero eyebrow="Étude de cas" :title="$project->title" :lead="$project->summary" :crumbs="[['label' => 'Réalisations', 'url' => route('projects')], ['label' => $project->client ?? $project->title]]">
             <div class="mt-8 flex flex-wrap gap-2">

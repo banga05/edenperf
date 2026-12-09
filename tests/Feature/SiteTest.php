@@ -114,4 +114,17 @@ class SiteTest extends TestCase
         $this->get('/realisations/'.$project->slug)
             ->assertSee('<title>'.e($project->title).'</title>', false);
     }
+
+    public function test_project_uses_its_own_google_title_and_description(): void
+    {
+        $project = \App\Models\Project::create([
+            'title' => 'Titre affiché sur la page du projet', 'slug' => 'projet-seo', 'summary' => 'Résumé de la carte.',
+            'meta_title' => 'Titre court pour Google', 'meta_description' => 'Description pour Google.', 'is_published' => true,
+        ]);
+
+        $this->get('/realisations/'.$project->slug)
+            ->assertSee('<title>Titre court pour Google | Eden Performances</title>', false)
+            ->assertSee('content="Description pour Google."', false)
+            ->assertSee('Titre affiché sur la page du projet');
+    }
 }

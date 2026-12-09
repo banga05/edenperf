@@ -14,7 +14,7 @@ class Project extends Model
 
     protected $fillable = [
         'slug', 'title', 'client', 'pole', 'summary', 'body', 'features', 'tags', 'url',
-        'cover', 'cover_mobile', 'year', 'is_featured', 'is_published', 'position',
+        'cover', 'cover_mobile', 'year', 'is_featured', 'is_published', 'position', 'meta_title', 'meta_description',
     ];
 
     protected $casts = [
