@@ -365,6 +365,19 @@ document.querySelectorAll('[data-seo-preview]').forEach((preview) => {
     update();
 });
 
+// Page Référencement : aperçus Google / WhatsApp mis à jour pendant la saisie
+document.querySelectorAll('[data-seo-live]').forEach((field) => {
+    const outs = document.querySelectorAll(`[data-seo-out="${field.dataset.seoLive}"]`);
+    const update = () => outs.forEach((o) => { o.textContent = field.value || '…'; });
+    field.addEventListener('input', update);
+    update();
+});
+document.querySelector('input[name="og_image_file"]')?.addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    document.querySelectorAll('[data-seo-out-img]').forEach((img) => { img.src = URL.createObjectURL(file); img.hidden = false; });
+});
+
 // Listes : recherche instantanée + filtres en pastilles
 document.querySelectorAll('[data-list-tools]').forEach((tools) => {
     const search = tools.querySelector('[data-list-search]');

@@ -3,7 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Download;
+use App\Models\Pole;
+use App\Models\Post;
+use App\Models\Project;
 use App\Models\Setting;
+use App\Models\Training;
 use App\Support\Icons;
 use App\Support\Media;
 use App\Support\Poles;
@@ -42,7 +47,37 @@ class PageContentController extends Controller
             'page' => $page,
             'def' => $def,
             'values' => Setting::get($def['key'], []),
+            'overview' => $page === 'referencement' ? $this->seoOverview() : [],
         ]);
+    }
+
+    /**
+     * Bilan Google de chaque page publiée : titre et description tels que Google les reçoit,
+     * avec le lien pour les corriger. Mêmes règles de repli que les vues publiques.
+     */
+    private function seoOverview(): array
+    {
+        $row = fn (string $name, ?string $title, ?string $desc, string $url, string $edit, string $can) => [
+            'name' => $name, 'title' => (string) $title, 'desc' => (string) $desc, 'url' => $url, 'edit' => $edit, 'can' => $can,
+        ];
+
+        return [
+            'Pôles' => Pole::where('is_published', true)->orderBy('position')->get()
+                ->map(fn ($p) => $row($p->name, $p->meta_title ?: $p->name, $p->meta_description ?: $p->excerpt,
+                    route('pole.show', $p->slug), route('admin.poles.edit', $p), 'poles-gerer'))->all(),
+            'Formations' => Training::published()->get()
+                ->map(fn ($t) => $row($t->title, $t->meta_title ?: $t->title.' — Formation à Dakar', $t->meta_description ?: $t->summary,
+                    route('trainings.show', $t), route('admin.trainings.edit', $t), 'formations-gerer'))->all(),
+            'Réalisations' => Project::visible()->get()
+                ->map(fn ($p) => $row($p->title, $p->meta_title ?: $p->title, $p->meta_description ?: $p->summary,
+                    route('projects.show', $p), route('admin.projects.edit', $p), 'realisations-gerer'))->all(),
+            'Publications' => Post::published()->latest('published_at')->get()
+                ->map(fn ($p) => $row($p->title, $p->meta_title ?: $p->title, $p->meta_description ?: $p->excerpt,
+                    route('blog.show', $p), route('admin.posts.edit', $p), 'publications-gerer'))->all(),
+            'Modèles gratuits' => Download::visible()->get()
+                ->map(fn ($d) => $row($d->title, $d->meta_title ?: $d->title.' — Modèle gratuit', $d->meta_description ?: $d->summary,
+                    route('downloads.show', $d), route('admin.downloads.edit', $d), 'modeles-gerer'))->all(),
+        ];
     }
 
     public function update(Request $request, string $page): RedirectResponse
@@ -200,7 +235,7 @@ class PageContentController extends Controller
         $data = $request->validate([
             'title' => ['required', 'string', 'max:160'],
             'description' => ['required', 'string', 'max:300'],
-            'og_image_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png', 'max:5120'],
+            'og_image_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ], [], ['title' => 'titre', 'description' => 'description', 'og_image_file' => 'image de partage']);
 
         $data['og_image'] = $current['og_image'] ?? null;

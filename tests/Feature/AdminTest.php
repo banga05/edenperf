@@ -76,6 +76,19 @@ class AdminTest extends TestCase
         $this->get("/admin/demandes/{$quote->id}")->assertSee('Site vitrine')->assertSee('https://wa.me/221771234567', false);
     }
 
+    public function test_seo_page_lists_every_published_page_with_its_google_title(): void
+    {
+        $project = Project::first();
+        $project->update(['meta_title' => 'Titre Google de la réalisation']);
+        $this->actingAs($this->admin);
+
+        $this->get('/admin/pages/referencement')->assertOk()
+            ->assertSee('Toutes vos pages')
+            ->assertSee('Titre Google de la réalisation')
+            ->assertSee(route('admin.projects.edit', $project).'#google', false)
+            ->assertSee('data-seo-live="title"', false);
+    }
+
     public function test_quote_status_and_notes_can_be_updated_then_deleted(): void
     {
         $quote = QuoteRequest::create(['pole' => 'web', 'name' => 'Awa', 'phone' => '771234567']);
