@@ -181,7 +181,7 @@ MD,
 
 ## Données collectées
 
-Lorsque vous remplissez un formulaire (demande de devis, inscription, contact), nous collectons : votre nom, votre numéro de téléphone / WhatsApp, et le cas échéant votre e-mail, le nom de votre structure et les informations que vous décrivez dans votre message.
+Lorsque vous remplissez un formulaire (demande de devis, inscription, contact), nous collectons : votre nom, votre numéro de téléphone / WhatsApp, et le cas échéant votre e-mail, le nom de votre structure et les informations que vous décrivez dans votre message. Nous notons aussi la façon dont vous êtes arrivé sur le site (par exemple : recherche Google, lien partagé sur Facebook ou WhatsApp) et la première page consultée, afin de savoir quels canaux nous font connaître.
 
 ## Utilisation
 

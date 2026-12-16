@@ -7,6 +7,7 @@ use App\Models\Activity;
 use App\Models\Download;
 use App\Models\QuoteRequest;
 use App\Models\Registration;
+use App\Support\Origin;
 use App\Support\Poles;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
@@ -78,6 +79,7 @@ class StatsController extends Controller
             'downloads' => $this->byDownload($prospects),
             'trainings' => $this->byTraining($regs),
             'sources' => $this->bySource($quotes),
+            'origins' => $this->byOrigin($quotes, $regs),
         ]);
     }
 
@@ -203,6 +205,22 @@ class StatsController extends Controller
             'confirmed' => $items->whereIn('status', ['confirme', 'paye'])->count(),
             'paid' => $items->where('status', 'paye')->count(),
         ])->sortByDesc('count')->values()->all();
+    }
+
+    /** D'où viennent les prospects (demandes + inscriptions), et combien sont devenus clients. */
+    private function byOrigin(Collection $quotes, Collection $regs): array
+    {
+        $all = $quotes->concat($regs);
+        $total = max(1, $all->count());
+
+        return $all->groupBy(fn ($r) => $r->origin ?? '')->map(fn (Collection $items, string $key) => [
+            'label' => $key === '' ? 'Non connue (avant le suivi)' : Origin::label($key),
+            'hint' => Origin::HINTS[$key] ?? null,
+            'count' => $items->count(),
+            'pct' => (int) round(100 * $items->count() / $total),
+            'clients' => $items->filter(fn ($r) => in_array($r->status, ['gagne', 'paye'], true))->count(),
+            'unknown' => $key === '',
+        ])->sortBy(fn ($o) => [$o['unknown'], -$o['count']])->values()->all();
     }
 
     /** Page du site depuis laquelle le formulaire a été envoyé. */

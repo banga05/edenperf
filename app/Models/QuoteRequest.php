@@ -32,7 +32,7 @@ class QuoteRequest extends Model
 
     protected $fillable = [
         'pole', 'download_id', 'downloaded_at', 'name', 'phone', 'email', 'company', 'details', 'message',
-        'status', 'amount', 'notes', 'source_url', 'ip', 'user_agent',
+        'status', 'amount', 'origin', 'origin_detail', 'landing_url', 'notes', 'source_url', 'ip', 'user_agent',
     ];
 
     protected $casts = ['details' => 'array', 'downloaded_at' => 'datetime', 'amount' => 'integer'];

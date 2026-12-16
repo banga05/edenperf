@@ -8,12 +8,13 @@ use App\Models\Registration;
 use App\Models\Setting;
 use App\Models\Training;
 use App\Models\TrainingSession;
+use App\Support\Notifier;
+use App\Support\Origin;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
-use App\Support\Notifier;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -99,6 +100,7 @@ class TrainingController extends Controller
                 'status' => $status,
                 'ip' => $request->ip(),
                 'user_agent' => Str::limit((string) $request->userAgent(), 490, ''),
+                ...Origin::attributes($request),
             ]);
         });
         $registration->load('training', 'session');

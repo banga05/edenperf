@@ -125,6 +125,27 @@
         </details>
     </section>
 
+    {{-- ═══ Origine des prospects ═══ --}}
+    <x-admin.section class="mt-6" title="D'où viennent les prospects" icon="external" intro="Demandes, modèles gratuits et inscriptions de la période, selon le site ou l'application d'où le visiteur est arrivé.">
+        @if ($origins)
+            <ul class="grid gap-x-10 gap-y-3 lg:grid-cols-2">
+                @foreach ($origins as $o)
+                    <li @if ($o['hint']) title="{{ $o['hint'] }}" @endif>
+                        <div class="flex items-baseline justify-between gap-3 text-sm">
+                            <span @class(['truncate font-medium', 'text-ink' => ! $o['unknown'], 'text-slate-500' => $o['unknown']])>{{ $o['label'] }}@if ($o['hint']) <span class="text-slate-400" aria-hidden="true">ⓘ</span>@endif</span>
+                            <span class="shrink-0 text-slate-500"><strong class="text-ink">{{ $o['count'] }}</strong> · {{ $o['pct'] }} %@if ($o['clients']) · <span class="text-green-700">{{ $o['clients'] }} client(s)</span>@endif</span>
+                        </div>
+                        <div class="mt-1.5 h-2 rounded-full bg-slate-100"><div @class(['h-2 rounded-full', 'bg-[#1a3cc9]' => ! $o['unknown'], 'bg-slate-300' => $o['unknown']]) style="width: {{ max(1, $o['pct']) }}%"></div></div>
+                        @if ($o['hint'])<p class="mt-1 text-xs text-slate-500 lg:hidden">{{ $o['hint'] }}</p>@endif
+                    </li>
+                @endforeach
+            </ul>
+            <p class="mt-4 text-xs text-slate-500">Astuce : dans vos publications Facebook, Instagram ou WhatsApp, ajoutez <code class="rounded bg-slate-100 px-1">?utm_source=whatsapp&amp;utm_campaign=nom-de-la-campagne</code> à la fin du lien vers le site pour reconnaître chaque campagne.</p>
+        @else
+            <p class="text-sm text-slate-500">Aucun prospect sur la période.</p>
+        @endif
+    </x-admin.section>
+
     @if ($show['quotes'])
         <div class="mt-6 grid gap-6 xl:grid-cols-2 [&>*]:min-w-0">
             {{-- ═══ Entonnoir ═══ --}}

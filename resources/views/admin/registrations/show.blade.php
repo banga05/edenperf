@@ -206,6 +206,7 @@
                             <button type="button" data-copy="{{ $value }}" class="flex size-8 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-brand-700" title="Copier" aria-label="Copier {{ mb_strtolower($label) }}"><x-icon name="clipboard" class="size-4" /></button>
                         </li>
                     @endforeach
+                    <x-admin.origin :record="$r" />
                 </ul>
             </x-admin.section>
 

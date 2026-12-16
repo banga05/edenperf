@@ -8,6 +8,7 @@ use App\Models\Download;
 use App\Models\QuoteRequest;
 use App\Models\Setting;
 use App\Support\Notifier;
+use App\Support\Origin;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -79,6 +80,7 @@ class DownloadController extends Controller
             'source_url' => Str::limit((string) $request->headers->get('referer'), 490, ''),
             'ip' => $request->ip(),
             'user_agent' => Str::limit((string) $request->userAgent(), 490, ''),
+            ...Origin::attributes($request),
         ]);
         $lead->setRelation('download', $download);
 

@@ -10,7 +10,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Registration extends Model
 {
     use Auditable;
-
     use HasFollowUp;
 
     public const STATUSES = [
@@ -33,7 +32,7 @@ class Registration extends Model
 
     protected $fillable = [
         'training_id', 'training_session_id', 'name', 'phone', 'email', 'company', 'participants',
-        'level', 'message', 'status', 'notes', 'ip', 'user_agent',
+        'level', 'message', 'status', 'origin', 'origin_detail', 'landing_url', 'notes', 'ip', 'user_agent',
     ];
 
     protected $casts = ['participants' => 'integer'];
