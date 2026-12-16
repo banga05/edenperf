@@ -49,6 +49,14 @@
                 </div>
             </x-admin.section>
 
+            <x-admin.section title="Chiffres clés" icon="chart" intro="Jusqu'à 4 chiffres affichés en bandeau sous l'image principale. Uniquement des chiffres réels.">
+                <x-admin.repeater name="stats" :items="old('stats', $project->stats ?? [])" view="admin.partials.item-stat" add-label="Ajouter un chiffre" compact />
+            </x-admin.section>
+
+            <x-admin.section title="Le système en images" icon="sparkles" intro="Captures d'écran avec une légende, affichées sous l'étude de cas (12 au maximum).">
+                <x-admin.repeater name="gallery" :items="old('gallery', $project->gallery ?? [])" view="admin.partials.item-shot" add-label="Ajouter une capture" />
+            </x-admin.section>
+
             <x-admin.seo :model="$project" :prefix="parse_url(url('/'), PHP_URL_HOST).'/realisations/'" title-source="title" desc-source="summary" />
         </div>
 

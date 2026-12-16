@@ -49,6 +49,9 @@ class ProjectController extends Controller
     {
         Media::delete($project->cover);
         Media::delete($project->cover_mobile);
+        foreach ($project->gallery ?? [] as $shot) {
+            Media::delete($shot['image'] ?? null);
+        }
         $project->delete();
 
         return redirect()->route('admin.projects.index')->with('success', 'Réalisation supprimée.');
@@ -74,6 +77,14 @@ class ProjectController extends Controller
             'meta_description' => ['nullable', 'string', 'max:300'],
             'cover_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'cover_mobile_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'stats' => ['nullable', 'array', 'max:4'],
+            'stats.*.value' => ['nullable', 'string', 'max:20'],
+            'stats.*.label' => ['nullable', 'string', 'max:80'],
+            'gallery' => ['nullable', 'array', 'max:12'],
+            'gallery.*.image' => ['nullable', 'string', 'max:255'],
+            'gallery.*.image_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'gallery.*.caption' => ['nullable', 'string', 'max:160'],
+            'gallery.*.kind' => ['nullable', Rule::in(['ordinateur', 'telephone'])],
         ], [], [
             'title' => 'titre', 'slug' => 'adresse (slug)', 'summary' => 'résumé', 'body' => 'texte',
             'url' => 'adresse du site', 'year' => 'année', 'cover_file' => 'image principale', 'cover_mobile_file' => 'image secondaire',
@@ -91,6 +102,28 @@ class ProjectController extends Controller
         if ($request->hasFile('cover_mobile_file')) {
             $data['cover_mobile'] = Media::replace($request->file('cover_mobile_file'), 'realisations', $project->cover_mobile);
         }
+
+        // Chiffres clés : seulement les lignes complètes
+        $data['stats'] = collect($data['stats'] ?? [])
+            ->map(fn ($s) => ['value' => trim((string) ($s['value'] ?? '')), 'label' => trim((string) ($s['label'] ?? ''))])
+            ->filter(fn ($s) => $s['value'] !== '' && $s['label'] !== '')->values()->all();
+
+        // Galerie : on ne garde que des images déjà rattachées à ce projet (ou envoyées maintenant)
+        $known = collect($project->gallery ?? [])->pluck('image')->filter()->all();
+        $gallery = [];
+        foreach ($data['gallery'] ?? [] as $i => $shot) {
+            $image = in_array($shot['image'] ?? null, $known, true) ? $shot['image'] : null;
+            if ($request->hasFile("gallery.$i.image_file")) {
+                $image = Media::replace($request->file("gallery.$i.image_file"), 'realisations', $image);
+            }
+            if ($image) {
+                $gallery[] = ['image' => $image, 'caption' => trim((string) ($shot['caption'] ?? '')), 'kind' => $shot['kind'] ?? 'ordinateur'];
+            }
+        }
+        foreach (array_diff($known, array_column($gallery, 'image')) as $removed) {
+            Media::delete($removed);
+        }
+        $data['gallery'] = $gallery;
 
         unset($data['features_text'], $data['tags_text'], $data['cover_file'], $data['cover_mobile_file']);
 

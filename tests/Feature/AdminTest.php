@@ -126,7 +126,41 @@ class AdminTest extends TestCase
         $this->assertSame(['E-commerce', 'Wave'], $project->tags);
         Storage::disk('public')->assertExists($project->cover);
 
-        $this->get('/realisations/boutique-en-ligne-test')->assertOk()->assertSee('Vendre en ligne.');
+        $this->get('/realisations/boutique-en-ligne-test')->assertOk()->assertSee('Vendre en ligne.')->assertDontSee('Le système en images');
+    }
+
+    public function test_project_key_figures_and_gallery(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->admin);
+        $project = Project::first();
+        $base = ['title' => $project->title, 'summary' => $project->summary, 'slug' => $project->slug, 'pole' => $project->pole, 'is_published' => '1'];
+
+        $this->put("/admin/realisations/{$project->slug}", $base + [
+            'stats' => [['value' => '400', 'label' => 'commandes par mois'], ['value' => '', 'label' => 'ligne incomplète ignorée']],
+            'gallery' => [
+                ['caption' => 'Écran cuisine', 'kind' => 'ordinateur', 'image_file' => UploadedFile::fake()->image('cuisine.png', 1600, 900)],
+                ['caption' => 'Menu sur téléphone', 'kind' => 'telephone', 'image_file' => UploadedFile::fake()->image('menu.png', 390, 844)],
+                ['caption' => 'Sans image : ignorée', 'kind' => 'ordinateur', 'image' => 'realisations/inconnue.webp'],
+            ],
+        ])->assertSessionHasNoErrors();
+
+        $project->refresh();
+        $this->assertSame([['value' => '400', 'label' => 'commandes par mois']], $project->stats);
+        $this->assertCount(2, $project->gallery);
+        [$kitchen, $menu] = $project->gallery;
+        Storage::disk('public')->assertExists([$kitchen['image'], $menu['image']]);
+        $this->assertSame('telephone', $menu['kind']);
+
+        $this->get("/realisations/{$project->slug}")->assertOk()
+            ->assertSee('commandes par mois')->assertSee('Le système en images')->assertSee('Écran cuisine')->assertSee('Menu sur téléphone');
+        $this->get('/admin/mediatheque')->assertSee('Réalisation « '.$project->title.' »');
+
+        // Capture retirée de la galerie : fichier supprimé
+        $this->put("/admin/realisations/{$project->slug}", $base + ['gallery' => [$kitchen]])->assertSessionHasNoErrors();
+        $this->assertCount(1, $project->fresh()->gallery);
+        Storage::disk('public')->assertMissing($menu['image']);
+        Storage::disk('public')->assertExists($kitchen['image']);
     }
 
     public function test_settings_update_changes_the_public_site(): void

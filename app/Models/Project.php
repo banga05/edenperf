@@ -13,13 +13,15 @@ class Project extends Model
     use Auditable;
 
     protected $fillable = [
-        'slug', 'title', 'client', 'pole', 'summary', 'body', 'features', 'tags', 'url',
+        'slug', 'title', 'client', 'pole', 'summary', 'body', 'features', 'tags', 'stats', 'gallery', 'url',
         'cover', 'cover_mobile', 'year', 'is_featured', 'is_published', 'position', 'meta_title', 'meta_description',
     ];
 
     protected $casts = [
         'features' => 'array',
         'tags' => 'array',
+        'stats' => 'array',
+        'gallery' => 'array',
         'is_featured' => 'boolean',
         'is_published' => 'boolean',
     ];

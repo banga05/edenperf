@@ -105,9 +105,9 @@ class MediaLibrary
                 $add($path, 'Article « '.$post->title.' »', $url);
             }
         }
-        foreach (Project::query()->get(['id', 'slug', 'title', 'cover', 'cover_mobile', 'body']) as $project) {
+        foreach (Project::query()->get(['id', 'slug', 'title', 'cover', 'cover_mobile', 'gallery', 'body']) as $project) {
             $url = route('admin.projects.edit', $project);
-            foreach ([$project->cover, $project->cover_mobile, ...$inText($project->body)] as $path) {
+            foreach ([$project->cover, $project->cover_mobile, ...array_column($project->gallery ?? [], 'image'), ...$inText($project->body)] as $path) {
                 $add($path, 'Réalisation « '.$project->title.' »', $url);
             }
         }

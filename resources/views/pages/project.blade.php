@@ -36,6 +36,17 @@
                     <x-illustration name="school" class="w-full" />
                 @endif
             </x-browser-frame>
+
+            @if ($project->stats)
+                <dl @class(['mx-auto mt-8 grid max-w-5xl gap-3 sm:gap-4', 'grid-cols-2' => count($project->stats) > 1, 'lg:grid-cols-4' => count($project->stats) === 4, 'lg:grid-cols-3' => count($project->stats) === 3])>
+                    @foreach ($project->stats as $stat)
+                        <div class="card flex flex-col items-center justify-center px-4 py-5 text-center sm:py-6">
+                            <dt class="order-2 mt-1 text-sm leading-snug text-slate-500">{{ $stat['label'] }}</dt>
+                            <dd class="order-1 font-display text-3xl font-bold text-brand-700 sm:text-4xl">{{ $stat['value'] }}</dd>
+                        </div>
+                    @endforeach
+                </dl>
+            @endif
         </div>
     </div>
 
@@ -70,6 +81,45 @@
             </div>
         </aside>
     </section>
+
+    @if ($project->gallery)
+        @php
+            $desktop = collect($project->gallery)->where('kind', '!=', 'telephone');
+            $phones = collect($project->gallery)->where('kind', 'telephone');
+        @endphp
+        <section class="border-t border-slate-100 bg-gradient-to-b from-white to-slate-50 py-16 sm:py-24">
+            <div class="container-page">
+                <span class="eyebrow">En images</span>
+                <h2 class="section-title">Le système en images</h2>
+                @if ($desktop->isNotEmpty())
+                    <div class="mt-10 grid gap-8 md:grid-cols-2">
+                        @foreach ($desktop as $shot)
+                            <figure>
+                                <a href="{{ \App\Support\Media::url($shot['image']) }}" target="_blank" class="block transition hover:-translate-y-1">
+                                    <x-browser-frame class="shadow-[0_30px_60px_-30px_rgb(6_17_49/0.45)]">
+                                        <img src="{{ \App\Support\Media::url($shot['image']) }}" alt="{{ $shot['caption'] ?: 'Capture : '.$project->title }}" loading="lazy" class="w-full">
+                                    </x-browser-frame>
+                                </a>
+                                @if ($shot['caption'])<figcaption class="mt-3 text-sm leading-relaxed text-slate-600">{{ $shot['caption'] }}</figcaption>@endif
+                            </figure>
+                        @endforeach
+                    </div>
+                @endif
+                @if ($phones->isNotEmpty())
+                    <div class="mt-12 flex flex-wrap justify-center gap-6 sm:gap-10">
+                        @foreach ($phones as $shot)
+                            <figure class="w-[calc(50%-0.75rem)] max-w-[15rem]">
+                                <a href="{{ \App\Support\Media::url($shot['image']) }}" target="_blank" class="block overflow-hidden rounded-[2rem] border-[6px] border-brand-950 bg-brand-950 shadow-[0_30px_60px_-30px_rgb(6_17_49/0.55)] transition hover:-translate-y-1">
+                                    <img src="{{ \App\Support\Media::url($shot['image']) }}" alt="{{ $shot['caption'] ?: 'Capture téléphone : '.$project->title }}" loading="lazy" class="w-full rounded-[1.5rem]">
+                                </a>
+                                @if ($shot['caption'])<figcaption class="mt-3 text-center text-sm leading-relaxed text-slate-600">{{ $shot['caption'] }}</figcaption>@endif
+                            </figure>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+        </section>
+    @endif
 
     @if ($others->isNotEmpty())
         <section class="bg-slate-50 py-20 sm:py-24">
