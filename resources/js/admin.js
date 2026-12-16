@@ -710,3 +710,103 @@ document.querySelectorAll('details[data-static] > summary').forEach((s) => s.add
         form.submit();
     });
 })();
+
+// Médiathèque : envoi dès que des images sont choisies (ou déposées)
+document.querySelectorAll('input[type="file"][data-autosubmit]').forEach((input) => input.addEventListener('change', () => {
+    if (!input.files.length) return;
+    input.form.querySelector('[data-upload-progress]')?.removeAttribute('hidden');
+    input.form.requestSubmit();
+}));
+
+// Bouton « Image » des textes (articles, réalisations, modèles) : choisir ou envoyer une image, puis l'insérer au curseur
+const mediaPicker = document.querySelector('dialog[data-media-picker]');
+if (mediaPicker) {
+    const grid = mediaPicker.querySelector('[data-media-grid]');
+    const tpl = mediaPicker.querySelector('template[data-media-card]');
+    const status = mediaPicker.querySelector('[data-media-status]');
+    const alt = mediaPicker.querySelector('[data-media-alt]');
+    const insert = mediaPicker.querySelector('[data-media-insert]');
+    const upload = mediaPicker.querySelector('[data-media-upload]');
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
+    let target = null;
+    let chosen = null;
+    let loaded = false;
+
+    const choose = (img, el) => {
+        chosen = img;
+        grid.querySelectorAll('[aria-pressed]').forEach((b) => b.setAttribute('aria-pressed', String(b === el)));
+        insert.disabled = false;
+        alt.focus();
+    };
+    const card = (img) => {
+        const el = tpl.content.firstElementChild.cloneNode(true);
+        el.querySelector('img').src = img.src;
+        el.querySelector('[data-folder]').textContent = img.folder;
+        el.title = img.name;
+        el.addEventListener('click', () => choose(img, el));
+        return el;
+    };
+    const load = async () => {
+        status.textContent = 'Chargement des images…';
+        try {
+            const res = await fetch(mediaPicker.dataset.url, { headers: { Accept: 'application/json' } });
+            if (!res.ok) throw new Error();
+            const list = await res.json();
+            grid.replaceChildren(...list.map(card));
+            status.textContent = list.length ? 'Choisissez une image :' : 'Aucune image pour l\'instant : envoyez-en une.';
+            loaded = true;
+        } catch (e) {
+            status.textContent = 'Impossible de charger les images. Réessayez.';
+        }
+    };
+    const doInsert = () => {
+        if (!chosen || !target) return;
+        const text = alt.value.trim().replace(/[[\]]/g, '');
+        const s = target.selectionStart;
+        const before = target.value.slice(0, s);
+        // L'image sur sa propre ligne, séparée du texte autour
+        const gap = !before ? '' : before.endsWith('\n\n') ? '' : before.endsWith('\n') ? '\n' : '\n\n';
+        target.setRangeText(gap + '![' + text + '](' + chosen.src + ')\n\n', s, target.selectionEnd, 'end');
+        target.focus();
+        target.dispatchEvent(new Event('input', { bubbles: true }));
+        mediaPicker.close();
+    };
+
+    document.querySelectorAll('[data-media-open]').forEach((btn) => btn.addEventListener('click', () => {
+        target = btn.closest('form')?.querySelector(`textarea[name="${btn.dataset.mediaOpen}"]`);
+        chosen = null;
+        insert.disabled = true;
+        alt.value = '';
+        grid.querySelectorAll('[aria-pressed]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+        mediaPicker.showModal();
+        if (!loaded) load();
+    }));
+    upload.addEventListener('change', async () => {
+        const file = upload.files[0];
+        if (!file) return;
+        const body = new FormData();
+        body.append('files[]', file);
+        status.textContent = 'Envoi en cours…';
+        try {
+            const res = await fetch(mediaPicker.dataset.storeUrl, { method: 'POST', headers: { Accept: 'application/json', 'X-CSRF-TOKEN': csrf }, body });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                status.textContent = Object.values(data.errors ?? {}).flat()[0] ?? 'Envoi impossible. Réessayez.';
+                return;
+            }
+            const cards = data.map(card);
+            grid.prepend(...cards);
+            status.textContent = 'Image ajoutée à la médiathèque. Ajoutez une description puis insérez-la.';
+            if (cards[0]) choose(data[0], cards[0]);
+        } catch (e) {
+            status.textContent = 'Envoi impossible. Vérifiez la connexion.';
+        } finally {
+            upload.value = '';
+        }
+    });
+    insert.addEventListener('click', doInsert);
+    // Entrée dans la description : insérer (et surtout ne pas envoyer le formulaire de la page)
+    alt.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); doInsert(); } });
+    mediaPicker.querySelectorAll('[data-media-close]').forEach((b) => b.addEventListener('click', () => mediaPicker.close()));
+    mediaPicker.addEventListener('click', (e) => { if (e.target === mediaPicker) mediaPicker.close(); });
+}

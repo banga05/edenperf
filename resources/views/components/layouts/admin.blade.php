@@ -23,6 +23,7 @@
             ['route' => 'admin.projects.index', 'match' => 'admin.projects.*', 'icon' => 'briefcase', 'label' => 'Réalisations', 'can' => 'realisations-gerer'],
             ['route' => 'admin.testimonials.index', 'match' => 'admin.testimonials.*', 'icon' => 'star', 'label' => 'Témoignages', 'can' => 'temoignages-gerer'],
             ['route' => 'admin.downloads.index', 'match' => 'admin.downloads.*', 'icon' => 'download', 'label' => 'Modèles gratuits', 'can' => 'modeles-gerer'],
+            ['route' => 'admin.media.index', 'match' => 'admin.media.*', 'icon' => 'photo', 'label' => 'Médiathèque', 'can' => 'mediatheque-gerer'],
             ['route' => 'admin.faqs.index', 'match' => 'admin.faqs.*', 'icon' => 'search', 'label' => 'Questions fréquentes', 'can' => 'faq-gerer'],
         ]],
         ['key' => 'reglages', 'label' => 'Réglages', 'icon' => 'wrench', 'items' => [

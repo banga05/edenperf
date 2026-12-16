@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DownloadController;
 use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\FollowUpController;
+use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\Admin\PageContentController;
 use App\Http\Controllers\Admin\PasswordController;
@@ -115,6 +116,11 @@ Route::middleware(['auth', 'auth.session', 'active'])->name('admin.')->group(fun
         ->parameters(['temoignages' => 'testimonial'])->names('testimonials')->middleware('can:temoignages-gerer');
     Route::resource('modeles', DownloadController::class)->except('show')
         ->parameters(['modeles' => 'download'])->names('downloads')->middleware('can:modeles-gerer');
+    // Médiathèque — choisir / envoyer une image depuis un texte : permission vérifiée dans le contrôleur
+    Route::get('mediatheque', [MediaController::class, 'index'])->name('media.index')->middleware('can:mediatheque-gerer');
+    Route::get('mediatheque/choisir', [MediaController::class, 'picker'])->name('media.picker');
+    Route::post('mediatheque', [MediaController::class, 'store'])->name('media.store');
+    Route::delete('mediatheque', [MediaController::class, 'destroy'])->name('media.destroy')->middleware('can:mediatheque-gerer');
     Route::resource('faq', FaqController::class)->except('show')
         ->parameters(['faq' => 'faq'])->names('faqs')->middleware('can:faq-gerer');
 

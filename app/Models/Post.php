@@ -99,6 +99,9 @@ class Post extends Model
         // Liens externes : nouvel onglet, sans transmettre la page d'origine
         $html = preg_replace('#<a href="(https?://(?!'.preg_quote(parse_url(config('app.url'), PHP_URL_HOST) ?? '', '#').')[^"]+)"#', '<a href="$1" target="_blank" rel="noopener"', $html);
 
+        // Images insérées depuis la médiathèque : chargées au défilement
+        $html = str_replace('<img ', '<img loading="lazy" decoding="async" ', $html);
+
         return ['html' => $html, 'toc' => $toc];
     }
 }

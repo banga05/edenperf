@@ -254,7 +254,7 @@
         @apply my-10 border-slate-200;
     }
     .prose-eden img {
-        @apply my-8 rounded-2xl;
+        @apply my-8 h-auto max-w-full rounded-2xl;
     }
     .prose-eden code {
         @apply rounded-md bg-slate-100 px-1.5 py-0.5 text-[0.9em] text-brand-800;

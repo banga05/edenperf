@@ -40,6 +40,7 @@
                     <span><code class="font-semibold">- point</code> liste</span>
                     <span><code class="font-semibold">**gras**</code></span>
                     <span><code class="font-semibold">[texte](https://…)</code> lien</span>
+                    <x-admin.media-insert class="ml-auto" />
                 </div>
             </x-admin.section>
 

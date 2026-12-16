@@ -39,6 +39,7 @@
                     @foreach ([['h2', 'Intertitre', 'H2'], ['h3', 'Sous-titre', 'H3'], ['bold', 'Gras', 'G'], ['italic', 'Italique', 'I'], ['ul', 'Liste à puces', '•'], ['ol', 'Liste numérotée', '1.'], ['quote', 'Citation', '❝'], ['link', 'Lien', '🔗']] as [$cmd, $title, $text])
                         <button type="button" data-md="{{ $cmd }}" title="{{ $title }}" aria-label="{{ $title }}" class="flex h-9 min-w-9 items-center justify-center rounded-lg px-2 text-sm font-semibold text-slate-600 hover:bg-white hover:text-brand-700 hover:shadow-sm {{ $cmd === 'italic' ? 'italic' : '' }}">{{ $text }}</button>
                     @endforeach
+                    <x-admin.media-insert compact />
                     <span class="ml-auto pr-1 text-xs text-slate-400" data-md-words></span>
                 </div>
                 <label class="block"><span class="sr-only">Texte de l'article *</span>

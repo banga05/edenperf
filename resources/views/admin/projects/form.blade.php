@@ -38,6 +38,7 @@
                     <span><code class="font-semibold">- point</code> liste</span>
                     <span><code class="font-semibold">**gras**</code></span>
                     <span><code class="font-semibold">[texte](https://…)</code> lien</span>
+                    <x-admin.media-insert class="ml-auto" />
                 </div>
                 <div class="grid gap-5 sm:grid-cols-2">
                     <label class="block"><span class="field-label">Fonctionnalités <span class="font-normal text-slate-500">(une par ligne)</span></span>
