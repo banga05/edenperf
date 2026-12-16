@@ -2,7 +2,7 @@
 <article {{ $attributes->class(['reveal group relative flex flex-col', 'lg:flex-row lg:items-center lg:gap-10' => $large]) }}>
     <a href="{{ route('blog.show', $post) }}" @class(['relative block overflow-hidden rounded-3xl bg-gradient-to-br from-brand-100 to-accent-50', 'lg:w-[55%] lg:shrink-0' => $large]) tabindex="-1" aria-hidden="true">
         @if ($post->cover)
-            <img src="{{ $post->coverUrl() }}" alt="" loading="lazy" class="aspect-[16/10] w-full object-cover transition duration-700 group-hover:scale-105">
+            <img {{ \App\Support\Media::img($post->cover, '(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw', ['alt' => '', 'loading' => 'lazy']) }} class="aspect-[16/10] w-full object-cover transition duration-700 group-hover:scale-105">
         @else
             <div class="flex aspect-[16/10] w-full items-center justify-center"><x-icon name="book" class="size-14 text-brand-300" /></div>
         @endif

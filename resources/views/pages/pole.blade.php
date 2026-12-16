@@ -46,7 +46,7 @@
             <div class="relative mx-auto max-w-xl lg:max-w-none">
                 @if ($pole['image_url'])
                     <div class="overflow-hidden rounded-[2rem] border border-white/15 shadow-2xl shadow-black/40">
-                        <img src="{{ $pole['image_url'] }}" alt="{{ $pole['image_alt'] }}" width="1400" height="933" class="aspect-[4/3] w-full object-cover" fetchpriority="high">
+                        <img {{ \App\Support\Media::img($pole['image'], '(min-width: 1024px) 560px, 100vw', ['alt' => $pole['image_alt'], 'fetchpriority' => 'high']) }} class="aspect-[4/3] w-full object-cover">
                     </div>
                     @if ($pole['illustration'])
                         <div class="absolute -bottom-10 -left-4 hidden w-56 rounded-2xl bg-white p-2 shadow-2xl sm:block lg:-left-12 lg:w-64">

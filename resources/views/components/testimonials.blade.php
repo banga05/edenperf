@@ -7,7 +7,7 @@
                 <div class="flex items-center justify-between">
                     <x-icon name="quote" class="size-10 {{ $loop->odd ? 'text-brand-100' : 'text-accent-100' }}" />
                     @if ($t->rating)
-                        <div class="flex gap-0.5 text-amber-400" aria-label="{{ $t->rating }} sur 5">
+                        <div class="flex gap-0.5 text-amber-400" role="img" aria-label="{{ $t->rating }} sur 5">
                             @for ($i = 0; $i < $t->rating; $i++) <x-icon name="star" class="size-4" /> @endfor
                         </div>
                     @endif

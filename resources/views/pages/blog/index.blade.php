@@ -1,7 +1,7 @@
 @php
     $page = $site['blog_page'];
     $title = $category ? $category->name.' — Publications' : 'Publications';
-    $description = $category?->description ?: $page['lead'];
+    $description = $category?->description ? $category->description.' Conseils pratiques et articles d\'Eden Performances, à Dakar.' : $page['lead'];
     $first = ! $category && $posts->onFirstPage() ? $posts->first() : null;
     $others = $first ? $posts->getCollection()->slice(1) : $posts->getCollection();
     $crumbs = $category
@@ -28,6 +28,7 @@
                     <p class="mt-4 text-lg font-medium text-ink">Les premiers articles arrivent bientôt.</p>
                 </div>
             @else
+                <h2 class="sr-only">{{ $category ? 'Articles : '.$category->name : 'Tous les articles' }}</h2>
                 @if ($first)
                     <x-post-card :post="$first" :large="true" class="mb-16 border-b border-slate-200 pb-16" />
                 @endif

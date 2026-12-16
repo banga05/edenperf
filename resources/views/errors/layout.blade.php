@@ -7,8 +7,6 @@
     <meta name="robots" content="noindex">
     <title>@yield('title') · Eden Performances</title>
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
-    <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
-    <link href="https://fonts.bunny.net/css?family=inter:400,500,600|outfit:500,600,700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css'])
 </head>
 <body class="relative isolate flex min-h-screen items-center justify-center overflow-hidden bg-slate-50 px-4 py-12">

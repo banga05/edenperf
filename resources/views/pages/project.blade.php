@@ -31,7 +31,7 @@
         <div class="container-page relative z-10 -mt-24 sm:-mt-36">
             <x-browser-frame :url="$project->url" class="shadow-[0_50px_100px_-40px_rgb(6_17_49/0.6)]">
                 @if ($project->cover)
-                    <img src="{{ \App\Support\Media::url($project->cover) }}" alt="Aperçu : {{ $project->title }}" width="1400" height="665" class="w-full">
+                    <img {{ \App\Support\Media::img($project->cover, '(min-width: 1280px) 1150px, 100vw', ['alt' => 'Aperçu : '.$project->title, 'fetchpriority' => 'high']) }} class="w-full">
                 @else
                     <x-illustration name="school" class="w-full" />
                 @endif
@@ -70,7 +70,7 @@
             </div>
             @if ($project->cover_mobile)
                 <x-browser-frame class="shadow-xl">
-                    <img src="{{ \App\Support\Media::url($project->cover_mobile) }}" alt="Autre écran : {{ $project->title }}" loading="lazy" class="w-full">
+                    <img {{ \App\Support\Media::img($project->cover_mobile, '(min-width: 1024px) 420px, 100vw', ['alt' => 'Autre écran : '.$project->title, 'loading' => 'lazy']) }} class="w-full">
                 </x-browser-frame>
             @endif
             <div class="relative isolate overflow-hidden rounded-3xl bg-brand-950 p-7 text-white">
@@ -97,7 +97,7 @@
                             <figure>
                                 <a href="{{ \App\Support\Media::url($shot['image']) }}" target="_blank" class="block transition hover:-translate-y-1">
                                     <x-browser-frame class="shadow-[0_30px_60px_-30px_rgb(6_17_49/0.45)]">
-                                        <img src="{{ \App\Support\Media::url($shot['image']) }}" alt="{{ $shot['caption'] ?: 'Capture : '.$project->title }}" loading="lazy" class="w-full">
+                                        <img {{ \App\Support\Media::img($shot['image'], '(min-width: 768px) 580px, 100vw', ['alt' => $shot['caption'] ?: 'Capture : '.$project->title, 'loading' => 'lazy']) }} class="w-full">
                                     </x-browser-frame>
                                 </a>
                                 @if ($shot['caption'])<figcaption class="mt-3 text-sm leading-relaxed text-slate-600">{{ $shot['caption'] }}</figcaption>@endif
@@ -110,7 +110,7 @@
                         @foreach ($phones as $shot)
                             <figure class="w-[calc(50%-0.75rem)] max-w-[15rem]">
                                 <a href="{{ \App\Support\Media::url($shot['image']) }}" target="_blank" class="block overflow-hidden rounded-[2rem] border-[6px] border-brand-950 bg-brand-950 shadow-[0_30px_60px_-30px_rgb(6_17_49/0.55)] transition hover:-translate-y-1">
-                                    <img src="{{ \App\Support\Media::url($shot['image']) }}" alt="{{ $shot['caption'] ?: 'Capture téléphone : '.$project->title }}" loading="lazy" class="w-full rounded-[1.5rem]">
+                                    <img {{ \App\Support\Media::img($shot['image'], '240px', ['alt' => $shot['caption'] ?: 'Capture téléphone : '.$project->title, 'loading' => 'lazy']) }} class="w-full rounded-[1.5rem]">
                                 </a>
                                 @if ($shot['caption'])<figcaption class="mt-3 text-center text-sm leading-relaxed text-slate-600">{{ $shot['caption'] }}</figcaption>@endif
                             </figure>

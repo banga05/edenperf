@@ -11,7 +11,9 @@
     $fullTitle = $title
         ? (mb_strlen($title.' | '.$site['company_name']) <= 65 ? $title.' | '.$site['company_name'] : $title)
         : $site['seo']['title'];
-    $description ??= $site['seo']['description'];
+    // Google affiche ~155 caractères : description raccourcie au dernier mot entier.
+    $description = \Illuminate\Support\Str::of(strip_tags($description ?? $site['seo']['description']))->squish();
+    $description = (string) ($description->length() > 160 ? $description->limit(155, '')->beforeLast(' ')->rtrim(' ,;:–-').'…' : $description);
     $image ??= \App\Support\Media::url($site['seo']['og_image']);
     $canonical = url()->current();
     $schemas = array_merge([Site::organizationSchema()], $schema);
@@ -42,8 +44,6 @@
     <link rel="icon" type="image/png" href="{{ asset('images/logo/eden-mark-96.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
 
-    <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
-    <link href="https://fonts.bunny.net/css?family=inter:400,500,600|outfit:500,600,700&display=swap" rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 

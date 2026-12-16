@@ -29,7 +29,7 @@
 
     <x-page-hero :eyebrow="$post->category?->name ?? 'Publication'" :title="$post->title" :lead="$post->excerpt" :crumbs="[['label' => 'Publications', 'url' => route('blog.index')], ['label' => \Illuminate\Support\Str::limit($post->title, 40)]]">
         <p class="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-brand-100/80">
-            <span class="flex items-center gap-2"><img src="{{ asset('images/logo/eden-mark-96.png') }}" alt="" class="size-8 rounded-full bg-white p-0.5"> {{ $site['company_name'] }}</span>
+            <span class="flex items-center gap-2"><img src="{{ asset('images/logo/eden-mark-96.png') }}" alt="" width="32" height="32" class="size-8 rounded-full bg-white p-0.5"> {{ $site['company_name'] }}</span>
             <span class="size-1 rounded-full bg-white/30"></span>
             <time datetime="{{ $post->published_at->toDateString() }}">{{ $post->published_at->translatedFormat('j F Y') }}</time>
             <span class="size-1 rounded-full bg-white/30"></span>
@@ -40,7 +40,7 @@
 
     @if ($post->cover)
         <div class="container-page relative z-10 -mt-20 max-w-5xl sm:-mt-32">
-            <img src="{{ $post->coverUrl() }}" alt="{{ $post->cover_alt ?: $post->title }}" class="aspect-[16/9] w-full rounded-[2rem] object-cover shadow-[0_50px_100px_-40px_rgb(6_17_49/0.6)]" fetchpriority="high">
+            <img {{ \App\Support\Media::img($post->cover, '(min-width: 1024px) 960px, 100vw', ['alt' => $post->cover_alt ?: $post->title, 'fetchpriority' => 'high']) }} class="aspect-[16/9] w-full rounded-[2rem] object-cover shadow-[0_50px_100px_-40px_rgb(6_17_49/0.6)]">
         </div>
     @endif
 
@@ -54,7 +54,7 @@
                 <div class="flex gap-2">
                     <a href="https://wa.me/?text={{ $share }}" target="_blank" rel="noopener" class="flex size-11 items-center justify-center rounded-full bg-[#25D366] text-white hover:opacity-90" aria-label="Partager sur WhatsApp"><x-icon name="whatsapp" /></a>
                     <a href="https://www.facebook.com/sharer/sharer.php?u={{ rawurlencode($url) }}" target="_blank" rel="noopener" class="flex size-11 items-center justify-center rounded-full bg-[#1877F2] text-white hover:opacity-90" aria-label="Partager sur Facebook"><x-icon name="facebook" /></a>
-                    <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ rawurlencode($url) }}" target="_blank" rel="noopener" class="flex size-11 items-center justify-center rounded-full bg-[#0A66C2] font-bold text-white hover:opacity-90" aria-label="Partager sur LinkedIn">in</a>
+                    <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ rawurlencode($url) }}" target="_blank" rel="noopener" class="flex size-11 items-center justify-center rounded-full bg-[#0A66C2] font-bold text-white hover:opacity-90" aria-label="in : partager sur LinkedIn"><span aria-hidden="true">in</span></a>
                 </div>
             </div>
         </article>
@@ -62,7 +62,7 @@
         <aside class="space-y-6 lg:sticky lg:top-28 lg:self-start">
             @if (count($content['toc']) > 1)
                 <nav class="card p-6" aria-label="Sommaire">
-                    <p class="text-xs font-semibold tracking-[0.14em] text-slate-400 uppercase">Sommaire</p>
+                    <p class="text-xs font-semibold tracking-[0.14em] text-slate-500 uppercase">Sommaire</p>
                     <ul class="mt-4 space-y-2.5 border-l-2 border-slate-100 text-sm">
                         @foreach ($content['toc'] as $item)
                             <li><a href="#{{ $item['id'] }}" class="-ml-0.5 block border-l-2 border-transparent pl-3.5 text-slate-700 transition hover:border-accent-500 hover:text-brand-700">{{ $item['title'] }}</a></li>

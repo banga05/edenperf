@@ -62,11 +62,11 @@
                 <div class="absolute top-6 -right-4 -z-10 h-[85%] w-[80%] rounded-[2.5rem] bg-gradient-to-br from-brand-600 to-brand-900 sm:-right-6"></div>
                 <div class="absolute -bottom-2 left-0 -z-10 size-32 rounded-[2rem] bg-accent-200/70 sm:size-40"></div>
                 <div class="overflow-hidden rounded-[2rem] shadow-[0_40px_80px_-30px_rgb(6_17_49/0.5)] ring-8 ring-white">
-                    <img src="{{ Media::url($h['hero_image'] ?: config('eden.settings.home.hero_image')) }}" alt="Une cliente souriante en rendez-vous de travail" width="1300" height="867" fetchpriority="high" class="aspect-[5/4] w-full object-cover sm:aspect-[4/3.2]">
+                    <img {{ Media::img($h['hero_image'] ?: config('eden.settings.home.hero_image'), '(min-width: 1024px) 540px, 100vw', ['alt' => 'Une cliente souriante en rendez-vous de travail', 'fetchpriority' => 'high']) }} class="aspect-[5/4] w-full object-cover sm:aspect-[4/3.2]">
                 </div>
                 @if ($h['hero_image_2'])
                     <div class="absolute -bottom-2 -left-2 hidden w-[42%] overflow-hidden rounded-3xl shadow-2xl ring-[6px] ring-white sm:left-0 sm:block lg:-left-6">
-                        <img src="{{ Media::url($h['hero_image_2']) }}" alt="Entrepreneuse au téléphone devant son ordinateur" loading="lazy" class="aspect-[4/3] w-full object-cover">
+                        <img {{ Media::img($h['hero_image_2'], '(min-width: 1024px) 260px, 45vw', ['alt' => 'Entrepreneuse au téléphone devant son ordinateur', 'loading' => 'lazy']) }} class="aspect-[4/3] w-full object-cover">
                     </div>
                 @endif
 
@@ -87,17 +87,17 @@
 
         {{-- Chiffres clés --}}
         <div class="container-page pb-16 sm:pb-20">
-            <dl class="grid grid-cols-2 overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_30px_60px_-35px_rgb(6_17_49/0.35)] lg:grid-cols-4">
+            <div class="grid grid-cols-2 overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_30px_60px_-35px_rgb(6_17_49/0.35)] lg:grid-cols-4">
                 @foreach ($site['stats'] as $i => $s)
                     <div class="reveal flex flex-col items-start gap-4 border-slate-100 p-6 sm:flex-row sm:items-center sm:p-8 [&:nth-child(odd)]:border-r lg:border-r lg:last:border-r-0 [&:nth-child(-n+2)]:border-b lg:[&:nth-child(-n+2)]:border-b-0" style="--delay: {{ $i * 80 }}ms">
                         <span class="{{ $i % 2 ? 'icon-tile-accent' : 'icon-tile' }}"><x-icon :name="$statIcons[$i] ?? 'check'" class="size-6" /></span>
-                        <span class="flex flex-col">
-                            <dd class="font-display text-3xl font-semibold text-ink sm:text-4xl">{{ $s['value'] }}<span class="text-accent-500">{{ Site::statSuffix($s['suffix'] ?? '') }}</span></dd>
-                            <dt class="order-first text-sm text-slate-500 sm:order-last">{{ $s['label'] }}</dt>
-                        </span>
+                        <p class="flex flex-col">
+                            <span class="font-display text-3xl font-semibold text-ink sm:text-4xl">{{ $s['value'] }}<span class="text-accent-600">{{ Site::statSuffix($s['suffix'] ?? '') }}</span></span>
+                            <span class="order-first text-sm text-slate-500 sm:order-last">{{ $s['label'] }}</span>
+                        </p>
                     </div>
                 @endforeach
-            </dl>
+            </div>
         </div>
     </section>
 
@@ -116,7 +116,7 @@
                     @foreach ($h['audience_items'] as $i => $a)
                         @php $target = $poles[$a['pole'] ?? ''] ?? null; @endphp
                         <a href="{{ $target['url'] ?? route('contact') }}" class="reveal group relative isolate flex aspect-[4/5] w-[78%] shrink-0 snap-start flex-col justify-end overflow-hidden rounded-3xl p-6 text-white shadow-lg sm:w-auto" style="--delay: {{ $i * 80 }}ms">
-                            <img src="{{ Media::url($a['image'] ?? null) }}" alt="" loading="lazy" class="absolute inset-0 -z-20 size-full object-cover transition duration-700 group-hover:scale-105">
+                            <img {{ Media::img($a['image'] ?? null, '(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw', ['alt' => '', 'loading' => 'lazy']) }} class="absolute inset-0 -z-20 size-full object-cover transition duration-700 group-hover:scale-105">
                             <span class="absolute inset-0 -z-10 bg-gradient-to-t from-brand-950/95 via-brand-950/45 to-transparent"></span>
                             <span class="mb-auto inline-flex self-start rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-brand-800 backdrop-blur">{{ $target['short'] ?? 'Contact' }}</span>
                             <h3 class="text-xl font-semibold !text-white">{{ $a['title'] }}</h3>
@@ -146,7 +146,7 @@
                         <article class="card reveal group flex flex-col overflow-hidden transition duration-300 hover:-translate-y-1 hover:shadow-[0_30px_60px_-30px_rgb(6_17_49/0.4)]" style="--delay: {{ $i * 100 }}ms">
                             <a href="{{ $p['url'] }}" class="relative block aspect-[16/10] overflow-hidden {{ $orange ? 'bg-gradient-to-br from-accent-500 to-accent-700' : 'bg-gradient-to-br from-brand-700 to-brand-950' }}" tabindex="-1" aria-hidden="true">
                                 @if ($p['image_url'])
-                                    <img src="{{ $p['image_url'] }}" alt="" loading="lazy" class="size-full object-cover transition duration-700 group-hover:scale-105">
+                                    <img {{ Media::img($p['image'], '(min-width: 1024px) 380px, 100vw', ['alt' => '', 'loading' => 'lazy']) }} class="size-full object-cover transition duration-700 group-hover:scale-105">
                                 @elseif ($p['illustration'])
                                     <x-illustration :name="$p['illustration']" :bg="false" class="size-full p-6" />
                                 @endif
@@ -205,14 +205,14 @@
                     <div class="absolute -inset-6 -z-10 rounded-[3rem] bg-gradient-to-tr from-brand-200/70 via-transparent to-accent-200/70 blur-2xl"></div>
                     <x-browser-frame :url="$featured->url" class="shadow-[0_40px_80px_-30px_rgb(6_17_49/0.45)]">
                         @if ($featured->cover)
-                            <img src="{{ Media::url($featured->cover) }}" alt="Aperçu : {{ $featured->title }}" loading="lazy" class="w-full">
+                            <img {{ Media::img($featured->cover, '(min-width: 1024px) 560px, 100vw', ['alt' => 'Aperçu : '.$featured->title, 'loading' => 'lazy']) }} class="w-full">
                         @else
                             <x-illustration name="school" class="w-full" />
                         @endif
                     </x-browser-frame>
                     @if ($featured->cover_mobile)
                         <x-browser-frame class="absolute right-4 -bottom-2 w-[55%] shadow-[0_30px_60px_-20px_rgb(6_17_49/0.5)] sm:-right-6">
-                            <img src="{{ Media::url($featured->cover_mobile) }}" alt="Autre écran : {{ $featured->title }}" loading="lazy" class="w-full">
+                            <img {{ Media::img($featured->cover_mobile, '(min-width: 1024px) 300px, 50vw', ['alt' => 'Autre écran : '.$featured->title, 'loading' => 'lazy']) }} class="w-full">
                         </x-browser-frame>
                     @endif
                 </div>
@@ -221,14 +221,14 @@
     @endif
 
     {{-- ═══════════ POURQUOI NOUS ═══════════ --}}
-    <section class="section bg-slate-50">
+    <section class="section overflow-hidden bg-slate-50">
         <div class="container-page grid items-center gap-16 lg:grid-cols-2 lg:gap-20">
             <div class="reveal relative order-2 lg:order-1">
                 <div class="absolute -top-6 -left-6 -z-10 size-40 rounded-[2rem] bg-accent-100 sm:-top-8 sm:-left-8"></div>
                 <div class="bg-dots absolute -right-6 -bottom-8 -z-10 size-48"></div>
                 <div class="relative overflow-hidden rounded-[2rem] shadow-[0_40px_80px_-30px_rgb(6_17_49/0.45)]">
                     @if ($h['why_image'])
-                        <img src="{{ Media::url($h['why_image']) }}" alt="L'équipe Eden Performances au travail" loading="lazy" class="aspect-[4/3.4] w-full object-cover">
+                        <img {{ Media::img($h['why_image'], '(min-width: 1024px) 560px, 100vw', ['alt' => "L'équipe Eden Performances au travail", 'loading' => 'lazy']) }} class="aspect-[4/3.4] w-full object-cover">
                     @else
                         <div class="aspect-[4/3.4] w-full bg-gradient-to-br from-brand-700 to-brand-950"></div>
                     @endif

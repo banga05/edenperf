@@ -3,7 +3,7 @@
 <a href="{{ route('trainings.show', $training) }}" {{ $attributes->class(['card card-hover reveal group flex flex-col overflow-hidden']) }}>
     <div class="relative aspect-[16/9] overflow-hidden bg-gradient-to-br from-accent-50 to-brand-50">
         @if ($training->cover)
-            <img src="{{ $training->coverUrl() }}" alt="" loading="lazy" class="size-full object-cover transition duration-700 group-hover:scale-105">
+            <img {{ \App\Support\Media::img($training->cover, '(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw', ['alt' => '', 'loading' => 'lazy']) }} class="size-full object-cover transition duration-700 group-hover:scale-105">
         @else
             <div class="flex size-full items-center justify-center"><span class="icon-tile-accent !size-16 !rounded-3xl"><x-icon :name="$training->icon" class="size-8" /></span></div>
         @endif

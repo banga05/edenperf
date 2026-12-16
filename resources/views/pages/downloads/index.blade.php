@@ -17,6 +17,7 @@
                 <a href="{{ route('contact') }}" class="btn-accent mt-6">Nous contacter <x-icon name="arrow-right" class="size-4" /></a>
             </div>
         @else
+            <h2 class="sr-only">Les modèles disponibles</h2>
             <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                 @foreach ($downloads as $download)
                     <x-download-card :download="$download" />

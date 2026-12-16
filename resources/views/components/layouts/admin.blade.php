@@ -55,8 +55,6 @@
     <meta name="theme-color" content="#061131">
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
-    <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
-    <link href="https://fonts.bunny.net/css?family=inter:400,500,600|outfit:500,600,700&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/admin.js'])
 </head>
 <body class="min-h-screen bg-slate-100">

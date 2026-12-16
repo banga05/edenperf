@@ -38,7 +38,7 @@
         </div>
         @if ($training->cover)
             <x-slot:aside>
-                <img src="{{ $training->coverUrl() }}" alt="" class="hidden aspect-[4/3] w-full rounded-[2rem] border border-white/15 object-cover shadow-2xl lg:block">
+                <img {{ \App\Support\Media::img($training->cover, '(min-width: 1024px) 560px, 1px', ['alt' => '']) }} class="hidden aspect-[4/3] w-full rounded-[2rem] border border-white/15 object-cover shadow-2xl lg:block">
             </x-slot:aside>
         @endif
     </x-page-hero>

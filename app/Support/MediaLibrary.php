@@ -37,7 +37,7 @@ class MediaLibrary
     ];
 
     /** Photos de l'équipe : gérées depuis les comptes, pas dans la médiathèque. */
-    private const HIDDEN = ['equipe'];
+    private const HIDDEN = ['equipe', Media::VARIANTS];
 
     private const EXTENSIONS = ['jpg', 'jpeg', 'png', 'webp', 'gif'];
 

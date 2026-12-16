@@ -35,7 +35,7 @@
         </ul>
         <x-slot:aside>
             @if ($download->image)
-                <img src="{{ $download->imageUrl() }}" alt="Aperçu : {{ $download->title }}" class="aspect-[16/10] w-full rounded-[2rem] border border-white/15 object-cover object-top shadow-2xl" fetchpriority="high">
+                <img {{ \App\Support\Media::img($download->image, '(min-width: 1024px) 560px, 100vw', ['alt' => 'Aperçu : '.$download->title, 'fetchpriority' => 'high']) }} class="aspect-[16/10] w-full rounded-[2rem] border border-white/15 object-cover object-top shadow-2xl">
             @else
                 <div class="hidden rounded-[2rem] bg-white p-4 shadow-2xl lg:block"><x-illustration name="dashboards" :bg="false" class="w-full" /></div>
             @endif

@@ -57,7 +57,7 @@
     </div>
 
     <div class="border-t border-white/10">
-        <div class="container-page flex flex-col gap-2 py-6 pb-24 text-xs text-brand-100/50 sm:flex-row sm:items-center sm:justify-between sm:pb-6">
+        <div class="container-page flex flex-col gap-2 py-6 pb-24 text-xs text-brand-100/65 sm:flex-row sm:items-center sm:justify-between sm:pb-6">
             <p>© {{ date('Y') }} {{ $site['legal_name'] }}. Tous droits réservés.</p>
             <p>RCCM {{ $site['rccm'] }} · NINEA {{ $site['ninea'] }} · <a href="{{ route('login') }}" rel="nofollow" class="underline-offset-2 transition hover:text-white hover:underline">Espace admin</a></p>
         </div>

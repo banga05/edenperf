@@ -6,6 +6,7 @@
             @if ($projects->isEmpty())
                 <p class="card p-10 text-center">Nos études de cas arrivent bientôt.</p>
             @else
+                <h2 class="sr-only">Nos études de cas</h2>
                 <div class="grid gap-x-8 gap-y-14 md:grid-cols-2">
                     @foreach ($projects as $project)
                         <x-project-card :project="$project" />

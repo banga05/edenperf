@@ -3,7 +3,7 @@
 <article class="card card-hover reveal group flex flex-col overflow-hidden">
     <a href="{{ route('downloads.show', $download) }}" class="relative block aspect-[16/9] overflow-hidden bg-gradient-to-br from-brand-50 to-accent-50" tabindex="-1" aria-hidden="true">
         @if ($download->image)
-            <img src="{{ $download->imageUrl() }}" alt="" loading="lazy" class="size-full object-cover object-top transition duration-500 group-hover:scale-105">
+            <img {{ \App\Support\Media::img($download->image, '(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw', ['alt' => '', 'loading' => 'lazy']) }} class="size-full object-cover object-top transition duration-500 group-hover:scale-105">
         @else
             <x-illustration name="dashboards" :bg="false" class="size-full p-6" />
         @endif

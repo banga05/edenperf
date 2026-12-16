@@ -9,7 +9,7 @@
             @if ($site['contact_page']['image'])
             <div class="relative mx-auto hidden max-w-xl pb-16 lg:block">
                 <div class="overflow-hidden rounded-[2rem] border border-white/15 shadow-2xl shadow-black/40">
-                    <img src="{{ \App\Support\Media::url($site['contact_page']['image']) }}" alt="L'équipe échange autour d'un ordinateur portable" width="1400" height="933" class="aspect-[4/3] w-full object-cover" fetchpriority="high">
+                    <img {{ \App\Support\Media::img($site['contact_page']['image'], '(min-width: 1024px) 560px, 100vw', ['alt' => "L'équipe échange autour d'un ordinateur portable"]) }} class="aspect-[4/3] w-full object-cover" fetchpriority="high">
                 </div>
                 <div class="animate-float absolute top-6 -left-8 flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-2xl">
                     <span class="flex size-10 items-center justify-center rounded-xl bg-[#25D366] text-white"><x-icon name="whatsapp" class="size-5" /></span>

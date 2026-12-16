@@ -1,5 +1,13 @@
 @import 'tailwindcss';
 
+/* Polices hébergées avec le site (plus de requête vers un service externe) : alphabet latin uniquement */
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-500.css';
+@import '@fontsource/inter/latin-600.css';
+@import '@fontsource/outfit/latin-500.css';
+@import '@fontsource/outfit/latin-600.css';
+@import '@fontsource/outfit/latin-700.css';
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source "../**/*.blade.php";
@@ -133,7 +141,7 @@
     }
 
     .eyebrow {
-        @apply inline-flex items-center gap-2 text-xs font-semibold tracking-[0.16em] text-accent-600 uppercase;
+        @apply inline-flex items-center gap-2 text-xs font-semibold tracking-[0.16em] text-accent-700 uppercase;
     }
     .eyebrow::before {
         content: '';
@@ -177,7 +185,7 @@
     }
 
     .btn-whatsapp {
-        @apply btn bg-[#25D366] text-white shadow-lg shadow-[#25D366]/25 hover:-translate-y-0.5 hover:bg-[#1eb957];
+        @apply btn bg-[#15803d] text-white shadow-lg shadow-[#15803d]/25 hover:-translate-y-0.5 hover:bg-[#166534];
     }
 
     .card {
