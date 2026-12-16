@@ -28,9 +28,24 @@
             @if ($eyebrow)
                 <p class="eyebrow-pill mt-6"><span class="size-1.5 rounded-full bg-accent-400"></span> {{ $eyebrow }}</p>
             @endif
-            <h1 class="mt-5 max-w-3xl text-4xl leading-[1.08] font-semibold !text-white sm:text-5xl lg:text-[3.4rem]">{{ $title }}</h1>
+            @php
+                // « Restaurant Chez Sarah : un système… » → titre + sous-titre sur sa propre ligne ;
+                // les titres longs prennent une taille plus mesurée.
+                [$main, $sub] = \App\Support\Site::splitTitle($title);
+                $long = mb_strlen($main) > 48;
+            @endphp
+            <h1 @class([
+                'mt-5 max-w-4xl font-semibold text-balance !text-white',
+                'text-[2rem] leading-[1.12] sm:text-[2.6rem] lg:text-[2.9rem]' => $long,
+                'text-4xl leading-[1.08] sm:text-5xl lg:text-[3.4rem]' => ! $long,
+            ])>
+                {{ $main }}
+                @if ($sub)
+                    <span class="mt-3 block text-[1.35rem] leading-snug font-medium tracking-normal text-pretty text-brand-100/90 sm:text-[1.7rem] lg:text-[2rem]"><span class="sr-only"> : </span>{{ $sub }}</span>
+                @endif
+            </h1>
             @if ($lead)
-                <p class="mt-6 max-w-2xl text-lg leading-relaxed text-brand-100/80">{{ $lead }}</p>
+                <p class="mt-6 max-w-2xl text-lg leading-relaxed text-pretty text-brand-100/80">{{ \App\Support\Site::fr($lead) }}</p>
             @endif
             {{ $slot }}
         </div>

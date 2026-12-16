@@ -179,8 +179,14 @@
             <div class="container-page grid items-center gap-14 lg:grid-cols-[1fr_1.15fr]">
                 <div class="reveal">
                     <span class="eyebrow">Étude de cas</span>
-                    <h2 class="section-title">{{ $featured->title }}</h2>
-                    <p class="section-lead">{{ $featured->summary }}</p>
+                    @php([$featMain, $featSub] = \App\Support\Site::splitTitle($featured->title))
+                    <h2 class="section-title text-balance">
+                        {{ $featMain }}
+                        @if ($featSub)
+                            <span class="mt-2 block text-[0.55em] leading-snug font-medium tracking-normal text-pretty text-slate-500"><span class="sr-only"> : </span>{{ $featSub }}</span>
+                        @endif
+                    </h2>
+                    <p class="section-lead">{{ \App\Support\Site::fr($featured->summary) }}</p>
                     @if ($featured->features)
                         <ul class="mt-8 grid gap-x-6 gap-y-3.5 sm:grid-cols-2">
                             @foreach ($featured->features as $feature)

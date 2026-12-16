@@ -14,9 +14,9 @@
             <span class="text-xs font-semibold tracking-wider text-brand-600 uppercase">{{ $download->fileLabel() }}</span>
         @endif
         <h3 class="mt-2 text-xl leading-snug font-semibold">
-            <a href="{{ route('downloads.show', $download) }}" class="transition hover:text-brand-700">{{ $download->title }}</a>
+            <a href="{{ route('downloads.show', $download) }}" class="transition hover:text-brand-700">{{ \App\Support\Site::fr($download->title) }}</a>
         </h3>
-        <p class="mt-2 flex-1 leading-relaxed">{{ $download->summary }}</p>
+        <p class="mt-2 flex-1 leading-relaxed">{{ \App\Support\Site::fr($download->summary) }}</p>
         <a href="{{ route('downloads.show', $download) }}" class="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700">
             Télécharger gratuitement <x-icon name="download" class="size-4" />
         </a>

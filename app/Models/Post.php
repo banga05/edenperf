@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\Auditable;
 use App\Support\Media;
+use App\Support\Site;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -78,7 +79,7 @@ class Post extends Model
      */
     public function rendered(): array
     {
-        $html = Str::markdown($this->body ?? '', ['html_input' => 'strip', 'allow_unsafe_links' => false]);
+        $html = Site::frHtml(Str::markdown($this->body ?? '', ['html_input' => 'strip', 'allow_unsafe_links' => false]));
         $toc = [];
         $used = [];
 

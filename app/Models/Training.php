@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\Auditable;
 use App\Support\Media;
+use App\Support\Site;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -73,7 +74,7 @@ class Training extends Model
 
     public function descriptionHtml(): string
     {
-        return Str::markdown($this->description ?? '', ['html_input' => 'strip', 'allow_unsafe_links' => false]);
+        return Site::frHtml(Str::markdown($this->description ?? '', ['html_input' => 'strip', 'allow_unsafe_links' => false]));
     }
 
     public static function money(?int $amount): ?string

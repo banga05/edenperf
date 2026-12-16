@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Post;
 use App\Models\PostCategory;
 use App\Models\User;
+use App\Support\Site;
 use Database\Seeders\ContentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -26,13 +27,13 @@ class BlogTest extends TestCase
     {
         $post = Post::where('slug', 'tableau-de-bord-excel-5-indicateurs-pme')->sole();
 
-        $this->get('/publications')->assertOk()->assertSee($post->title);
-        $this->get('/publications/categorie/excel-tableaux-de-bord')->assertOk()->assertSee($post->title);
+        $this->get('/publications')->assertOk()->assertSee(Site::fr($post->title));
+        $this->get('/publications/categorie/excel-tableaux-de-bord')->assertOk()->assertSee(Site::fr($post->title));
         $this->get('/publications/'.$post->slug)->assertOk()
             ->assertSee('Sommaire')
             ->assertSee('id="1-le-chiffre-daffaires-compare"', false)
             ->assertSee('"@type":"BlogPosting"', false);
-        $this->get('/')->assertSee('Dernières publications')->assertSee($post->title);
+        $this->get('/')->assertSee('Dernières publications')->assertSee(Site::fr($post->title));
         $this->get('/sitemap.xml')->assertSee('/publications/'.$post->slug);
     }
 

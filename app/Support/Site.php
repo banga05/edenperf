@@ -42,6 +42,40 @@ class Site
         return new HtmlString($html);
     }
 
+    /**
+     * Typographie française d'un texte brut : espace insécable avant « : » et « », fine avant « ; ! ? »
+     * et dans les guillemets, pour qu'un signe ne parte jamais seul à la ligne.
+     */
+    public static function fr(?string $text): string
+    {
+        $text = preg_replace('/[ \x{00A0}\x{202F}]+([:»])/u', "\u{00A0}$1", (string) $text);
+        $text = preg_replace('/[ \x{00A0}\x{202F}]+([;!?])/u', "\u{202F}$1", $text);
+
+        return preg_replace('/«[ \x{00A0}\x{202F}]+/u', "«\u{00A0}", $text);
+    }
+
+    /** Même chose sur du HTML (Markdown rendu) : seulement le texte, jamais les balises ni le code. */
+    public static function frHtml(?string $html): string
+    {
+        $parts = preg_split('/(<pre\b.*?<\/pre>|<code\b.*?<\/code>|<[^>]+>)/su', (string) $html, -1, PREG_SPLIT_DELIM_CAPTURE);
+
+        return implode('', array_map(fn ($part) => str_starts_with($part, '<') ? $part : self::fr($part), $parts));
+    }
+
+    /**
+     * Titre de page découpé au premier « : » (« Restaurant Chez Sarah : un système… »)
+     * → [titre, sous-titre avec majuscule] ; sous-titre null si pas de découpe utile.
+     */
+    public static function splitTitle(?string $title): array
+    {
+        $title = trim((string) $title);
+        if (preg_match('/^(.{12,}?)\s+:\s+(.{3,})$/u', $title, $m)) {
+            return [self::fr($m[1]), self::fr(Str::ucfirst($m[2]))];
+        }
+
+        return [self::fr($title), null];
+    }
+
     /** Markdown d'une page (mentions légales…) avec remplacement des {variables} de l'entreprise. */
     public static function markdown(?string $markdown): HtmlString
     {
@@ -57,7 +91,7 @@ class Site
             '{email}' => $s['email'],
         ]);
 
-        return new HtmlString(Str::markdown($text, ['html_input' => 'strip', 'allow_unsafe_links' => false]));
+        return new HtmlString(self::frHtml(Str::markdown($text, ['html_input' => 'strip', 'allow_unsafe_links' => false])));
     }
 
     public static function tel(): string

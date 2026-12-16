@@ -17,9 +17,9 @@
             {{ $post->readingTime() }} min de lecture
         </p>
         <h3 @class(['mt-2 leading-snug font-semibold', 'text-2xl sm:text-3xl' => $large, 'text-xl' => ! $large])>
-            <a href="{{ route('blog.show', $post) }}" class="transition hover:text-brand-700">{{ $post->title }}</a>
+            <a href="{{ route('blog.show', $post) }}" class="transition hover:text-brand-700">{{ \App\Support\Site::fr($post->title) }}</a>
         </h3>
-        <p @class(['mt-3 leading-relaxed', 'line-clamp-3' => ! $large])>{{ $post->excerpt }}</p>
+        <p @class(['mt-3 leading-relaxed', 'line-clamp-3' => ! $large])>{{ \App\Support\Site::fr($post->excerpt) }}</p>
         <a href="{{ route('blog.show', $post) }}" class="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700">
             Lire l'article <x-icon name="arrow-right" class="size-4 transition group-hover:translate-x-1" />
         </a>

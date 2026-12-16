@@ -12,8 +12,8 @@
         @endif
     </div>
     <div class="flex flex-1 flex-col p-6">
-        <h3 class="text-xl leading-snug font-semibold group-hover:text-brand-700">{{ $training->title }}</h3>
-        <p class="mt-2 line-clamp-3 flex-1 text-[15px] leading-relaxed">{{ $training->summary }}</p>
+        <h3 class="text-xl leading-snug font-semibold group-hover:text-brand-700">{{ \App\Support\Site::fr($training->title) }}</h3>
+        <p class="mt-2 line-clamp-3 flex-1 text-[15px] leading-relaxed">{{ \App\Support\Site::fr($training->summary) }}</p>
         <dl class="mt-5 grid grid-cols-2 gap-3 border-t border-slate-100 pt-4 text-sm">
             <div><dt class="text-xs text-slate-500">Durée</dt><dd class="font-medium text-ink">{{ $training->duration ?: 'Selon le programme' }}</dd></div>
             <div><dt class="text-xs text-slate-500">Tarif</dt><dd class="font-medium text-ink">{{ $training->priceLabel() }}</dd></div>

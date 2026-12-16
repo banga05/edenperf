@@ -18,9 +18,9 @@
             </div>
         @endif
         <h3 class="mt-3 text-xl leading-snug font-semibold">
-            <a href="{{ route('projects.show', $project) }}" class="transition hover:text-brand-700">{{ $project->title }}</a>
+            <a href="{{ route('projects.show', $project) }}" class="transition hover:text-brand-700">{{ \App\Support\Site::fr($project->title) }}</a>
         </h3>
-        <p class="mt-2 flex-1 leading-relaxed">{{ $project->summary }}</p>
+        <p class="mt-2 flex-1 leading-relaxed">{{ \App\Support\Site::fr($project->summary) }}</p>
         <a href="{{ route('projects.show', $project) }}" class="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700">
             Voir l'étude de cas <x-icon name="arrow-right" class="size-4 transition group-hover:translate-x-1" />
         </a>
