@@ -2,9 +2,12 @@
 
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\DownloadController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\QuoteRequestController;
 use App\Http\Controllers\TrainingController;
+use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
+use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PageController::class, 'home'])->name('home');
@@ -29,6 +32,15 @@ Route::post('modeles-gratuits/{download}', [DownloadController::class, 'request'
     ->middleware('throttle:10,1')->name('downloads.request');
 Route::get('modeles-gratuits/fichier/{download:id}/{lead}', [DownloadController::class, 'file'])
     ->whereNumber(['download', 'lead'])->middleware('signed')->name('downloads.file');
+
+// Modèles payants : commande, suivi (lien signé), paiement en ligne, fichier
+Route::post('modeles-gratuits/{download}/commander', [OrderController::class, 'store'])
+    ->name('orders.store')->middleware('throttle:10,1');
+Route::get('commande/{order}', [OrderController::class, 'show'])->name('orders.show'); // signature vérifiée dans le contrôleur
+Route::post('commande/{order}/payer', [OrderController::class, 'pay'])->name('orders.pay')->middleware(['signed', 'throttle:10,1']);
+Route::get('commande/{order}/fichier', [OrderController::class, 'file'])->name('orders.file')->middleware('signed');
+Route::post('paiement/paytech/ipn', [OrderController::class, 'paytechIpn'])->name('payments.paytech.ipn')
+    ->withoutMiddleware([VerifyCsrfToken::class, ValidateCsrfToken::class]);
 
 Route::post('demande-de-devis', [QuoteRequestController::class, 'store'])
     ->middleware('throttle:5,1')

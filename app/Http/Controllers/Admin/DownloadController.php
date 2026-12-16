@@ -25,6 +25,8 @@ class DownloadController extends Controller
             'downloads' => Download::query()->withCount([
                 'leads',
                 'leads as new_leads_count' => fn ($q) => $q->where('status', 'nouveau'),
+                'orders as paid_orders_count' => fn ($q) => $q->where('status', 'paye'),
+                'orders as pending_orders_count' => fn ($q) => $q->where('status', 'en_attente'),
             ])->orderBy('position')->orderByDesc('id')->get(),
         ]);
     }
@@ -69,10 +71,15 @@ class DownloadController extends Controller
 
     private function validated(Request $request, Download $download): array
     {
-        $request->merge(['slug' => Str::slug($request->input('slug') ?: $request->input('title'))]);
+        $request->merge([
+            'slug' => Str::slug($request->input('slug') ?: $request->input('title')),
+            // « 5 000 », « 5000 F » → 5000 ; vide ou 0 = gratuit
+            'price' => preg_replace('/\D/', '', (string) $request->input('price')) ?: null,
+        ]);
 
         $data = $request->validate([
             'title' => ['required', 'string', 'max:255'],
+            'price' => ['nullable', 'integer', 'min:0', 'max:10000000'],
             'slug' => ['required', 'string', 'max:255', Rule::unique('downloads', 'slug')->ignore($download->id), Rule::notIn(['fichier'])],
             'pole' => ['nullable', Rule::in(array_keys(Poles::all()))],
             'summary' => ['required', 'string', 'max:500'],
@@ -88,12 +95,13 @@ class DownloadController extends Controller
             'file.mimes' => 'Le fichier doit être un Excel (.xlsx, .xlsm, .xls), un PDF, un Word, un PowerPoint ou un ZIP.',
             'file.max' => 'Le fichier ne doit pas dépasser 20 Mo.',
         ], [
-            'title' => 'titre', 'slug' => 'adresse (slug)', 'summary' => 'résumé', 'body' => 'description',
+            'title' => 'titre', 'price' => 'prix', 'slug' => 'adresse (slug)', 'summary' => 'résumé', 'body' => 'description',
             'image_file' => 'image', 'file' => 'fichier',
         ]);
 
         $data['features'] = collect(preg_split(self::LIST_LINES, (string) ($data['features_text'] ?? '')))->map(fn ($l) => trim($l, " \t-•"))->filter()->values()->all();
         $data['position'] = (int) ($data['position'] ?? 0);
+        $data['price'] = ($data['price'] ?? 0) > 0 ? (int) $data['price'] : null;
         $data['is_published'] = $request->boolean('is_published');
 
         if ($request->hasFile('image_file')) {

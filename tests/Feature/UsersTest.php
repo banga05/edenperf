@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Mail\PasswordResetLink;
 use App\Mail\UserInvitation;
 use App\Models\AuditLog;
+use App\Models\Faq;
 use App\Models\Permission;
 use App\Models\Pole;
 use App\Models\QuoteRequest;
@@ -36,7 +37,7 @@ class UsersTest extends TestCase
     public function test_default_roles_and_permission_catalog_are_installed(): void
     {
         $this->assertTrue(Role::where('slug', 'admin')->value('is_system'));
-        $this->assertSame(['devis-traiter', 'devis-voir'], Role::where('slug', 'commercial')->first()->permissions->pluck('slug')->sort()->values()->all());
+        $this->assertSame(['commandes-gerer', 'commandes-voir', 'devis-traiter', 'devis-voir'], Role::where('slug', 'commercial')->first()->permissions->pluck('slug')->sort()->values()->all());
         $this->assertGreaterThanOrEqual(25, Permission::count());
         $this->assertTrue($this->admin->isAdmin());
         $this->assertTrue($this->admin->hasPermission('journal-voir'));
@@ -191,10 +192,10 @@ class UsersTest extends TestCase
     public function test_audit_log_records_changes_and_can_be_filtered_and_exported(): void
     {
         $this->actingAs($this->admin);
-        $faq = \App\Models\Faq::first();
+        $faq = Faq::first();
 
         $this->patch("/admin/visibilite/faq/{$faq->id}");
-        $log = AuditLog::where('subject_type', \App\Models\Faq::class)->where('subject_id', $faq->id)->latest('id')->first();
+        $log = AuditLog::where('subject_type', Faq::class)->where('subject_id', $faq->id)->latest('id')->first();
         $this->assertSame('updated', $log->action);
         $this->assertSame('Patron Eden', $log->user_name);
         $this->assertArrayHasKey('is_published', $log->changes);

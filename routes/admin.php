@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\FollowUpController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\NotificationController;
+use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\PageContentController;
 use App\Http\Controllers\Admin\PasswordController;
 use App\Http\Controllers\Admin\PermissionController;
@@ -73,6 +74,12 @@ Route::middleware(['auth', 'auth.session', 'active'])->name('admin.')->group(fun
     Route::patch('demandes/{quote}/statut', [QuoteRequestController::class, 'status'])->name('quotes.status')->middleware('can:devis-traiter');
     Route::patch('demandes/{quote}/montant', [QuoteRequestController::class, 'amount'])->name('quotes.amount')->middleware('can:devis-traiter');
     Route::get('statistiques', StatsController::class)->name('stats');
+
+    // ── Commandes (modèles payants) ──
+    Route::get('commandes', [OrderController::class, 'index'])->name('orders.index')->middleware('can:commandes-voir');
+    Route::post('commandes/{order:id}/paye', [OrderController::class, 'paid'])->name('orders.paid')->middleware('can:commandes-gerer');
+    Route::post('commandes/{order:id}/renvoyer', [OrderController::class, 'resend'])->name('orders.resend')->middleware(['can:commandes-gerer', 'throttle:10,1']);
+    Route::post('commandes/{order:id}/annuler', [OrderController::class, 'cancel'])->name('orders.cancel')->middleware('can:commandes-gerer');
     Route::delete('demandes/{quote}', [QuoteRequestController::class, 'destroy'])->name('quotes.destroy')->middleware('can:devis-supprimer');
 
     // ── Inscriptions ──

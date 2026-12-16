@@ -17,6 +17,8 @@ class Notifier
     public const TYPES = [
         'quote.new' => ['Nouvelle demande de devis', 'Un visiteur a envoyé une demande depuis le site.', 'Clients', 'chat', 'accent', 'devis-voir'],
         'quote.reminder' => ['Relance de devis à faire', 'Une relance programmée sur une demande arrive à échéance.', 'Clients', 'bell', 'amber', 'devis-traiter'],
+        'order.new' => ['Nouvelle commande de modèle', 'Un visiteur a commandé un modèle Excel payant.', 'Clients', 'cart', 'accent', 'commandes-voir'],
+        'order.paid' => ['Paiement reçu', 'Le paiement d\'une commande est confirmé et le modèle envoyé.', 'Clients', 'banknotes', 'green', 'commandes-voir'],
         'registration.new' => ['Nouvelle inscription', 'Quelqu\'un s\'est inscrit à une formation.', 'Formations', 'academic', 'green', 'inscriptions-voir'],
         'registration.waitlist' => ['Inscription en liste d\'attente', 'Une session étant complète, l\'inscription est en attente.', 'Formations', 'clock', 'amber', 'inscriptions-voir'],
         'registration.reminder' => ['Relance d\'inscription à faire', 'Une relance programmée sur une inscription arrive à échéance.', 'Formations', 'bell', 'amber', 'inscriptions-traiter'],

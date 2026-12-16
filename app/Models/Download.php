@@ -31,7 +31,7 @@ class Download extends Model
     public const LINK_DAYS = 7;
 
     protected $fillable = [
-        'title', 'slug', 'pole', 'summary', 'body', 'features', 'image', 'file_path', 'file_name', 'file_size',
+        'title', 'price', 'slug', 'pole', 'summary', 'body', 'features', 'image', 'file_path', 'file_name', 'file_size',
         'is_published', 'position', 'meta_title', 'meta_description',
     ];
 
@@ -39,6 +39,7 @@ class Download extends Model
         'features' => 'array',
         'is_published' => 'boolean',
         'file_size' => 'integer',
+        'price' => 'integer',
         'downloads_count' => 'integer',
     ];
 
@@ -50,6 +51,11 @@ class Download extends Model
     public function leads(): HasMany
     {
         return $this->hasMany(QuoteRequest::class);
+    }
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
     }
 
     /** En ligne = publié, avec un fichier, et pôle (s'il y en a un) publié. */
@@ -73,6 +79,17 @@ class Download extends Model
     public function bodyHtml(): string
     {
         return Site::frHtml(Str::markdown($this->body ?? '', ['html_input' => 'strip', 'allow_unsafe_links' => false]));
+    }
+
+    /** Modèle payant (prix renseigné et supérieur à 0) ? */
+    public function isPaid(): bool
+    {
+        return (int) $this->price > 0;
+    }
+
+    public function priceLabel(): string
+    {
+        return $this->isPaid() ? QuoteRequest::money((int) $this->price) : 'Gratuit';
     }
 
     public function hasFile(): bool

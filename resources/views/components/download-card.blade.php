@@ -1,5 +1,5 @@
 @props(['download'])
-{{-- Carte d'un modèle gratuit (page Modèles gratuits, page du pôle). --}}
+{{-- Carte d'un modèle Excel, gratuit ou payant (page Modèles, page du pôle). --}}
 <article class="card card-hover reveal group flex flex-col overflow-hidden">
     <a href="{{ route('downloads.show', $download) }}" class="relative block aspect-[16/9] overflow-hidden bg-gradient-to-br from-brand-50 to-accent-50" tabindex="-1" aria-hidden="true">
         @if ($download->image)
@@ -7,7 +7,11 @@
         @else
             <x-illustration name="dashboards" :bg="false" class="size-full p-6" />
         @endif
-        <span class="absolute top-4 left-4 rounded-full bg-green-600 px-3 py-1 text-xs font-semibold text-white shadow">Gratuit</span>
+        @if ($download->isPaid())
+            <span class="absolute top-4 left-4 rounded-full bg-brand-800 px-3 py-1 text-xs font-semibold text-white shadow">{{ $download->priceLabel() }}</span>
+        @else
+            <span class="absolute top-4 left-4 rounded-full bg-green-700 px-3 py-1 text-xs font-semibold text-white shadow">Gratuit</span>
+        @endif
     </a>
     <div class="flex flex-1 flex-col p-6">
         @if ($download->file_name)
@@ -18,7 +22,7 @@
         </h3>
         <p class="mt-2 flex-1 leading-relaxed">{{ \App\Support\Site::fr($download->summary) }}</p>
         <a href="{{ route('downloads.show', $download) }}" class="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700">
-            Télécharger gratuitement <x-icon name="download" class="size-4" />
+            @if ($download->isPaid())Découvrir et acheter <x-icon name="arrow-right" class="size-4" />@else Télécharger gratuitement <x-icon name="download" class="size-4" />@endif
         </a>
     </div>
 </article>

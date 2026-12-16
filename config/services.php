@@ -35,4 +35,13 @@ return [
         ],
     ],
 
+    // Paiement en ligne des modèles Excel (Wave, Orange Money, Free Money, carte).
+    // Sans clés : la commande reste « en attente » et le paiement se fait à la main (Wave / OM).
+    'paytech' => [
+        'key' => env('PAYTECH_API_KEY'),
+        'secret' => env('PAYTECH_API_SECRET'),
+        'env' => env('PAYTECH_ENV', 'test'), // « test » (montants fictifs) ou « prod »
+        'url' => env('PAYTECH_URL', 'https://paytech.sn'),
+    ],
+
 ];

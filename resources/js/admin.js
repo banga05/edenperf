@@ -146,6 +146,17 @@ document.querySelectorAll('[data-password-strength]').forEach((input) => {
     });
 });
 
+// Bouton qui ouvre / ferme un volet (ex. « Paiement reçu » dans Commandes)
+document.querySelectorAll('[data-toggle-panel]').forEach((btn) => {
+    const panel = document.getElementById(btn.dataset.togglePanel);
+    btn.addEventListener('click', () => {
+        if (!panel) return;
+        panel.hidden = !panel.hidden;
+        btn.setAttribute('aria-expanded', String(!panel.hidden));
+        if (!panel.hidden) panel.querySelector('select, input')?.focus();
+    });
+});
+
 // Fiche demande / inscription : bouton « Reporter » de la relance
 document.querySelectorAll('[data-toggle-reminder]').forEach((btn) => {
     const panel = btn.closest('section')?.querySelector('[data-reminder-form]');

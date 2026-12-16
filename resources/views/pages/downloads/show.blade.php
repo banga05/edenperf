@@ -1,5 +1,7 @@
 @use('App\Support\Site')
 @php
+    $paid = $download->isPaid();
+    $online = \App\Support\PayTech::enabled();
     $schema = [[
         '@context' => 'https://schema.org',
         '@type' => 'CreativeWork',
@@ -7,29 +9,33 @@
         'description' => $download->summary,
         'image' => $download->imageUrl(),
         'inLanguage' => 'fr',
-        'isAccessibleForFree' => true,
-        'offers' => ['@type' => 'Offer', 'price' => 0, 'priceCurrency' => 'XOF'],
+        'isAccessibleForFree' => ! $paid,
+        'offers' => ['@type' => 'Offer', 'price' => (int) $download->price, 'priceCurrency' => 'XOF', 'availability' => 'https://schema.org/InStock'],
         'publisher' => ['@id' => url('/').'#organisation'],
     ], [
         '@context' => 'https://schema.org',
         '@type' => 'BreadcrumbList',
         'itemListElement' => [
             ['@type' => 'ListItem', 'position' => 1, 'name' => 'Accueil', 'item' => route('home')],
-            ['@type' => 'ListItem', 'position' => 2, 'name' => 'Modèles gratuits', 'item' => route('downloads.index')],
+            ['@type' => 'ListItem', 'position' => 2, 'name' => 'Modèles Excel', 'item' => route('downloads.index')],
             ['@type' => 'ListItem', 'position' => 3, 'name' => $download->title, 'item' => url()->current()],
         ],
     ]];
     $pole = $download->pole ? \App\Support\Poles::find($download->pole) : null;
     $hasErrors = $errors->any();
 @endphp
-<x-layouts.site :title="$download->meta_title ?: $download->title.' — Modèle gratuit'" :description="$download->meta_description ?: $download->summary" :image="$download->imageUrl()" :schema="$schema">
+<x-layouts.site :title="$download->meta_title ?: $download->title.($paid ? ' — Modèle Excel' : ' — Modèle gratuit')" :description="$download->meta_description ?: $download->summary" :image="$download->imageUrl()" :schema="$schema">
 
-    <x-page-hero eyebrow="Modèle gratuit" :title="$download->title" :lead="$download->summary" :crumbs="[['label' => 'Modèles gratuits', 'url' => route('downloads.index')], ['label' => \Illuminate\Support\Str::limit($download->title, 40)]]">
+    <x-page-hero :eyebrow="$paid ? 'Modèle Excel · '.$download->priceLabel() : 'Modèle gratuit'" :title="$download->title" :lead="$download->summary" :crumbs="[['label' => 'Modèles Excel', 'url' => route('downloads.index')], ['label' => \Illuminate\Support\Str::limit($download->title, 40)]]">
         <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-            <a href="#telecharger" class="btn-accent !px-7 !py-4 text-base">Télécharger gratuitement <x-icon name="download" class="size-4" /></a>
+            @if ($paid)
+                <a href="#telecharger" class="btn-accent !px-7 !py-4 text-base">Acheter · {{ $download->priceLabel() }} <x-icon name="cart" class="size-4" /></a>
+            @else
+                <a href="#telecharger" class="btn-accent !px-7 !py-4 text-base">Télécharger gratuitement <x-icon name="download" class="size-4" /></a>
+            @endif
         </div>
         <ul class="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-brand-100/80">
-            @foreach (array_filter(['100 % gratuit', $download->fileLabel(), 'Lien reçu aussi par e-mail']) as $point)
+            @foreach (array_filter($paid ? [$download->fileLabel(), 'Paiement Wave ou Orange Money'.($online ? ', carte' : ''), 'Fichier envoyé par e-mail'] : ['100 % gratuit', $download->fileLabel(), 'Lien reçu aussi par e-mail']) as $point)
                 <li class="flex items-center gap-2"><span class="flex size-5 items-center justify-center rounded-full bg-accent-500/20 text-accent-300"><x-icon name="check" class="size-3" /></span>{{ $point }}</li>
             @endforeach
         </ul>
@@ -81,14 +87,22 @@
                     <p class="mt-3 text-xs text-slate-500">{{ $download->fileLabel() }} · lien valable {{ \App\Models\Download::LINK_DAYS }} jours</p>
                 </div>
             @else
-                <form method="POST" action="{{ route('downloads.request', $download) }}" data-quote-form @if ($hasErrors) data-has-errors @endif class="card relative overflow-hidden !rounded-[1.75rem] p-6 shadow-[0_40px_80px_-40px_rgb(6_17_49/0.35)] sm:p-8" novalidate>
+                <form method="POST" action="{{ $paid ? route('orders.store', $download) : route('downloads.request', $download) }}" data-quote-form @if ($hasErrors) data-has-errors @endif class="card relative overflow-hidden !rounded-[1.75rem] p-6 shadow-[0_40px_80px_-40px_rgb(6_17_49/0.35)] sm:p-8" novalidate>
                     <div class="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-brand-700 via-brand-500 to-accent-500"></div>
                     @csrf
                     <input type="hidden" name="_ts" value="">
                     <div class="hidden" aria-hidden="true"><label>Site web <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
 
-                    <h2 class="text-2xl font-semibold">Recevoir le modèle</h2>
-                    <p class="mt-1 text-sm text-slate-500">Gratuit. Le lien de téléchargement s'affiche aussitôt et vous est aussi envoyé par e-mail.</p>
+                    @if ($paid)
+                        <div class="flex items-baseline justify-between gap-3">
+                            <h2 class="text-2xl font-semibold">Acheter le modèle</h2>
+                            <p class="shrink-0 font-display text-2xl font-semibold text-brand-800">{{ $download->priceLabel() }}</p>
+                        </div>
+                        <p class="mt-1 text-sm text-slate-500">{{ $online ? 'Paiement sécurisé par Wave, Orange Money, Free Money ou carte.' : 'Paiement par Wave ou Orange Money.' }} Le fichier vous est envoyé par e-mail dès le paiement confirmé.</p>
+                    @else
+                        <h2 class="text-2xl font-semibold">Recevoir le modèle</h2>
+                        <p class="mt-1 text-sm text-slate-500">Gratuit. Le lien de téléchargement s'affiche aussitôt et vous est aussi envoyé par e-mail.</p>
+                    @endif
 
                     @if ($hasErrors)
                         <div class="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">Merci de vérifier les champs indiqués ci-dessous.</div>
@@ -116,12 +130,17 @@
                         </div>
                         <label class="flex items-start gap-3 text-sm text-slate-600">
                             <input type="checkbox" name="consent" value="1" class="mt-0.5 size-4 shrink-0 rounded accent-brand-700" @checked(old('consent'))>
-                            <span>J'accepte de recevoir le modèle et d'être recontacté(e) par {{ $site['company_name'] }}. <a href="{{ route('privacy') }}" class="text-brand-700 underline underline-offset-2">En savoir plus</a></span>
+                            <span>{{ $paid ? "J'accepte que ces informations servent à traiter ma commande" : "J'accepte de recevoir le modèle et d'être recontacté(e)" }} par {{ $site['company_name'] }}. <a href="{{ route('privacy') }}" class="text-brand-700 underline underline-offset-2">En savoir plus</a></span>
                         </label>
                         @error('consent') <p class="field-error">{{ $message }}</p> @enderror
                     </div>
 
-                    <button type="submit" class="btn-accent mt-6 w-full !py-4 text-base"><x-icon name="download" class="size-5" /> <span data-label>Télécharger gratuitement</span></button>
+                    @if ($paid)
+                        <button type="submit" class="btn-accent mt-6 w-full !py-4 text-base"><x-icon name="cart" class="size-5" /> <span data-label>Commander · {{ $download->priceLabel() }}</span></button>
+                        <p class="mt-3 text-center text-xs text-slate-500">{{ $online ? 'Vous serez redirigé vers la page de paiement sécurisée.' : 'Vous recevrez les instructions de paiement à l\'écran et par e-mail.' }}</p>
+                    @else
+                        <button type="submit" class="btn-accent mt-6 w-full !py-4 text-base"><x-icon name="download" class="size-5" /> <span data-label>Télécharger gratuitement</span></button>
+                    @endif
                 </form>
             @endif
         </aside>
@@ -131,7 +150,7 @@
         <section class="bg-slate-50 py-20 sm:py-24">
             <div class="container-page">
                 <span class="eyebrow">À découvrir aussi</span>
-                <h2 class="section-title">Autres modèles gratuits</h2>
+                <h2 class="section-title">Autres modèles Excel</h2>
                 <div class="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                     @foreach ($others as $other)
                         <x-download-card :download="$other" />

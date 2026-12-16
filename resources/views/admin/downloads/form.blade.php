@@ -68,6 +68,18 @@
                 </label>
             </x-admin.section>
 
+            <x-admin.section title="Prix" icon="banknotes" intro="Laissez vide pour un modèle gratuit (offert contre nom, WhatsApp et e-mail).">
+                <label class="block">
+                    <span class="field-label">Prix de vente</span>
+                    <span class="relative block">
+                        <input name="price" inputmode="numeric" class="field !pr-20" value="{{ old('price', $download->price) }}" placeholder="Gratuit" maxlength="12">
+                        <span class="pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm font-semibold text-slate-500">F CFA</span>
+                    </span>
+                    <span class="mt-1.5 block text-xs text-slate-500">Avec un prix, le visiteur commande puis paie (Wave, Orange Money{{ \App\Support\PayTech::enabled() ? ', carte' : '' }}) ; le fichier part dès le paiement confirmé. Suivi dans Clients → Commandes.</span>
+                    @error('price') <span class="field-error block">{{ $message }}</span> @enderror
+                </label>
+            </x-admin.section>
+
             <x-admin.section title="Publication" icon="eye">
                 <x-admin.toggle name="is_published" :checked="(bool) old('is_published', $download->is_published)" label="Visible sur le site" help="Il faut un fichier pour le mettre en ligne." />
                 <div class="grid grid-cols-[1fr_6rem] gap-3">

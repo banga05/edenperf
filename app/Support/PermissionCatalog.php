@@ -17,6 +17,10 @@ class PermissionCatalog
             'devis-traiter' => ['Traiter les demandes', 'Changer le statut, ajouter des notes, programmer des relances, envoyer les messages.'],
             'devis-supprimer' => ['Supprimer des demandes', 'Supprimer définitivement une demande et son historique.'],
         ]],
+        'Commandes' => ['cart', 'Ventes de modèles Excel et paiements', [
+            'commandes-voir' => ['Voir les commandes', 'Consulter les ventes de modèles et leur paiement.'],
+            'commandes-gerer' => ['Gérer les commandes', 'Confirmer un paiement reçu, renvoyer le lien de téléchargement, annuler une commande.'],
+        ]],
         'Inscriptions' => ['users', 'Inscriptions aux formations', [
             'inscriptions-voir' => ['Voir les inscriptions', 'Consulter la liste et les fiches des inscriptions.'],
             'inscriptions-traiter' => ['Traiter les inscriptions', 'Changer le statut, la session, les notes et les relances.'],
@@ -39,7 +43,7 @@ class PermissionCatalog
             'realisations-gerer' => ['Réalisations', 'Gérer le portfolio.'],
             'temoignages-gerer' => ['Témoignages', 'Gérer les avis clients.'],
             'faq-gerer' => ['Questions fréquentes', 'Gérer la FAQ.'],
-            'modeles-gerer' => ['Modèles gratuits', 'Ajouter, modifier et masquer les modèles à télécharger.'],
+            'modeles-gerer' => ['Modèles Excel', 'Ajouter, modifier, fixer le prix et masquer les modèles à télécharger.'],
             'mediatheque-gerer' => ['Médiathèque', 'Envoyer des images, les retrouver et supprimer celles qui ne servent plus.'],
         ]],
         'Paramètres' => ['wrench', 'Réglages généraux du site', [
@@ -62,7 +66,7 @@ class PermissionCatalog
     /** Rôles créés à l'installation (modifiables ensuite, sauf Administrateur). */
     public const DEFAULT_ROLES = [
         'admin' => ['Administrateur', 'Accès complet à tout le back-office, y compris les utilisateurs et les rôles.', 'accent', true, []],
-        'commercial' => ['Commercial', 'Suit les demandes de devis : appels, relances, messages.', 'brand', false, ['devis-voir', 'devis-traiter']],
+        'commercial' => ['Commercial', 'Suit les demandes de devis et les ventes : appels, relances, messages.', 'brand', false, ['devis-voir', 'devis-traiter', 'commandes-voir', 'commandes-gerer']],
         'formation' => ['Responsable formations', 'Gère le catalogue, les sessions et les inscriptions.', 'green', false,
             ['inscriptions-voir', 'inscriptions-traiter', 'inscriptions-exporter', 'formations-voir', 'formations-gerer']],
         'redacteur' => ['Rédacteur', 'Écrit les articles et met à jour le contenu du site.', 'violet', false,

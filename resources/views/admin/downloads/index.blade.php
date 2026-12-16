@@ -6,11 +6,11 @@
         'masque' => ['Masqués', $downloads->count() - $online],
     ];
 @endphp
-<x-layouts.admin title="Modèles gratuits">
+<x-layouts.admin title="Modèles Excel">
     <x-slot:header>
         <div>
-            <h1 class="text-2xl font-semibold sm:text-3xl">Modèles gratuits</h1>
-            <p class="mt-1 text-sm text-slate-500">À télécharger contre nom, WhatsApp et e-mail : chaque téléchargement arrive dans les demandes, à suivre comme un prospect.</p>
+            <h1 class="text-2xl font-semibold sm:text-3xl">Modèles Excel</h1>
+            <p class="mt-1 text-sm text-slate-500">Gratuits : à télécharger contre nom, WhatsApp et e-mail (chaque téléchargement arrive dans les demandes). Payants : chaque achat arrive dans les commandes.</p>
         </div>
         <div class="flex flex-wrap gap-2">
             <a href="{{ route('downloads.index') }}" target="_blank" class="btn-outline"><x-icon name="external" class="size-4" /> Page publique</a>
@@ -33,6 +33,7 @@
                         @else
                             <x-illustration name="dashboards" class="size-full" />
                         @endif
+                        <span class="absolute top-3 right-3 rounded-full {{ $download->isPaid() ? 'bg-brand-800' : 'bg-green-700' }} px-2.5 py-1 text-xs font-semibold text-white shadow">{{ $download->priceLabel() }}</span>
                         @if (! $download->file_path)<span class="absolute top-3 left-3 rounded-full bg-amber-500 px-2.5 py-1 text-xs font-semibold text-white shadow">Fichier manquant</span>@endif
                     </a>
                     <div class="flex flex-1 flex-col p-5">
@@ -42,10 +43,17 @@
                         </div>
                         <a href="{{ route('admin.downloads.edit', $download) }}" class="mt-2 font-display text-lg leading-snug font-semibold text-ink hover:text-brand-700">{{ $download->title }}</a>
                         <dl class="mt-3 grid grid-cols-2 gap-2 text-center text-xs">
-                            <a href="{{ route('admin.quotes.index', ['modele' => $download->id]) }}" class="rounded-xl bg-slate-50 px-2 py-2 hover:bg-brand-50">
-                                <dt class="text-slate-500">Prospects</dt>
-                                <dd class="font-display text-lg font-semibold text-ink">{{ $download->leads_count }}@if ($download->new_leads_count)<span class="ml-1 rounded-full bg-accent-500 px-1.5 py-0.5 align-middle text-[10px] text-white">{{ $download->new_leads_count }} nouv.</span>@endif</dd>
-                            </a>
+                            @if ($download->isPaid() || $download->paid_orders_count)
+                                <a href="{{ route('admin.orders.index', ['modele' => $download->id]) }}" class="rounded-xl bg-slate-50 px-2 py-2 hover:bg-brand-50">
+                                    <dt class="text-slate-500">Ventes</dt>
+                                    <dd class="font-display text-lg font-semibold text-ink">{{ $download->paid_orders_count }}@if ($download->pending_orders_count)<span class="ml-1 rounded-full bg-amber-500 px-1.5 py-0.5 align-middle text-[10px] text-white">{{ $download->pending_orders_count }} à payer</span>@endif</dd>
+                                </a>
+                            @else
+                                <a href="{{ route('admin.quotes.index', ['modele' => $download->id]) }}" class="rounded-xl bg-slate-50 px-2 py-2 hover:bg-brand-50">
+                                    <dt class="text-slate-500">Prospects</dt>
+                                    <dd class="font-display text-lg font-semibold text-ink">{{ $download->leads_count }}@if ($download->new_leads_count)<span class="ml-1 rounded-full bg-accent-500 px-1.5 py-0.5 align-middle text-[10px] text-white">{{ $download->new_leads_count }} nouv.</span>@endif</dd>
+                                </a>
+                            @endif
                             <div class="rounded-xl bg-slate-50 px-2 py-2">
                                 <dt class="text-slate-500">Téléchargements</dt>
                                 <dd class="font-display text-lg font-semibold text-ink">{{ $download->downloads_count }}</dd>

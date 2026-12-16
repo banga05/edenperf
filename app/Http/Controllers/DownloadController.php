@@ -49,6 +49,10 @@ class DownloadController extends Controller
     public function request(Request $request, Download $download): RedirectResponse
     {
         abort_unless($download->isVisible(), 404);
+        // Modèle payant : jamais délivré par le formulaire gratuit
+        if ($download->isPaid()) {
+            return redirect()->to(route('downloads.show', $download).'#telecharger');
+        }
 
         // Anti-spam : champ piège + délai minimum
         if (filled($request->input('website')) || ($request->integer('_ts') > 0 && time() - $request->integer('_ts') < 3)) {

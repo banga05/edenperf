@@ -30,6 +30,9 @@ return [
         'instagram' => 'https://www.instagram.com/Eden.Performances.Officiel/',
         'rccm' => 'SNDKR2021B24125',
         'ninea' => '008722911',
+        // Numéros qui reçoivent le paiement des modèles payants (vide = « nous vous contactons »)
+        'payment_wave' => null,
+        'payment_orange_money' => null,
         'founded_year' => 2021,
 
         // ─── Messages tout prêts (fiches demande / inscription du back-office) ───

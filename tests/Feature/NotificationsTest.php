@@ -64,7 +64,7 @@ class NotificationsTest extends TestCase
     public function test_preferences_turn_a_type_off(): void
     {
         $this->actingAs($this->commercial)->put('/admin/notifications/reglages', ['enabled' => ['quote.reminder']])->assertSessionHasNoErrors();
-        $this->assertSame(['quote.new'], $this->commercial->fresh()->notification_prefs);
+        $this->assertEqualsCanonicalizing(['quote.new', 'order.new', 'order.paid'], $this->commercial->fresh()->notification_prefs);
         // Un type hors de ses droits est refusé
         $this->put('/admin/notifications/reglages', ['enabled' => ['session.full']])->assertSessionHasErrors('enabled.0');
 

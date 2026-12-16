@@ -3,6 +3,21 @@
 namespace App\Support;
 
 use App\Models\AuditLog;
+use App\Models\Faq;
+use App\Models\Order;
+use App\Models\Permission;
+use App\Models\Pole;
+use App\Models\Post;
+use App\Models\PostCategory;
+use App\Models\Project;
+use App\Models\QuoteRequest;
+use App\Models\Registration;
+use App\Models\Role;
+use App\Models\Setting;
+use App\Models\Testimonial;
+use App\Models\Training;
+use App\Models\TrainingSession;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use Throwable;
@@ -20,20 +35,21 @@ class Audit
 
     /** Nom lisible du module selon le modèle. */
     public const MODULES = [
-        \App\Models\User::class => 'Utilisateurs',
-        \App\Models\Role::class => 'Rôles',
-        \App\Models\Permission::class => 'Permissions',
-        \App\Models\Pole::class => 'Pôles',
-        \App\Models\Post::class => 'Publications',
-        \App\Models\PostCategory::class => 'Catégories d\'articles',
-        \App\Models\Training::class => 'Formations',
-        \App\Models\TrainingSession::class => 'Sessions de formation',
-        \App\Models\Project::class => 'Réalisations',
-        \App\Models\Testimonial::class => 'Témoignages',
-        \App\Models\Faq::class => 'Questions fréquentes',
-        \App\Models\QuoteRequest::class => 'Demandes de devis',
-        \App\Models\Registration::class => 'Inscriptions',
-        \App\Models\Setting::class => 'Paramètres',
+        User::class => 'Utilisateurs',
+        Role::class => 'Rôles',
+        Permission::class => 'Permissions',
+        Pole::class => 'Pôles',
+        Post::class => 'Publications',
+        PostCategory::class => 'Catégories d\'articles',
+        Training::class => 'Formations',
+        TrainingSession::class => 'Sessions de formation',
+        Project::class => 'Réalisations',
+        Testimonial::class => 'Témoignages',
+        Faq::class => 'Questions fréquentes',
+        QuoteRequest::class => 'Demandes de devis',
+        Registration::class => 'Inscriptions',
+        Order::class => 'Commandes',
+        Setting::class => 'Paramètres',
     ];
 
     /** Libellés des champs les plus courants. */

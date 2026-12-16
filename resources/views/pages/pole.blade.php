@@ -108,8 +108,9 @@
         </section>
     @endif
 
-    {{-- ═══ Modèles gratuits de ce pôle ═══ --}}
+    {{-- ═══ Modèles Excel de ce pôle (gratuits et/ou payants) ═══ --}}
     @if ($downloads->isNotEmpty())
+        @php $allPaid = $downloads->every(fn ($d) => $d->isPaid()); $anyPaid = $downloads->contains(fn ($d) => $d->isPaid()); @endphp
         <section class="section !pt-0">
             <div class="container-page">
                 <div class="relative isolate overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-50 via-white to-accent-50 p-6 ring-1 ring-brand-100 sm:p-10">
@@ -117,9 +118,9 @@
                         @php $d = $downloads->first(); @endphp
                         <div class="grid items-center gap-10 lg:grid-cols-[1fr_24rem]">
                             <div>
-                                <span class="eyebrow">Offert</span>
-                                <h2 class="section-title">Un modèle gratuit à télécharger</h2>
-                                <p class="section-lead">Testez par vous-même avant de vous lancer : prêt à l'emploi, sans engagement.</p>
+                                <span class="eyebrow">{{ $d->isPaid() ? 'Prêt à l’emploi' : 'Offert' }}</span>
+                                <h2 class="section-title">{{ $d->isPaid() ? 'Un modèle Excel prêt à l’emploi' : 'Un modèle gratuit à télécharger' }}</h2>
+                                <p class="section-lead">{{ $d->isPaid() ? 'Commencez tout de suite, sans attendre un développement sur mesure : '.$d->priceLabel().', payable par Wave ou Orange Money.' : 'Testez par vous-même avant de vous lancer : prêt à l’emploi, sans engagement.' }}</p>
                                 @if ($d->features)
                                     <ul class="mt-6 grid gap-2 sm:grid-cols-2">
                                         @foreach (array_slice($d->features, 0, 4) as $feature)
@@ -127,16 +128,20 @@
                                         @endforeach
                                     </ul>
                                 @endif
-                                <a href="{{ route('downloads.show', $d) }}" class="btn-accent mt-8"><x-icon name="download" class="size-4" /> Télécharger gratuitement</a>
+                                @if ($d->isPaid())
+                                    <a href="{{ route('downloads.show', $d) }}" class="btn-accent mt-8"><x-icon name="cart" class="size-4" /> Découvrir le modèle · {{ $d->priceLabel() }}</a>
+                                @else
+                                    <a href="{{ route('downloads.show', $d) }}" class="btn-accent mt-8"><x-icon name="download" class="size-4" /> Télécharger gratuitement</a>
+                                @endif
                             </div>
                             <x-download-card :download="$d" />
                         </div>
                     @else
                         <div class="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
                             <div>
-                                <span class="eyebrow">Offert</span>
-                                <h2 class="section-title">Nos modèles gratuits à télécharger</h2>
-                                <p class="section-lead">Testez par vous-même avant de vous lancer : prêts à l'emploi, sans engagement.</p>
+                                <span class="eyebrow">{{ $anyPaid ? 'Prêts à l’emploi' : 'Offert' }}</span>
+                                <h2 class="section-title">{{ $allPaid ? 'Nos modèles Excel prêts à l’emploi' : ($anyPaid ? 'Nos modèles Excel, dont des gratuits' : 'Nos modèles gratuits à télécharger') }}</h2>
+                                <p class="section-lead">{{ $anyPaid ? 'Testez un modèle offert, ou passez directement à un modèle complet : prêts à l’emploi, sans engagement.' : 'Testez par vous-même avant de vous lancer : prêts à l’emploi, sans engagement.' }}</p>
                             </div>
                             <a href="{{ route('downloads.index') }}" class="btn-outline">Tous les modèles <x-icon name="arrow-right" class="size-4" /></a>
                         </div>

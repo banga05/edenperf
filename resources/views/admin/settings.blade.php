@@ -15,6 +15,10 @@
             'facebook' => ['facebook', 'url', null, 'https://www.facebook.com/…'],
             'instagram' => ['instagram', 'url', null, 'https://www.instagram.com/…'],
         ]],
+        'paiement' => ['Paiement des modèles', 'banknotes', 'Numéros indiqués aux acheteurs d’un modèle Excel payant pour régler par transfert. Laissez vide : l’acheteur est prévenu que vous le contactez sur WhatsApp.', [
+            'payment_wave' => ['banknotes', 'tel', 'Numéro du compte Wave qui reçoit les paiements.', '78 383 91 62'],
+            'payment_orange_money' => ['banknotes', 'tel', 'Numéro Orange Money qui reçoit les paiements.', '78 383 91 62'],
+        ]],
         'alertes' => ['Alertes e-mail', 'bell', 'Où arrivent les nouvelles demandes de devis, les inscriptions et les rappels de relance.', [
             'notification_email' => ['bell', 'email', 'Utilisez une adresse que vous consultez chaque jour.', 'contact@edenperf.com'],
         ]],

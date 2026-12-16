@@ -4,6 +4,7 @@
     $unreadNotifs = $user->unreadNotifications()->count();
     // Pastilles « nouveau » uniquement pour les parties que la personne peut ouvrir
     $newQuotes = $user->can('devis-voir') ? \App\Models\QuoteRequest::query()->where('status', 'nouveau')->count() : 0;
+    $pendingOrders = $user->can('commandes-voir') ? \App\Models\Order::query()->where('status', 'en_attente')->count() : 0;
     $newRegistrations = $user->can('inscriptions-voir') ? \App\Models\Registration::query()->where('status', 'nouveau')->count() : 0;
     $initials = collect(preg_split('/\s+/', trim($user->name)))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('');
 
@@ -11,6 +12,7 @@
     $groups = [
         ['key' => 'clients', 'label' => 'Clients', 'icon' => 'chat', 'items' => [
             ['route' => 'admin.quotes.index', 'match' => 'admin.quotes.*', 'icon' => 'chat', 'label' => 'Demandes de devis', 'badge' => $newQuotes, 'can' => 'devis-voir'],
+            ['route' => 'admin.orders.index', 'match' => 'admin.orders.*', 'icon' => 'cart', 'label' => 'Commandes', 'badge' => $pendingOrders, 'can' => 'commandes-voir'],
             ['route' => 'admin.stats', 'match' => 'admin.stats', 'icon' => 'chart', 'label' => 'Statistiques', 'can' => $user->can('devis-voir') ? 'devis-voir' : 'inscriptions-voir'],
         ]],
         ['key' => 'formations', 'label' => 'Formations', 'icon' => 'academic', 'items' => [
@@ -23,7 +25,7 @@
             ['route' => 'admin.posts.index', 'match' => ['admin.posts.*', 'admin.post-categories.*'], 'icon' => 'book', 'label' => 'Publications', 'can' => 'publications-voir'],
             ['route' => 'admin.projects.index', 'match' => 'admin.projects.*', 'icon' => 'briefcase', 'label' => 'Réalisations', 'can' => 'realisations-gerer'],
             ['route' => 'admin.testimonials.index', 'match' => 'admin.testimonials.*', 'icon' => 'star', 'label' => 'Témoignages', 'can' => 'temoignages-gerer'],
-            ['route' => 'admin.downloads.index', 'match' => 'admin.downloads.*', 'icon' => 'download', 'label' => 'Modèles gratuits', 'can' => 'modeles-gerer'],
+            ['route' => 'admin.downloads.index', 'match' => 'admin.downloads.*', 'icon' => 'download', 'label' => 'Modèles Excel', 'can' => 'modeles-gerer'],
             ['route' => 'admin.media.index', 'match' => 'admin.media.*', 'icon' => 'photo', 'label' => 'Médiathèque', 'can' => 'mediatheque-gerer'],
             ['route' => 'admin.faqs.index', 'match' => 'admin.faqs.*', 'icon' => 'search', 'label' => 'Questions fréquentes', 'can' => 'faq-gerer'],
         ]],
