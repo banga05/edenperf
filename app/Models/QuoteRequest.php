@@ -32,10 +32,16 @@ class QuoteRequest extends Model
 
     protected $fillable = [
         'pole', 'download_id', 'downloaded_at', 'name', 'phone', 'email', 'company', 'details', 'message',
-        'status', 'notes', 'source_url', 'ip', 'user_agent',
+        'status', 'amount', 'notes', 'source_url', 'ip', 'user_agent',
     ];
 
-    protected $casts = ['details' => 'array', 'downloaded_at' => 'datetime'];
+    protected $casts = ['details' => 'array', 'downloaded_at' => 'datetime', 'amount' => 'integer'];
+
+    /** Montant formaté : « 450 000 F CFA ». */
+    public static function money(?int $amount): string
+    {
+        return $amount === null ? '—' : number_format($amount, 0, ',', "\u{202F}")."\u{00A0}F\u{00A0}CFA";
+    }
 
     /** Modèle gratuit téléchargé (prospect venu d'un téléchargement). */
     public function download(): BelongsTo

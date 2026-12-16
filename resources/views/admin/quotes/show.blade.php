@@ -132,6 +132,23 @@
         <div class="min-w-0 space-y-6 max-lg:contents">
             @can('devis-traiter')<div class="max-lg:order-1"><x-admin.follow-up.reminder :record="$quote" /></div>@endcan
 
+            {{-- Montant du devis : alimente les statistiques (chiffre d'affaires gagné, devis en attente) --}}
+            <x-admin.section class="max-lg:order-3" title="Montant du devis" icon="banknotes" :intro="$quote->amount === null ? 'Pas encore chiffré.' : \App\Models\QuoteRequest::money($quote->amount)">
+                @can('devis-traiter')
+                    <form method="POST" action="{{ route('admin.quotes.amount', $quote) }}" class="flex items-end gap-2">
+                        @csrf
+                        @method('PATCH')
+                        <label class="min-w-0 flex-1">
+                            <span class="field-label">Montant (F CFA)</span>
+                            <input type="text" name="amount" inputmode="numeric" autocomplete="off" value="{{ old('amount', $quote->amount !== null ? number_format($quote->amount, 0, ',', ' ') : '') }}" placeholder="Ex. : 450 000" class="field">
+                        </label>
+                        <button class="btn-primary shrink-0">Enregistrer</button>
+                    </form>
+                    @error('amount')<p class="field-error">{{ $message }}</p>@enderror
+                    <p class="mt-2 text-xs text-slate-500">Laissez vide si le devis n'est pas encore chiffré.</p>
+                @endcan
+            </x-admin.section>
+
             <x-admin.section class="max-lg:order-3" title="Coordonnées" icon="users">
                 <ul class="-my-2 divide-y divide-slate-100 text-sm">
                     @foreach (array_filter([

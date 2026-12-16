@@ -11,6 +11,7 @@
     $groups = [
         ['key' => 'clients', 'label' => 'Clients', 'icon' => 'chat', 'items' => [
             ['route' => 'admin.quotes.index', 'match' => 'admin.quotes.*', 'icon' => 'chat', 'label' => 'Demandes de devis', 'badge' => $newQuotes, 'can' => 'devis-voir'],
+            ['route' => 'admin.stats', 'match' => 'admin.stats', 'icon' => 'chart', 'label' => 'Statistiques', 'can' => $user->can('devis-voir') ? 'devis-voir' : 'inscriptions-voir'],
         ]],
         ['key' => 'formations', 'label' => 'Formations', 'icon' => 'academic', 'items' => [
             ['route' => 'admin.registrations.index', 'match' => 'admin.registrations.*', 'icon' => 'users', 'label' => 'Inscriptions', 'badge' => $newRegistrations, 'can' => 'inscriptions-voir'],

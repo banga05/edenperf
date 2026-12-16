@@ -111,6 +111,21 @@ class QuoteRequestController extends Controller
         return back()->with('success', 'Statut mis à jour : '.$quote->statusLabel().'.');
     }
 
+    /** Montant du devis (F CFA) : vide = pas encore chiffré. */
+    public function amount(Request $request, QuoteRequest $quote): RedirectResponse
+    {
+        $request->merge(['amount' => preg_replace('/\D/', '', (string) $request->input('amount')) ?: null]);
+        $data = $request->validate(['amount' => ['nullable', 'integer', 'min:0', 'max:999999999999']], [], ['amount' => 'montant']);
+
+        $amount = $data['amount'] === null ? null : (int) $data['amount'];
+        if ($amount !== $quote->amount) {
+            $quote->update(['amount' => $amount]);
+            $quote->log('note', 'Montant du devis : '.QuoteRequest::money($amount).'.');
+        }
+
+        return back()->with('success', 'Montant enregistré.');
+    }
+
     public function destroy(QuoteRequest $quote): RedirectResponse
     {
         $quote->delete();

@@ -20,6 +20,7 @@ use App\Http\Controllers\Admin\QuoteRequestController;
 use App\Http\Controllers\Admin\RegistrationController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\Admin\StatsController;
 use App\Http\Controllers\Admin\TestimonialController;
 use App\Http\Controllers\Admin\TrainingController;
 use App\Http\Controllers\Admin\TrainingSessionController;
@@ -70,6 +71,8 @@ Route::middleware(['auth', 'auth.session', 'active'])->name('admin.')->group(fun
     Route::get('demandes/{quote}', [QuoteRequestController::class, 'show'])->name('quotes.show')->middleware('can:devis-voir');
     Route::patch('demandes/{quote}', [QuoteRequestController::class, 'update'])->name('quotes.update')->middleware('can:devis-traiter');
     Route::patch('demandes/{quote}/statut', [QuoteRequestController::class, 'status'])->name('quotes.status')->middleware('can:devis-traiter');
+    Route::patch('demandes/{quote}/montant', [QuoteRequestController::class, 'amount'])->name('quotes.amount')->middleware('can:devis-traiter');
+    Route::get('statistiques', StatsController::class)->name('stats');
     Route::delete('demandes/{quote}', [QuoteRequestController::class, 'destroy'])->name('quotes.destroy')->middleware('can:devis-supprimer');
 
     // ── Inscriptions ──
