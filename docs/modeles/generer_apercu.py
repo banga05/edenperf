@@ -1,11 +1,14 @@
 """
-Image d'aperçu (1920 × 1080) du modèle « Tableau de bord des ventes » pour le site :
+Image d'aperçu (1920 × 1080) d'un modèle Excel pour le site :
 capture du tableau de bord (exportée depuis Excel) mise dans une fenêtre Excel, sur fond aux couleurs Eden.
 
-    python docs/modeles/generer_apercu.py chemin/capture.png   (nécessite Pillow)
+    python docs/modeles/generer_apercu.py chemin/capture.png [coupe]   (nécessite Pillow)
+        → modèle « Tableau de bord des ventes » (réglages par défaut)
+    python docs/modeles/generer_apercu.py capture.png 1 --fichier gestion-de-stock-pme.xlsx \
+        --onglets "Mode d'emploi,Tableau de bord,Mouvements,Articles,Paramètres" --sortie apercu-gestion-stock.jpg
 """
 
-import sys
+import argparse
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -13,10 +16,19 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 W, H = 1920, 1080
 NAVY, BLUE, ORANGE, GREEN = (6, 17, 49), (11, 63, 181), (242, 112, 28), (33, 115, 70)
 FONTS = Path("C:/Windows/Fonts")
-OUT = Path(__file__).with_name("apercu-tableau-de-bord-ventes.jpg")
 
-capture = Image.open(sys.argv[1]).convert("RGB")
-crop_ratio = float(sys.argv[2]) if len(sys.argv) > 2 else 0.952   # coupe sous le graphique du Top 10
+parser = argparse.ArgumentParser()
+parser.add_argument("capture")
+parser.add_argument("coupe", nargs="?", type=float, default=0.952)   # part de la hauteur gardée (coupe sous le Top 10)
+parser.add_argument("--fichier", default="tableau-de-bord-ventes-pme.xlsx")
+parser.add_argument("--onglets", default="Mode d'emploi,Tableau de bord,Ventes,Paramètres")
+parser.add_argument("--sortie", default="apercu-tableau-de-bord-ventes.jpg")
+args = parser.parse_args()
+OUT = Path(__file__).with_name(args.sortie)
+TABS_NAMES = args.onglets.split(",")
+
+capture = Image.open(args.capture).convert("RGB")
+crop_ratio = args.coupe
 capture = capture.crop((0, 0, capture.width, int(capture.height * crop_ratio)))
 
 
@@ -67,7 +79,7 @@ for i, c in enumerate([(255, 95, 87), (254, 188, 46), (40, 200, 64)]):
     d.ellipse((22 + i * 30, TITLE // 2 - 8, 38 + i * 30, TITLE // 2 + 8), fill=c)
 d.rounded_rectangle((128, 13, 160, 41), 5, fill="white")
 d.text((144, 27), "X", font=font(20, True), fill=GREEN, anchor="mm")
-d.text((176, TITLE // 2), "tableau-de-bord-ventes-pme.xlsx", font=font(21, True), fill="white", anchor="lm")
+d.text((176, TITLE // 2), args.fichier, font=font(21, True), fill="white", anchor="lm")
 
 win.paste(capture.resize((win_w, content_h), Image.LANCZOS), (0, TITLE))
 
@@ -75,7 +87,7 @@ ty = TITLE + content_h
 d.rectangle((0, ty, win_w, win_h), fill=(243, 244, 246))
 d.line((0, ty, win_w, ty), fill=(214, 218, 224), width=2)
 x = 24
-for name in ["Mode d'emploi", "Tableau de bord", "Ventes", "Paramètres"]:
+for name in TABS_NAMES:
     f = font(17, name == "Tableau de bord")
     tw = d.textlength(name, font=f)
     if name == "Tableau de bord":
