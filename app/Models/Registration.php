@@ -37,7 +37,7 @@ class Registration extends Model
         'level', 'message', 'status', 'origin', 'origin_detail', 'landing_url', 'notes', 'ip', 'user_agent',
     ];
 
-    protected $casts = ['participants' => 'integer', 'review_requested_at' => 'datetime'];
+    protected $casts = ['participants' => 'integer', 'review_requested_at' => 'datetime', 'certificate_issued_at' => 'datetime', 'certificate_sent_at' => 'datetime'];
 
     public function training(): BelongsTo
     {

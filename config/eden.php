@@ -40,6 +40,8 @@ return [
         'unpaid_cancel_days' => 7,
         // Devis PDF : durée de validité (jours) et conditions imprimées en bas du devis
         'estimate_valid_days' => 30,
+        // Attestations de formation : signataire imprimé sous « Pour Eden Performances »
+        'certificate_signatory' => 'La Direction',
         'estimate_terms' => "Acompte de 50 % à la commande, solde à la livraison.\nPaiement par Wave, Orange Money, virement ou espèces.\nMontants en francs CFA (F CFA).",
         'founded_year' => 2021,
 

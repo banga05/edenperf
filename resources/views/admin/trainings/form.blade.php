@@ -144,6 +144,12 @@
                         <div class="mb-5 grid grid-cols-2 gap-2 sm:flex">
                             <a href="{{ route('admin.registrations.index', ['session' => $s->id]) }}" class="btn-outline !py-2.5 text-sm"><x-icon name="users" class="size-4" /> Inscrits</a>
                             <a href="{{ route('admin.sessions.export', $s) }}" class="btn-outline !py-2.5 text-sm"><x-icon name="database" class="size-4" /> Liste Excel</a>
+                            @if ($s->isPast())
+                                @can('inscriptions-traiter')
+                                    <form method="POST" action="{{ route('admin.certificates.session', $s) }}" class="col-span-2 sm:col-span-1">@csrf
+                                        <button class="btn-primary w-full !py-2.5 text-sm"><x-icon name="academic" class="size-4" /> Envoyer les attestations</button></form>
+                                @endcan
+                            @endif
                         </div>
                         @endcan
                         <form method="POST" action="{{ route('admin.sessions.update', $s) }}" class="space-y-4" data-once>

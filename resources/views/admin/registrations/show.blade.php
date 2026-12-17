@@ -192,6 +192,10 @@
 
             <x-admin.registration-payment class="max-lg:order-2" :registration="$r" />
 
+            @if (\App\Support\Certificates::eligible($r))
+                <x-admin.certificate class="max-lg:order-3" :registration="$r" />
+            @endif
+
             @if (in_array($r->status, ['confirme', 'paye'], true) || $r->review_requested_at || $r->review)
                 <x-admin.review-request class="max-lg:order-3" :record="$r" />
             @endif

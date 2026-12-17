@@ -27,6 +27,7 @@ class SettingController extends Controller
         'unpaid_cancel_days' => ['Annulation des impayés (jours)', ['nullable', 'integer', 'min:1', 'max:90']],
         'estimate_valid_days' => ['Validité des devis (jours)', ['nullable', 'integer', 'min:1', 'max:365']],
         'estimate_terms' => ['Conditions imprimées sur les devis', ['nullable', 'string', 'max:3000']],
+        'certificate_signatory' => ['Signataire des attestations', ['nullable', 'string', 'max:80']],
         'rccm' => ['RCCM', ['nullable', 'string', 'max:40']],
         'ninea' => ['NINEA', ['nullable', 'string', 'max:40']],
         'payment_orange_money' => ['Numéro Orange Money (paiements)', ['nullable', 'string', 'max:40', 'regex:/^[0-9+\s().-]{7,}$/']],

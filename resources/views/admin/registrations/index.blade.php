@@ -78,6 +78,12 @@
                 </div>
                 <div class="flex flex-wrap gap-2">
                     <a href="{{ route('admin.sessions.export', $session) }}" class="btn bg-white text-brand-950 hover:bg-brand-50"><x-icon name="database" class="size-4" /> Liste Excel</a>
+                    @if ($session->isPast())
+                        @can('inscriptions-traiter')
+                            <form method="POST" action="{{ route('admin.certificates.session', $session) }}">@csrf
+                                <button class="btn bg-accent-500 text-white hover:bg-accent-600"><x-icon name="academic" class="size-4" /> Envoyer les attestations</button></form>
+                        @endcan
+                    @endif
                     @can('formations-voir')<a href="{{ route('admin.trainings.edit', $session->training) }}#sessions" class="btn border border-white/20 text-white hover:bg-white/10">Modifier la session</a>@endcan
                     <a href="{{ route('admin.registrations.index') }}" class="btn text-white/80 hover:bg-white/10" aria-label="Retirer le filtre de session">✕</a>
                 </div>

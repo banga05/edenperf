@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\BlogController;
+use App\Http\Controllers\CertificateController;
 use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\EstimateController;
 use App\Http\Controllers\OrderController;
@@ -42,6 +43,10 @@ Route::middleware('signed')->group(function () {
     Route::post('devis/{estimate:number}/accepter', [EstimateController::class, 'accept'])->name('estimates.accept')->middleware('throttle:10,1');
     Route::post('devis/{estimate:number}/refuser', [EstimateController::class, 'refuse'])->name('estimates.refuse')->middleware('throttle:10,1');
 });
+
+// Attestations de formation : vérification publique par numéro, PDF par lien signé
+Route::get('attestation/{number}', [CertificateController::class, 'verify'])->where('number', 'ATT-[0-9]{4}-[A-Za-z0-9]{6}')->name('certificates.verify')->middleware('throttle:30,1');
+Route::get('attestation/{number}/pdf', [CertificateController::class, 'pdf'])->where('number', 'ATT-[0-9]{4}-[A-Z0-9]{6}')->name('certificates.pdf')->middleware('signed');
 
 // Avis client : lien personnel signé (formulaire + envoi)
 Route::get('avis/{type}/{id}', [ReviewController::class, 'create'])->whereIn('type', ['formation', 'projet'])->whereNumber('id')

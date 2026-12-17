@@ -22,8 +22,9 @@
             'unpaid_reminder_hours' => ['bell', 'hours', 'Délai avant l’e-mail de rappel au client (et votre alerte « à relancer »). Vide : pas de rappel.', '24'],
             'unpaid_cancel_days' => ['clock', 'days', 'Délai avant l’annulation automatique d’un paiement non reçu. Vide : jamais.', '7'],
         ]],
-        'devis' => ['Devis PDF', 'document', 'Valeurs proposées à chaque nouveau devis (modifiables devis par devis) et mentions légales imprimées en bas des PDF.', [
+        'devis' => ['Devis et attestations', 'document', 'Valeurs proposées à chaque nouveau devis (modifiables devis par devis), signataire des attestations de formation et mentions légales imprimées en bas des PDF.', [
             'estimate_valid_days' => ['clock', 'validity', 'Date de validité proposée : aujourd’hui + ce nombre de jours. Vide : sans limite.', '30'],
+            'certificate_signatory' => ['users', 'text', 'Imprimé sous « Pour Eden Performances » sur les attestations.', 'La Direction'],
             'rccm' => ['shield', 'text', 'Registre du commerce, imprimé en pied de page.', 'SN DKR 2021 B 24125'],
             'ninea' => ['shield', 'text', 'Imprimé en pied de page du devis.', '008722911'],
             'estimate_terms' => ['document', 'textarea', 'Acompte, modes de paiement, délais… Une condition par ligne.', ''],
@@ -80,7 +81,7 @@
                     </div>
                     <div @class(['grid gap-5 p-5 sm:p-7', 'sm:grid-cols-2' => count($groupFields) > 1])>
                         @foreach ($groupFields as $key => [$fIcon, $type, $help, $placeholder])
-                            <div @class(['sm:col-span-2' => in_array($key, ['address', 'opening_hours', 'estimate_terms', 'estimate_valid_days']) || (count($groupFields) === 3 && $loop->last && $anchor === 'coordonnees')])>
+                            <div @class(['sm:col-span-2' => in_array($key, ['address', 'opening_hours', 'estimate_terms']) || (count($groupFields) === 3 && $loop->last && $anchor === 'coordonnees')])>
                                 <label for="s-{{ $key }}" class="field-label">{{ $fields[$key][0] }}</label>
                                 @if ($type === 'textarea')
                                     <textarea id="s-{{ $key }}" name="{{ $key }}" rows="4" class="field" maxlength="3000" @if ($help) aria-describedby="h-{{ $key }}" @endif>{{ old($key, $values[$key] ?? '') }}</textarea>

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AccountController;
 use App\Http\Controllers\Admin\AuditController;
 use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\CertificateController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DownloadController;
 use App\Http\Controllers\Admin\EstimateController;
@@ -101,6 +102,9 @@ Route::middleware(['auth', 'auth.session', 'active'])->name('admin.')->group(fun
     Route::patch('inscriptions/{registration}', [RegistrationController::class, 'update'])->name('registrations.update')->middleware('can:inscriptions-traiter');
     Route::patch('inscriptions/{registration}/statut', [RegistrationController::class, 'status'])->name('registrations.status')->middleware('can:inscriptions-traiter');
     Route::delete('inscriptions/{registration}', [RegistrationController::class, 'destroy'])->name('registrations.destroy')->middleware('can:inscriptions-supprimer');
+    Route::get('inscriptions/{registration}/attestation', [CertificateController::class, 'pdf'])->name('certificates.pdf')->middleware('can:inscriptions-voir');
+    Route::post('inscriptions/{registration}/attestation', [CertificateController::class, 'send'])->name('certificates.send')->middleware(['can:inscriptions-traiter', 'throttle:20,1']);
+    Route::post('sessions/{session}/attestations', [CertificateController::class, 'session'])->name('certificates.session')->middleware(['can:inscriptions-traiter', 'throttle:5,1']);
     Route::get('sessions/{session}/participants.csv', [TrainingSessionController::class, 'export'])->name('sessions.export')->middleware('can:inscriptions-exporter');
 
     // ── Formations ──
