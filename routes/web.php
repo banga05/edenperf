@@ -4,6 +4,7 @@ use App\Http\Controllers\BlogController;
 use App\Http\Controllers\CertificateController;
 use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\EstimateController;
+use App\Http\Controllers\InvoiceController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\QuoteRequestController;
@@ -43,6 +44,9 @@ Route::middleware('signed')->group(function () {
     Route::post('devis/{estimate:number}/accepter', [EstimateController::class, 'accept'])->name('estimates.accept')->middleware('throttle:10,1');
     Route::post('devis/{estimate:number}/refuser', [EstimateController::class, 'refuse'])->name('estimates.refuse')->middleware('throttle:10,1');
 });
+
+// Facture : PDF par lien signé (envoyé au client par WhatsApp)
+Route::get('facture/{invoice:number}/pdf', [InvoiceController::class, 'pdf'])->where('invoice', 'FAC-[0-9]{4}-[0-9]{4,}')->name('invoices.pdf')->middleware('signed');
 
 // Attestations de formation : vérification publique par numéro, PDF par lien signé
 Route::get('attestation/{number}', [CertificateController::class, 'verify'])->where('number', 'ATT-[0-9]{4}-[A-Za-z0-9]{6}')->name('certificates.verify')->middleware('throttle:30,1');

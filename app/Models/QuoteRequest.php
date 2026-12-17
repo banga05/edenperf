@@ -76,6 +76,11 @@ class QuoteRequest extends Model
         return $this->hasMany(Estimate::class)->latest('id');
     }
 
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class)->latest('id');
+    }
+
     public function review(): HasOne
     {
         return $this->hasOne(Testimonial::class);

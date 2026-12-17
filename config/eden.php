@@ -43,6 +43,9 @@ return [
         // Attestations de formation : signataire imprimé sous « Pour Eden Performances »
         'certificate_signatory' => 'La Direction',
         'estimate_terms' => "Acompte de 50 % à la commande, solde à la livraison.\nPaiement par Wave, Orange Money, virement ou espèces.\nMontants en francs CFA (F CFA).",
+        // Factures : délai de paiement (jours après l'émission) et conditions imprimées
+        'invoice_due_days' => 15,
+        'invoice_terms' => "Paiement par Wave, Orange Money, virement ou espèces.\nMontants en francs CFA (F CFA).",
         'founded_year' => 2021,
 
         // ─── Messages tout prêts (fiches demande / inscription du back-office) ───

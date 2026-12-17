@@ -133,6 +133,7 @@
             @can('devis-traiter')<div class="max-lg:order-1"><x-admin.follow-up.reminder :record="$quote" /></div>@endcan
 
             <x-admin.estimates class="max-lg:order-2" :quote="$quote" />
+            <x-admin.invoices class="max-lg:order-2" :quote="$quote" />
 
             {{-- Montant du devis : alimente les statistiques (chiffre d'affaires gagné, devis en attente) --}}
             <x-admin.section class="max-lg:order-3" title="Montant du devis" icon="banknotes" :intro="$quote->amount === null ? 'Pas encore chiffré.' : \App\Models\QuoteRequest::money($quote->amount)">

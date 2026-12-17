@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Activity;
 use App\Models\Download;
+use App\Models\InvoicePayment;
 use App\Models\Order;
 use App\Models\QuoteRequest;
 use App\Models\Registration;
@@ -56,8 +57,13 @@ class StatsController extends Controller
         $canOrders = Gate::allows('commandes-voir');
         $paidOrders = Order::query()->where('status', 'paye')->whereBetween('paid_at', $range)
             ->when(! $canOrders, fn ($q) => $q->whereNotNull('registration_id'))->get(['amount', 'registration_id']);
-        $cash = ($canOrders || $canRegs) ? [
-            'total' => (int) $paidOrders->sum('amount'),
+        $invoicePayments = $canQuotes
+            ? InvoicePayment::query()->whereBetween('paid_on', [$range[0]->copy()->timezone('Africa/Dakar')->toDateString(), $range[1]->copy()->timezone('Africa/Dakar')->toDateString()])->get(['amount', 'invoice_id'])
+            : collect();
+        $cash = ($canOrders || $canRegs || $canQuotes) ? [
+            'total' => ($canOrders || $canRegs ? (int) $paidOrders->sum('amount') : 0) + (int) $invoicePayments->sum('amount'),
+            'projects' => $canQuotes ? (int) $invoicePayments->sum('amount') : null,
+            'projectsCount' => $invoicePayments->unique('invoice_id')->count(),
             'models' => $canOrders ? (int) $paidOrders->whereNull('registration_id')->sum('amount') : null,
             'modelsCount' => $paidOrders->whereNull('registration_id')->count(),
             'trainings' => (int) $paidOrders->whereNotNull('registration_id')->sum('amount'),

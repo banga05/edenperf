@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Faq;
+use App\Models\InvoicePayment;
 use App\Models\Order;
 use App\Models\Post;
 use App\Models\Project;
@@ -103,10 +104,12 @@ class DashboardController extends Controller
             : collect();
 
         // Encaissé ce mois, comparé au mois dernier à la même date
-        $paidSum = fn ($from, $to) => (int) $ordersScope()->where('status', 'paye')->whereBetween('paid_at', [$from, $to])->sum('amount');
+        // (commandes payées + paiements reçus sur les factures des projets)
+        $paidSum = fn ($from, $to) => (int) $ordersScope()->where('status', 'paye')->whereBetween('paid_at', [$from, $to])->sum('amount')
+            + ($canQuotes ? (int) InvoicePayment::query()->whereBetween('paid_on', [$from->copy()->timezone('Africa/Dakar')->toDateString(), $to->copy()->timezone('Africa/Dakar')->toDateString()])->sum('amount') : 0);
         $cashMonth = $paidSum($monthStart, now());
         $cashPrev = $paidSum($prevStart, $sameDayPrev);
-        $showCash = $canOrders || $canRegs;
+        $showCash = $canOrders || $canRegs || $canQuotes;
 
         $upcomingReminders = ($canQuotes ? QuoteRequest::where('remind_at', '>', $endOfToday)->count() : 0)
             + ($canRegs ? Registration::where('remind_at', '>', $endOfToday)->count() : 0);
@@ -126,7 +129,7 @@ class DashboardController extends Controller
                 'chart' => $canQuotes || $canRegs,
             ],
             'kpis' => array_values(array_filter([
-                $showCash ? ['label' => 'Encaissé', 'sub' => 'ce mois-ci'.($unpaidCount ? ' · '.$unpaidCount.' en attente' : ''), 'value' => QuoteRequest::money($cashMonth), 'delta' => $this->delta($cashMonth, $cashPrev), 'icon' => 'banknotes', 'href' => $canOrders ? route('admin.orders.index', ['statut' => 'paye']) : route('admin.stats')] : null,
+                $showCash ? ['label' => 'Encaissé', 'sub' => 'ce mois-ci'.($unpaidCount ? ' · '.$unpaidCount.' en attente' : ''), 'value' => QuoteRequest::money($cashMonth), 'delta' => $this->delta($cashMonth, $cashPrev), 'icon' => 'banknotes', 'href' => $canOrders ? route('admin.orders.index', ['statut' => 'paye']) : ($canQuotes ? route('admin.invoices.index') : route('admin.stats'))] : null,
                 $canQuotes ? ['label' => 'Demandes de devis', 'sub' => 'ce mois-ci', 'value' => $quotesMonth, 'delta' => $this->delta($quotesMonth, $quotesPrev), 'icon' => 'chat', 'href' => route('admin.quotes.index')] : null,
                 $canRegs ? ['label' => 'Inscriptions', 'sub' => 'ce mois-ci', 'value' => $regsMonth, 'delta' => $this->delta($regsMonth, $regsPrev), 'icon' => 'academic', 'href' => route('admin.registrations.index')] : null,
                 $canQuotes ? ['label' => 'Taux de réussite', 'sub' => $decided ? "sur {$decided} devis tranché(s)" : 'aucun devis tranché', 'value' => $decided ? round(100 * ($byStatus['gagne'] ?? 0) / $decided).' %' : '—', 'delta' => null, 'icon' => 'chart', 'href' => route('admin.quotes.index', ['statut' => 'gagne'])] : null,

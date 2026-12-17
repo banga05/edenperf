@@ -27,6 +27,8 @@ class SettingController extends Controller
         'unpaid_cancel_days' => ['Annulation des impayés (jours)', ['nullable', 'integer', 'min:1', 'max:90']],
         'estimate_valid_days' => ['Validité des devis (jours)', ['nullable', 'integer', 'min:1', 'max:365']],
         'estimate_terms' => ['Conditions imprimées sur les devis', ['nullable', 'string', 'max:3000']],
+        'invoice_due_days' => ['Délai de paiement des factures (jours)', ['nullable', 'integer', 'min:1', 'max:365']],
+        'invoice_terms' => ['Conditions de paiement imprimées sur les factures', ['nullable', 'string', 'max:3000']],
         'certificate_signatory' => ['Signataire des attestations', ['nullable', 'string', 'max:80']],
         'rccm' => ['RCCM', ['nullable', 'string', 'max:40']],
         'ninea' => ['NINEA', ['nullable', 'string', 'max:40']],

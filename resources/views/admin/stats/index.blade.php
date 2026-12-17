@@ -76,7 +76,12 @@
                 @if ($cash['models'] !== null)
                     <div><dt class="text-slate-500">Modèles Excel</dt><dd class="font-semibold text-ink">{{ $money($cash['models']) }} <span class="font-normal text-slate-500">· {{ $cash['modelsCount'] }} vente(s)</span></dd></div>
                 @endif
+                @if ($cash['projects'] !== null)
+                    <div><dt class="text-slate-500">Projets (factures)</dt><dd class="font-semibold text-ink">{{ $money($cash['projects']) }} <span class="font-normal text-slate-500">· {{ $cash['projectsCount'] }} facture(s)</span></dd></div>
+                @endif
+                @if ($show['registrations'])
                 <div><dt class="text-slate-500">Formations</dt><dd class="font-semibold text-ink">{{ $money($cash['trainings']) }} <span class="font-normal text-slate-500">· {{ $cash['trainingsCount'] }} paiement(s)</span></dd></div>
+                @endif
             </dl>
         </div>
     @endif

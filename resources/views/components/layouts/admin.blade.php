@@ -4,6 +4,7 @@
     $unreadNotifs = $user->unreadNotifications()->count();
     // Pastilles « nouveau » uniquement pour les parties que la personne peut ouvrir
     $newQuotes = $user->can('devis-voir') ? \App\Models\QuoteRequest::query()->where('status', 'nouveau')->count() : 0;
+    $overdueInvoices = $user->can('devis-voir') ? \App\Models\Invoice::query()->overdue()->count() : 0;
     $pendingOrders = $user->can('commandes-voir') ? \App\Models\Order::query()->where('status', 'en_attente')->count() : 0;
     $reviewsToCheck = $user->can('temoignages-gerer') ? \App\Models\Testimonial::query()->where('source', 'client')->where('is_published', false)->count() : 0;
     $newRegistrations = $user->can('inscriptions-voir') ? \App\Models\Registration::query()->where('status', 'nouveau')->count() : 0;
@@ -13,6 +14,7 @@
     $groups = [
         ['key' => 'clients', 'label' => 'Clients', 'icon' => 'chat', 'items' => [
             ['route' => 'admin.quotes.index', 'match' => 'admin.quotes.*', 'icon' => 'chat', 'label' => 'Demandes de devis', 'badge' => $newQuotes, 'can' => 'devis-voir'],
+            ['route' => 'admin.invoices.index', 'match' => 'admin.invoices.*', 'icon' => 'banknotes', 'label' => 'Factures', 'badge' => $overdueInvoices, 'can' => 'devis-voir'],
             ['route' => 'admin.orders.index', 'match' => 'admin.orders.*', 'icon' => 'cart', 'label' => 'Commandes', 'badge' => $pendingOrders, 'can' => 'commandes-voir'],
             ['route' => 'admin.stats', 'match' => 'admin.stats', 'icon' => 'chart', 'label' => 'Statistiques', 'can' => $user->can('devis-voir') ? 'devis-voir' : 'inscriptions-voir'],
         ]],

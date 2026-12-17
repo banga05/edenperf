@@ -52,6 +52,17 @@
                         @endif
                         <a href="{{ route('admin.estimates.edit', $e) }}" class="btn-outline !px-3 !py-2 text-xs"><x-icon name="pencil" class="size-4" /> Modifier</a>
                     @endif
+                    @if ($canEdit && $e->status === 'accepte')
+                        @php $invoiced = $e->invoicedAmount(); @endphp
+                        @if ($invoiced === 0)
+                            <a href="{{ route('admin.invoices.create', [$quote, 'devis' => $e->id]) }}" class="btn-primary !px-3 !py-2 text-xs"><x-icon name="banknotes" class="size-4" /> Facturer le total</a>
+                            <a href="{{ route('admin.invoices.create', [$quote, 'devis' => $e->id, 'part' => 'acompte']) }}" class="btn-outline !px-3 !py-2 text-xs">Facture d'acompte 50 %</a>
+                        @elseif ($invoiced < $e->total)
+                            <a href="{{ route('admin.invoices.create', [$quote, 'devis' => $e->id, 'part' => 'solde']) }}" class="btn-primary !px-3 !py-2 text-xs"><x-icon name="banknotes" class="size-4" /> Facturer le solde ({{ \App\Models\QuoteRequest::money($e->total - $invoiced) }})</a>
+                        @else
+                            <span class="inline-flex items-center gap-1 px-1 py-2 text-xs font-semibold text-green-700"><x-icon name="check" class="size-4" /> Entièrement facturé</span>
+                        @endif
+                    @endif
                     @if ($canEdit && $e->status !== 'accepte')
                         <form method="POST" action="{{ route('admin.estimates.destroy', $e) }}" data-confirm-inline>@csrf @method('DELETE')
                             <button class="flex items-center gap-1 rounded-xl px-3 py-2 text-xs font-semibold text-slate-500 hover:bg-red-50 hover:text-red-600" data-confirm-label="Confirmer la suppression ?"><x-icon name="trash" class="size-4" /> Supprimer</button></form>

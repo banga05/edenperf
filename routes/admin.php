@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\DownloadController;
 use App\Http\Controllers\Admin\EstimateController;
 use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\FollowUpController;
+use App\Http\Controllers\Admin\InvoiceController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\Admin\OrderController;
@@ -82,6 +83,19 @@ Route::middleware(['auth', 'auth.session', 'active'])->name('admin.')->group(fun
     Route::delete('devis/{estimate:id}', [EstimateController::class, 'destroy'])->name('estimates.destroy')->middleware('can:devis-traiter');
     Route::get('devis/{estimate:id}/pdf', [EstimateController::class, 'pdf'])->name('estimates.pdf')->middleware('can:devis-voir');
     Route::post('devis/{estimate:id}/envoyer', [EstimateController::class, 'send'])->name('estimates.send')->middleware(['can:devis-traiter', 'throttle:20,1']);
+
+    // Factures des projets
+    Route::get('factures', [InvoiceController::class, 'index'])->name('invoices.index')->middleware('can:devis-voir');
+    Route::get('demandes/{quote}/factures/nouvelle', [InvoiceController::class, 'create'])->name('invoices.create')->middleware('can:devis-traiter');
+    Route::post('demandes/{quote}/factures', [InvoiceController::class, 'store'])->name('invoices.store')->middleware('can:devis-traiter');
+    Route::get('factures/{invoice}/modifier', [InvoiceController::class, 'edit'])->name('invoices.edit')->middleware('can:devis-traiter');
+    Route::put('factures/{invoice}', [InvoiceController::class, 'update'])->name('invoices.update')->middleware('can:devis-traiter');
+    Route::delete('factures/{invoice}', [InvoiceController::class, 'destroy'])->name('invoices.destroy')->middleware('can:devis-traiter');
+    Route::get('factures/{invoice}/pdf', [InvoiceController::class, 'pdf'])->name('invoices.pdf')->middleware('can:devis-voir');
+    Route::post('factures/{invoice}/envoyer', [InvoiceController::class, 'send'])->name('invoices.send')->middleware(['can:devis-traiter', 'throttle:20,1']);
+    Route::post('factures/{invoice}/paiements', [InvoiceController::class, 'pay'])->name('invoices.pay')->middleware('can:devis-traiter');
+    Route::delete('factures/paiements/{payment}', [InvoiceController::class, 'unpay'])->name('invoices.unpay')->middleware('can:devis-traiter');
+    Route::post('factures/{invoice}/annuler', [InvoiceController::class, 'cancel'])->name('invoices.cancel')->middleware('can:devis-traiter');
     Route::patch('demandes/{quote}/montant', [QuoteRequestController::class, 'amount'])->name('quotes.amount')->middleware('can:devis-traiter');
     Route::get('statistiques', StatsController::class)->name('stats');
 

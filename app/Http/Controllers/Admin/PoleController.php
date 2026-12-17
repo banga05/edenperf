@@ -21,7 +21,7 @@ class PoleController extends Controller
     /** Adresses déjà utilisées par d'autres pages du site. */
     private const RESERVED_SLUGS = ['admin', 'up', 'contact', 'realisations', 'merci', 'mentions-legales',
         'politique-de-confidentialite', 'sitemap', 'robots', 'demande-de-devis', 'storage', 'build', 'images',
-        'publications', 'formations', 'modeles-gratuits', 'devis', 'avis', 'commande', 'paiement', 'attestation'];
+        'publications', 'formations', 'modeles-gratuits', 'devis', 'avis', 'commande', 'paiement', 'attestation', 'facture'];
 
     public function index(): View
     {

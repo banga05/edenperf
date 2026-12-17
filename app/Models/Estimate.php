@@ -5,6 +5,7 @@ namespace App\Models;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
@@ -73,6 +74,17 @@ class Estimate extends Model
     public function quoteRequest(): BelongsTo
     {
         return $this->belongsTo(QuoteRequest::class);
+    }
+
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class);
+    }
+
+    /** Montant déjà facturé sur ce devis (factures non annulées). */
+    public function invoicedAmount(): int
+    {
+        return (int) $this->invoices()->where('status', '!=', 'annulee')->sum('total');
     }
 
     public function user(): BelongsTo
