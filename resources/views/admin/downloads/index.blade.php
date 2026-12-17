@@ -39,7 +39,7 @@
                     <div class="flex flex-1 flex-col p-5">
                         <div class="flex flex-wrap gap-1.5 text-xs">
                             @if ($pole)<span class="rounded-full bg-brand-50 px-2.5 py-1 font-semibold text-brand-700">{{ $pole }}</span>@endif
-                            @if ($download->file_name)<span class="rounded-full bg-slate-100 px-2.5 py-1 text-slate-600">{{ $download->fileLabel() }}</span>@endif
+                            @if ($download->file_path)<a href="{{ route('admin.downloads.file', $download) }}" class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-slate-600 hover:bg-brand-50 hover:text-brand-700" title="Télécharger le fichier"><x-icon name="download" class="size-3.5" />{{ $download->fileLabel() }}</a>@endif
                         </div>
                         <a href="{{ route('admin.downloads.edit', $download) }}" class="mt-2 font-display text-lg leading-snug font-semibold text-ink hover:text-brand-700">{{ $download->title }}</a>
                         <dl class="mt-3 grid grid-cols-2 gap-2 text-center text-xs">

@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /** Modèles gratuits à télécharger (back-office → Contenu du site → Modèles gratuits). */
 class DownloadController extends Controller
@@ -41,6 +42,14 @@ class DownloadController extends Controller
         $download = Download::create($this->validated($request, new Download));
 
         return redirect()->route('admin.downloads.edit', $download)->with('success', 'Modèle créé.');
+    }
+
+    /** Télécharger le fichier du modèle depuis le back-office (disque privé). Non compté dans les statistiques. */
+    public function file(Download $download): StreamedResponse
+    {
+        abort_unless($download->file_path && Storage::disk('local')->exists($download->file_path), 404, 'Fichier introuvable : envoyez-le à nouveau.');
+
+        return Storage::disk('local')->download($download->file_path, $download->file_name ?: basename($download->file_path));
     }
 
     public function edit(Download $download): View

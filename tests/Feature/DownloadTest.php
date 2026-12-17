@@ -168,4 +168,20 @@ class DownloadTest extends TestCase
         $this->get('/admin/demandes?modele='.$download->id)->assertOk()->assertSee('Prospect Modèle');
         $this->get('/admin/demandes/'.QuoteRequest::first()->id)->assertOk()->assertSee('Tableau de bord des ventes');
     }
+
+    public function test_team_downloads_the_model_file_from_the_back_office(): void
+    {
+        Storage::fake('local');
+        Storage::disk('local')->put('modeles/tdb.xlsx', 'contenu');
+        $download = Download::create([
+            'title' => 'Tableau de bord', 'slug' => 'tableau-de-bord-test', 'summary' => 'Résumé.',
+            'file_path' => 'modeles/tdb.xlsx', 'file_name' => 'Tableau-de-bord.xlsx', 'is_published' => true,
+        ]);
+
+        $this->get('/admin/modeles/'.$download->slug.'/fichier')->assertRedirect();
+        $this->actingAs(User::factory()->create())
+            ->get('/admin/modeles/'.$download->slug.'/fichier')
+            ->assertOk()->assertDownload('Tableau-de-bord.xlsx');
+        $this->assertSame(0, (int) $download->fresh()->downloads_count);
+    }
 }

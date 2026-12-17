@@ -59,6 +59,7 @@
                             <span class="block text-slate-600">{{ $download->fileLabel() }} · {{ $download->downloads_count }} {{ $download->downloads_count > 1 ? 'téléchargements' : 'téléchargement' }}</span>
                         </span>
                     </div>
+                    <a href="{{ route('admin.downloads.file', $download) }}" class="btn-outline w-full !py-2.5 text-sm" data-file-download><x-icon name="download" class="size-4" /> Télécharger le fichier</a>
                 @endif
                 <label class="block">
                     <span class="field-label">{{ $download->file_path ? 'Remplacer le fichier' : 'Fichier *' }}</span>

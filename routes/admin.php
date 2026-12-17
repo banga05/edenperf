@@ -137,6 +137,7 @@ Route::middleware(['auth', 'auth.session', 'active'])->name('admin.')->group(fun
         ->parameters(['realisations' => 'project'])->names('projects')->middleware('can:realisations-gerer');
     Route::resource('temoignages', TestimonialController::class)->except('show')
         ->parameters(['temoignages' => 'testimonial'])->names('testimonials')->middleware('can:temoignages-gerer');
+    Route::get('modeles/{download}/fichier', [DownloadController::class, 'file'])->name('downloads.file')->middleware('can:modeles-gerer');
     Route::resource('modeles', DownloadController::class)->except('show')
         ->parameters(['modeles' => 'download'])->names('downloads')->middleware('can:modeles-gerer');
     // Médiathèque — choisir / envoyer une image depuis un texte : permission vérifiée dans le contrôleur
