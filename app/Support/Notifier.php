@@ -19,6 +19,8 @@ class Notifier
         'quote.reminder' => ['Relance de devis à faire', 'Une relance programmée sur une demande arrive à échéance.', 'Clients', 'bell', 'amber', 'devis-traiter'],
         'order.new' => ['Nouvelle commande de modèle', 'Un visiteur a commandé un modèle Excel payant.', 'Clients', 'cart', 'accent', 'commandes-voir'],
         'review.new' => ['Nouvel avis client', 'Un client a laissé un avis : à relire puis mettre en ligne.', 'Contenu du site', 'star', 'accent', 'temoignages-gerer'],
+        'estimate.accepted' => ['Devis accepté', 'Un client a accepté un devis en ligne.', 'Clients', 'check', 'green', 'devis-voir'],
+        'estimate.refused' => ['Devis refusé', 'Un client a refusé un devis en ligne.', 'Clients', 'x', 'red', 'devis-voir'],
         'order.unpaid' => ['Commande non payée', 'Une commande de modèle attend toujours son paiement : à relancer.', 'Clients', 'clock', 'amber', 'commandes-voir'],
         'registration.unpaid' => ['Inscription non payée', 'Un participant n\'a pas encore réglé son inscription : à relancer.', 'Formations', 'clock', 'amber', 'inscriptions-voir'],
         'order.paid' => ['Paiement reçu', 'Le paiement d\'une commande est confirmé et le modèle envoyé.', 'Clients', 'banknotes', 'green', 'commandes-voir'],

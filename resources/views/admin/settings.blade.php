@@ -22,6 +22,12 @@
             'unpaid_reminder_hours' => ['bell', 'hours', 'Délai avant l’e-mail de rappel au client (et votre alerte « à relancer »). Vide : pas de rappel.', '24'],
             'unpaid_cancel_days' => ['clock', 'days', 'Délai avant l’annulation automatique d’un paiement non reçu. Vide : jamais.', '7'],
         ]],
+        'devis' => ['Devis PDF', 'document', 'Valeurs proposées à chaque nouveau devis (modifiables devis par devis) et mentions légales imprimées en bas des PDF.', [
+            'estimate_valid_days' => ['clock', 'validity', 'Date de validité proposée : aujourd’hui + ce nombre de jours. Vide : sans limite.', '30'],
+            'rccm' => ['shield', 'text', 'Registre du commerce, imprimé en pied de page.', 'SN DKR 2021 B 24125'],
+            'ninea' => ['shield', 'text', 'Imprimé en pied de page du devis.', '008722911'],
+            'estimate_terms' => ['document', 'textarea', 'Acompte, modes de paiement, délais… Une condition par ligne.', ''],
+        ]],
         'alertes' => ['Alertes e-mail', 'bell', 'Où arrivent les nouvelles demandes de devis, les inscriptions et les rappels de relance.', [
             'notification_email' => ['bell', 'email', 'Utilisez une adresse que vous consultez chaque jour.', 'contact@edenperf.com'],
         ]],
@@ -74,13 +80,16 @@
                     </div>
                     <div @class(['grid gap-5 p-5 sm:p-7', 'sm:grid-cols-2' => count($groupFields) > 1])>
                         @foreach ($groupFields as $key => [$fIcon, $type, $help, $placeholder])
-                            <div @class(['sm:col-span-2' => in_array($key, ['address', 'opening_hours']) || (count($groupFields) === 3 && $loop->last && $anchor === 'coordonnees')])>
+                            <div @class(['sm:col-span-2' => in_array($key, ['address', 'opening_hours', 'estimate_terms', 'estimate_valid_days']) || (count($groupFields) === 3 && $loop->last && $anchor === 'coordonnees')])>
                                 <label for="s-{{ $key }}" class="field-label">{{ $fields[$key][0] }}</label>
+                                @if ($type === 'textarea')
+                                    <textarea id="s-{{ $key }}" name="{{ $key }}" rows="4" class="field" maxlength="3000" @if ($help) aria-describedby="h-{{ $key }}" @endif>{{ old($key, $values[$key] ?? '') }}</textarea>
+                                @else
                                 <div class="relative">
                                     <span class="pointer-events-none absolute inset-y-0 left-0 flex w-11 items-center justify-center text-slate-400"><x-icon :name="$fIcon" class="size-[1.1rem]" /></span>
                                     <input id="s-{{ $key }}" name="{{ $key }}" class="field !pl-11 {{ in_array($type, ['whatsapp', 'url']) ? '!pr-24' : '' }}"
                                            value="{{ old($key, $values[$key] ?? '') }}" placeholder="{{ $placeholder }}"
-                                           @if ($type === 'email') type="email" autocomplete="email" @elseif ($type === 'url') type="url" @elseif ($type === 'whatsapp') inputmode="numeric" data-whatsapp-input @elseif ($type === 'tel') type="tel" @elseif ($type === 'number') type="number" inputmode="numeric" min="10" max="100" @elseif ($type === 'hours') type="number" inputmode="numeric" min="1" max="720" @elseif ($type === 'days') type="number" inputmode="numeric" min="1" max="90" @endif
+                                           @if ($type === 'email') type="email" autocomplete="email" @elseif ($type === 'url') type="url" @elseif ($type === 'whatsapp') inputmode="numeric" data-whatsapp-input @elseif ($type === 'tel') type="tel" @elseif ($type === 'number') type="number" inputmode="numeric" min="10" max="100" @elseif ($type === 'hours') type="number" inputmode="numeric" min="1" max="720" @elseif ($type === 'days') type="number" inputmode="numeric" min="1" max="90" @elseif ($type === 'validity') type="number" inputmode="numeric" min="1" max="365" @endif
                                            aria-invalid="{{ $errors->has($key) ? 'true' : 'false' }}" @if ($help) aria-describedby="h-{{ $key }}" @endif>
                                     @if ($type === 'whatsapp')
                                         <a href="https://wa.me/{{ old($key, $values[$key] ?? '') }}" target="_blank" rel="noopener" data-whatsapp-test class="absolute inset-y-1.5 right-1.5 flex items-center gap-1 rounded-lg bg-green-50 px-3 text-xs font-semibold text-green-700 hover:bg-green-100">Tester ↗</a>
@@ -88,6 +97,7 @@
                                         <a href="{{ old($key, $values[$key] ?? '') ?: '#' }}" target="_blank" rel="noopener" data-url-test class="absolute inset-y-1.5 right-1.5 flex items-center gap-1 rounded-lg bg-slate-100 px-3 text-xs font-semibold text-slate-600 hover:bg-slate-200">Ouvrir ↗</a>
                                     @endif
                                 </div>
+                                @endif
                                 @if ($help)<p id="h-{{ $key }}" class="mt-1.5 text-xs text-slate-500">{{ $help }}</p>@endif
                                 @error($key) <p class="field-error">{{ $message }}</p> @enderror
                             </div>

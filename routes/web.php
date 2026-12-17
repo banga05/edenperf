@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\DownloadController;
+use App\Http\Controllers\EstimateController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\QuoteRequestController;
@@ -33,6 +34,14 @@ Route::post('modeles-gratuits/{download}', [DownloadController::class, 'request'
     ->middleware('throttle:10,1')->name('downloads.request');
 Route::get('modeles-gratuits/fichier/{download:id}/{lead}', [DownloadController::class, 'file'])
     ->whereNumber(['download', 'lead'])->middleware('signed')->name('downloads.file');
+
+// Devis PDF : page client signée (consulter, télécharger, accepter / refuser)
+Route::middleware('signed')->group(function () {
+    Route::get('devis/{estimate:number}', [EstimateController::class, 'show'])->name('estimates.show');
+    Route::get('devis/{estimate:number}/pdf', [EstimateController::class, 'pdf'])->name('estimates.pdf');
+    Route::post('devis/{estimate:number}/accepter', [EstimateController::class, 'accept'])->name('estimates.accept')->middleware('throttle:10,1');
+    Route::post('devis/{estimate:number}/refuser', [EstimateController::class, 'refuse'])->name('estimates.refuse')->middleware('throttle:10,1');
+});
 
 // Avis client : lien personnel signé (formulaire + envoi)
 Route::get('avis/{type}/{id}', [ReviewController::class, 'create'])->whereIn('type', ['formation', 'projet'])->whereNumber('id')

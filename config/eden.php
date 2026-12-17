@@ -38,6 +38,9 @@ return [
         // Commandes / inscriptions non payées : rappel au client après X heures, annulation après X jours (vide = jamais)
         'unpaid_reminder_hours' => 24,
         'unpaid_cancel_days' => 7,
+        // Devis PDF : durée de validité (jours) et conditions imprimées en bas du devis
+        'estimate_valid_days' => 30,
+        'estimate_terms' => "Acompte de 50 % à la commande, solde à la livraison.\nPaiement par Wave, Orange Money, virement ou espèces.\nMontants en francs CFA (F CFA).",
         'founded_year' => 2021,
 
         // ─── Messages tout prêts (fiches demande / inscription du back-office) ───

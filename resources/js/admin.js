@@ -821,3 +821,43 @@ if (mediaPicker) {
     mediaPicker.querySelectorAll('[data-media-close]').forEach((b) => b.addEventListener('click', () => mediaPicker.close()));
     mediaPicker.addEventListener('click', (e) => { if (e.target === mediaPicker) mediaPicker.close(); });
 }
+
+// ─── Devis : lignes de prestations (ajout, suppression, totaux en direct) ───
+(() => {
+    const list = document.querySelector('[data-estimate-lines]');
+    const template = document.querySelector('[data-estimate-template]');
+    if (!list || !template) return;
+    const totalEl = document.querySelector('[data-estimate-total]');
+    const money = (v) => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 }).format(Math.round(v)) + ' F CFA';
+    const num = (v) => parseFloat(String(v).replace(/[\s  ]/g, '').replace(',', '.')) || 0;
+    let next = list.querySelectorAll('[data-estimate-line]').length;
+
+    const refresh = () => {
+        let total = 0;
+        const rows = list.querySelectorAll('[data-estimate-line]');
+        rows.forEach((row) => {
+            const amount = num(row.querySelector('[data-qty]').value) * num(row.querySelector('[data-price]').value);
+            row.querySelector('[data-line-total]').textContent = money(amount);
+            total += amount;
+            row.querySelector('[data-estimate-remove]').hidden = rows.length === 1;
+        });
+        totalEl.textContent = money(total);
+    };
+
+    document.querySelector('[data-estimate-add]').addEventListener('click', () => {
+        const html = template.innerHTML.replaceAll('__i__', String(next++));
+        list.insertAdjacentHTML('beforeend', html);
+        refresh();
+        list.lastElementChild.querySelector('input').focus();
+        list.closest('form')?.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    list.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-estimate-remove]');
+        if (!btn) return;
+        btn.closest('[data-estimate-line]').remove();
+        refresh();
+        list.closest('form')?.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    list.addEventListener('input', refresh);
+    refresh();
+})();

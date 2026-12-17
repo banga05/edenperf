@@ -7,6 +7,7 @@ use App\Models\Concerns\HasFollowUp;
 use App\Support\Poles;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class QuoteRequest extends Model
@@ -68,6 +69,11 @@ class QuoteRequest extends Model
     public function followUpSession(): string
     {
         return '';
+    }
+
+    public function estimates(): HasMany
+    {
+        return $this->hasMany(Estimate::class)->latest('id');
     }
 
     public function review(): HasOne

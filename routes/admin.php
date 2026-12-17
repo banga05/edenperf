@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\AuditController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DownloadController;
+use App\Http\Controllers\Admin\EstimateController;
 use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\FollowUpController;
 use App\Http\Controllers\Admin\MediaController;
@@ -73,6 +74,13 @@ Route::middleware(['auth', 'auth.session', 'active'])->name('admin.')->group(fun
     Route::get('demandes/{quote}', [QuoteRequestController::class, 'show'])->name('quotes.show')->middleware('can:devis-voir');
     Route::patch('demandes/{quote}', [QuoteRequestController::class, 'update'])->name('quotes.update')->middleware('can:devis-traiter');
     Route::patch('demandes/{quote}/statut', [QuoteRequestController::class, 'status'])->name('quotes.status')->middleware('can:devis-traiter');
+    Route::get('demandes/{quote}/devis/nouveau', [EstimateController::class, 'create'])->name('estimates.create')->middleware('can:devis-traiter');
+    Route::post('demandes/{quote}/devis', [EstimateController::class, 'store'])->name('estimates.store')->middleware('can:devis-traiter');
+    Route::get('devis/{estimate:id}/modifier', [EstimateController::class, 'edit'])->name('estimates.edit')->middleware('can:devis-traiter');
+    Route::put('devis/{estimate:id}', [EstimateController::class, 'update'])->name('estimates.update')->middleware('can:devis-traiter');
+    Route::delete('devis/{estimate:id}', [EstimateController::class, 'destroy'])->name('estimates.destroy')->middleware('can:devis-traiter');
+    Route::get('devis/{estimate:id}/pdf', [EstimateController::class, 'pdf'])->name('estimates.pdf')->middleware('can:devis-voir');
+    Route::post('devis/{estimate:id}/envoyer', [EstimateController::class, 'send'])->name('estimates.send')->middleware(['can:devis-traiter', 'throttle:20,1']);
     Route::patch('demandes/{quote}/montant', [QuoteRequestController::class, 'amount'])->name('quotes.amount')->middleware('can:devis-traiter');
     Route::get('statistiques', StatsController::class)->name('stats');
 
