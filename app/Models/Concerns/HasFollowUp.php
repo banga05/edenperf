@@ -21,7 +21,10 @@ trait HasFollowUp
     /** L'historique disparaît avec la demande / l'inscription. */
     public static function bootHasFollowUp(): void
     {
-        static::deleting(fn ($record) => $record->activities()->delete());
+        // Fonction sans valeur de retour : une valeur renvoyée arrêterait les autres écouteurs « deleting »
+        static::deleting(function ($record): void {
+            $record->activities()->delete();
+        });
     }
 
     public function initializeHasFollowUp(): void

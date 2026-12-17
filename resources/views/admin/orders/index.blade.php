@@ -23,7 +23,7 @@
     @if (! $online)
         <div class="mb-6 flex gap-3 rounded-2xl border border-brand-200 bg-brand-50 p-4 text-sm text-brand-900">
             <x-icon name="banknotes" class="mt-0.5 size-5 shrink-0 text-brand-700" />
-            <p><strong>Paiement en ligne pas encore activé.</strong> Les acheteurs reçoivent vos numéros Wave / Orange Money (Paramètres → Paiement des modèles). Quand l'argent arrive, cliquez sur <strong>« Paiement reçu »</strong> : le fichier part tout seul par e-mail.</p>
+            <p><strong>Paiement en ligne pas encore activé.</strong> Les acheteurs reçoivent vos numéros Wave / Orange Money (Paramètres → Paiements). Quand l'argent arrive, cliquez sur <strong>« Paiement reçu »</strong> : le fichier part tout seul par e-mail.</p>
         </div>
     @elseif ($testMode)
         <div class="mb-6 flex gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">

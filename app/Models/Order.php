@@ -88,7 +88,11 @@ class Order extends Model
 
     public function kindLabel(): string
     {
-        return $this->isTraining() ? ($this->is_deposit ? 'Acompte formation' : 'Formation') : 'Modèle Excel';
+        if ($this->isTraining() || (! $this->download_id && ! $this->download)) {
+            return $this->is_deposit ? 'Acompte formation' : 'Formation';
+        }
+
+        return 'Modèle Excel';
     }
 
     public function isPaid(): bool

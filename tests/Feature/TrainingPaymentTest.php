@@ -107,11 +107,16 @@ class TrainingPaymentTest extends TestCase
         $this->assertSame(40000, Order::sole()->amount);
         $this->assertFalse(Order::sole()->is_deposit);
 
+        // Inscription supprimée : son lien non payé disparaît aussi
+        $this->delete('/admin/inscriptions/'.$registration->id)->assertRedirect(route('admin.registrations.index'));
+        $this->assertSame(0, Registration::count());
+        $this->assertSame(0, Order::count());
+
         // Session complète : liste d'attente, pas de lien
         $full = $this->newSession();
         $full->update(['seats' => 1]);
         $this->post('/logout');
         $this->register($full, 2)->assertRedirect(route('thanks'));
-        $this->assertSame(1, Order::count());
+        $this->assertSame(0, Order::count());
     }
 }

@@ -48,6 +48,15 @@ class Registration extends Model
         return $this->belongsTo(TrainingSession::class, 'training_session_id');
     }
 
+    protected static function booted(): void
+    {
+        // Inscription supprimée : ses liens de paiement non réglés disparaissent aussi
+        // (les paiements reçus restent, pour la comptabilité).
+        static::deleting(function (Registration $registration) {
+            $registration->orders()->where('status', '!=', 'paye')->delete();
+        });
+    }
+
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class)->latest('id');
