@@ -5,6 +5,7 @@ use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\QuoteRequestController;
+use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\TrainingController;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
@@ -32,6 +33,12 @@ Route::post('modeles-gratuits/{download}', [DownloadController::class, 'request'
     ->middleware('throttle:10,1')->name('downloads.request');
 Route::get('modeles-gratuits/fichier/{download:id}/{lead}', [DownloadController::class, 'file'])
     ->whereNumber(['download', 'lead'])->middleware('signed')->name('downloads.file');
+
+// Avis client : lien personnel signé (formulaire + envoi)
+Route::get('avis/{type}/{id}', [ReviewController::class, 'create'])->whereIn('type', ['formation', 'projet'])->whereNumber('id')
+    ->name('reviews.create')->middleware('signed');
+Route::post('avis/{type}/{id}', [ReviewController::class, 'store'])->whereIn('type', ['formation', 'projet'])->whereNumber('id')
+    ->name('reviews.store')->middleware(['signed', 'throttle:10,1']);
 
 // Modèles payants : commande, suivi (lien signé), paiement en ligne, fichier
 Route::post('modeles-gratuits/{download}/commander', [OrderController::class, 'store'])

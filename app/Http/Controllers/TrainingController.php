@@ -6,6 +6,7 @@ use App\Mail\NewRegistration;
 use App\Mail\RegistrationConfirmation;
 use App\Models\Registration;
 use App\Models\Setting;
+use App\Models\Testimonial;
 use App\Models\Training;
 use App\Models\TrainingSession;
 use App\Support\Notifier;
@@ -42,8 +43,14 @@ class TrainingController extends Controller
         abort_unless($training->is_published, 404);
         $training->load('upcomingSessions');
 
+        $reviews = Testimonial::visible()->where('training_id', $training->id)->get();
+
         return view('pages.trainings.show', [
             'training' => $training,
+            'reviews' => $reviews->take(6),
+            'reviewStats' => $reviews->whereNotNull('rating')->isNotEmpty()
+                ? ['avg' => round($reviews->whereNotNull('rating')->avg('rating'), 1), 'count' => $reviews->whereNotNull('rating')->count()]
+                : null,
             'others' => Training::published()->with('upcomingSessions')->whereKeyNot($training->getKey())->take(3)->get(),
         ]);
     }

@@ -48,7 +48,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     @foreach ($schemas as $s)
-        <script type="application/ld+json">{!! json_encode($s, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
+        <script type="application/ld+json">{!! json_encode(array_filter($s, fn ($v) => $v !== null), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
     @endforeach
 </head>
 <body class="flex min-h-screen flex-col overflow-x-clip">

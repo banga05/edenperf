@@ -1,14 +1,15 @@
 @php
     $online = $testimonials->where('is_published', true)->count();
+    $toReview = $testimonials->filter(fn ($t) => $t->fromClient() && ! $t->is_published)->count();
     $rated = $testimonials->whereNotNull('rating');
-    $filters = ['' => ['Tous', $testimonials->count()], 'enligne' => ['En ligne', $online], 'masque' => ['Masqués', $testimonials->count() - $online], 'general' => ['Accueil', $testimonials->whereNull('pole')->count()]]
+    $filters = ['' => ['Tous', $testimonials->count()]] + ($toReview ? ['avalider' => ['À valider', $toReview]] : []) + ['clients' => ['Avis clients', $testimonials->filter->fromClient()->count()], 'enligne' => ['En ligne', $online], 'masque' => ['Masqués', $testimonials->count() - $online], 'general' => ['Accueil', $testimonials->whereNull('pole')->count()]]
         + collect(\App\Support\Poles::all())->map(fn ($p, $key) => [$p['short'], $testimonials->where('pole', $key)->count()])->filter(fn ($f) => $f[1] > 0)->all();
 @endphp
 <x-layouts.admin title="Témoignages">
     <x-slot:header>
         <div>
             <h1 class="text-2xl font-semibold sm:text-3xl">Témoignages</h1>
-            <p class="mt-1 text-sm text-slate-500">Les avis de vos clients, affichés sur l'accueil et les pages des pôles.</p>
+            <p class="mt-1 text-sm text-slate-500">Les avis de vos clients, affichés sur l'accueil, les pages des pôles et des formations. Les avis laissés par les clients arrivent masqués : relisez-les puis mettez-les en ligne.</p>
         </div>
         <a href="{{ route('admin.testimonials.create') }}" class="btn-accent">+ Nouveau témoignage</a>
     </x-slot:header>
@@ -25,14 +26,17 @@
 
         <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             @forelse ($testimonials as $t)
-                <article data-search="{{ $t->name }} {{ $t->role }} {{ $t->quote }}" data-filter="{{ $t->is_published ? 'enligne' : 'masque' }} {{ $t->pole ?: 'general' }}"
+                <article data-search="{{ $t->name }} {{ $t->role }} {{ $t->quote }}" data-filter="{{ $t->is_published ? 'enligne' : 'masque' }} {{ $t->pole ?: 'general' }} {{ $t->fromClient() ? 'clients' : '' }} {{ $t->fromClient() && ! $t->is_published ? 'avalider' : '' }}"
                          class="card flex flex-col transition hover:shadow-lg">
                     <a href="{{ route('admin.testimonials.edit', $t) }}" class="flex flex-1 flex-col p-5 sm:p-6">
                         <div class="flex items-center justify-between gap-2">
                             <span class="flex gap-0.5 text-accent-500" aria-label="{{ $t->rating ? $t->rating.' sur 5' : 'Sans note' }}">
                                 @for ($i = 1; $i <= 5; $i++)<x-icon name="star" solid class="size-4 {{ $i <= (int) $t->rating ? '' : 'text-slate-200' }}" />@endfor
                             </span>
-                            <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">{{ $t->pole ? (\App\Support\Poles::find($t->pole)['short'] ?? $t->pole) : 'Accueil' }}</span>
+                            <span class="flex flex-wrap justify-end gap-1">
+                                @if ($t->fromClient())<span @class(['rounded-full px-2.5 py-0.5 text-[11px] font-semibold', 'bg-amber-50 text-amber-800' => ! $t->is_published, 'bg-violet-50 text-violet-700' => $t->is_published])>{{ $t->is_published ? 'Avis client' : 'À valider' }}</span>@endif
+                                <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">{{ $t->pole ? (\App\Support\Poles::find($t->pole)['short'] ?? $t->pole) : 'Accueil' }}</span>
+                            </span>
                         </div>
                         <p class="mt-4 line-clamp-4 flex-1 text-[15px] leading-relaxed text-slate-700">« {{ $t->quote }} »</p>
                         <div class="mt-5 flex items-center gap-3">

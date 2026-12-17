@@ -83,7 +83,7 @@ class QuoteRequestController extends Controller
     public function show(QuoteRequest $quote): View
     {
         return view('admin.quotes.show', [
-            'quote' => $quote->load('activities.user'),
+            'quote' => $quote->load('activities.user', 'review'),
             // Navigation entre fiches (la liste est triée de la plus récente à la plus ancienne)
             'newer' => QuoteRequest::where('id', '>', $quote->id)->min('id'),
             'older' => QuoteRequest::where('id', '<', $quote->id)->max('id'),

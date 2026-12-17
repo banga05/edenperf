@@ -16,7 +16,10 @@ class TestimonialController extends Controller
     public function index(): View
     {
         return view('admin.testimonials.index', [
-            'testimonials' => Testimonial::query()->orderBy('position')->orderBy('id')->get(),
+            // Avis clients à valider en premier
+            'testimonials' => Testimonial::query()
+                ->orderByRaw("CASE WHEN source = 'client' AND is_published = 0 THEN 0 ELSE 1 END")
+                ->orderBy('position')->orderBy('id')->get(),
         ]);
     }
 

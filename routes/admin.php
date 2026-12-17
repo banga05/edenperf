@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\ProjectController;
 use App\Http\Controllers\Admin\QuoteRequestController;
 use App\Http\Controllers\Admin\RegistrationController;
+use App\Http\Controllers\Admin\ReviewRequestController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\StatsController;
@@ -81,6 +82,8 @@ Route::middleware(['auth', 'auth.session', 'active'])->name('admin.')->group(fun
     Route::post('commandes/{order:id}/paye', [OrderController::class, 'paid'])->name('orders.paid');
     Route::post('commandes/{order:id}/renvoyer', [OrderController::class, 'resend'])->name('orders.resend')->middleware('throttle:10,1');
     Route::post('commandes/{order:id}/annuler', [OrderController::class, 'cancel'])->name('orders.cancel');
+    Route::post('avis/{type}/{id}/demander', ReviewRequestController::class)->whereIn('type', ['formation', 'projet'])->whereNumber('id')
+        ->name('reviews.request')->middleware('throttle:20,1'); // droits vérifiés dans le contrôleur
     Route::post('inscriptions/{registration}/paiement', [OrderController::class, 'forRegistration'])->name('registrations.payment')->middleware('can:inscriptions-traiter');
     Route::delete('demandes/{quote}', [QuoteRequestController::class, 'destroy'])->name('quotes.destroy')->middleware('can:devis-supprimer');
 

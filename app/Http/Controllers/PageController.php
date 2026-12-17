@@ -20,7 +20,7 @@ class PageController extends Controller
         return view('pages.home', [
             'poles' => Poles::published(),
             'projects' => Project::visible()->take(3)->get(),
-            'testimonials' => Testimonial::visible()->get(),
+            'testimonials' => Testimonial::visible()->take(6)->get(),
             'faqs' => Faq::visible()->whereNull('pole')->get(),
             'posts' => Post::published()->with('category')->latest('published_at')->take(3)->get(),
         ]);
@@ -35,7 +35,7 @@ class PageController extends Controller
         return view('pages.pole', [
             'pole' => $pole,
             'faqs' => Faq::visible()->where('pole', $key)->get(),
-            'testimonials' => Testimonial::visible()->where('pole', $key)->get(),
+            'testimonials' => Testimonial::visible()->where('pole', $key)->take(6)->get(),
             'projects' => Project::visible()->where('pole', $key)->take(2)->get(),
             'trainings' => Training::published()->where('pole', $key)->with('upcomingSessions')->get(),
             'downloads' => Download::visible()->where('pole', $key)->take(3)->get(),

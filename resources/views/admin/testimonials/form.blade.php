@@ -15,6 +15,17 @@
         @if ($editing) @method('PUT') @endif
 
         <div class="min-w-0 space-y-6">
+            @if ($testimonial->fromClient())
+                <div @class(['flex gap-3 rounded-2xl border p-4 text-sm', 'border-amber-200 bg-amber-50 text-amber-900' => ! $testimonial->is_published, 'border-violet-200 bg-violet-50 text-violet-900' => $testimonial->is_published])>
+                    <x-icon name="star" class="mt-0.5 size-5 shrink-0" />
+                    <p>
+                        <strong>Avis laissé par le client</strong> le {{ $testimonial->created_at->timezone('Africa/Dakar')->translatedFormat('j F Y') }}{{ $testimonial->training ? ', après la formation « '.$testimonial->training->title.' »' : '' }}.
+                        @if ($testimonial->registration_id && auth()->user()->can('inscriptions-voir'))<a href="{{ route('admin.registrations.show', $testimonial->registration_id) }}" class="font-semibold underline">Voir l'inscription</a>.@endif
+                        @if ($testimonial->quote_request_id && auth()->user()->can('devis-voir'))<a href="{{ route('admin.quotes.show', $testimonial->quote_request_id) }}" class="font-semibold underline">Voir la demande</a>.@endif
+                        {{ $testimonial->is_published ? '' : 'Relisez-le (vous pouvez corriger une faute de frappe), puis cochez « Visible sur le site » et enregistrez.' }}
+                    </p>
+                </div>
+            @endif
             <x-admin.section title="Le client" icon="users">
                 <div class="grid gap-5 sm:grid-cols-2">
                     <label class="block"><span class="field-label">Nom du client *</span>

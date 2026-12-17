@@ -7,6 +7,7 @@ use App\Models\Concerns\HasFollowUp;
 use App\Support\Poles;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class QuoteRequest extends Model
 {
@@ -35,7 +36,7 @@ class QuoteRequest extends Model
         'status', 'amount', 'origin', 'origin_detail', 'landing_url', 'notes', 'source_url', 'ip', 'user_agent',
     ];
 
-    protected $casts = ['details' => 'array', 'downloaded_at' => 'datetime', 'amount' => 'integer'];
+    protected $casts = ['details' => 'array', 'downloaded_at' => 'datetime', 'amount' => 'integer', 'review_requested_at' => 'datetime'];
 
     /** Montant formaté : « 450 000 F CFA ». */
     public static function money(?int $amount): string
@@ -67,6 +68,11 @@ class QuoteRequest extends Model
     public function followUpSession(): string
     {
         return '';
+    }
+
+    public function review(): HasOne
+    {
+        return $this->hasOne(Testimonial::class);
     }
 
     public function statusLabel(): string

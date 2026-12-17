@@ -311,3 +311,29 @@
         animation: none;
     }
 }
+
+/* Note en étoiles (formulaire d'avis) : boutons radio de 5 à 1, affichés de 1 à 5 */
+.star-rating {
+    display: flex;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    gap: 0.25rem;
+}
+.star-rating label {
+    cursor: pointer;
+    color: var(--color-slate-200);
+    transition: color 0.15s, transform 0.15s;
+}
+.star-rating input:checked ~ label,
+.star-rating label:hover,
+.star-rating label:hover ~ label {
+    color: var(--color-amber-400);
+}
+.star-rating label:hover {
+    transform: scale(1.08);
+}
+.star-rating input:focus-visible + label {
+    outline: 2px solid var(--color-brand-600);
+    outline-offset: 2px;
+    border-radius: 0.5rem;
+}

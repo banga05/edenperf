@@ -149,6 +149,10 @@
                 @endcan
             </x-admin.section>
 
+            @if ($quote->status === 'gagne' || $quote->review_requested_at || $quote->review)
+                <x-admin.review-request class="max-lg:order-3" :record="$quote" />
+            @endif
+
             <x-admin.section class="max-lg:order-3" title="Coordonnées" icon="users">
                 <ul class="-my-2 divide-y divide-slate-100 text-sm">
                     @foreach (array_filter([

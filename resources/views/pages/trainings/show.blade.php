@@ -9,6 +9,8 @@
         'provider' => ['@type' => 'Organization', 'name' => $site['company_name'], 'sameAs' => url('/')],
         'inLanguage' => 'fr',
         'offers' => $training->price ? ['@type' => 'Offer', 'price' => $training->price, 'priceCurrency' => 'XOF', 'category' => 'Paid'] : null,
+        // Avis réels des participants (validés au back-office)
+        'aggregateRating' => $reviewStats ? ['@type' => 'AggregateRating', 'ratingValue' => $reviewStats['avg'], 'reviewCount' => $reviewStats['count'], 'bestRating' => 5, 'worstRating' => 1] : null,
         'hasCourseInstance' => $openSessions->map(fn ($s) => array_filter([
             '@type' => 'CourseInstance',
             'courseMode' => $s->format === 'en_ligne' ? 'online' : ($s->format === 'hybride' ? 'blended' : 'onsite'),
@@ -168,6 +170,27 @@
             </form>
         </aside>
     </section>
+
+    @if ($reviews->isNotEmpty())
+        <section class="container-page pb-16 sm:pb-20">
+            <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                <div>
+                    <span class="eyebrow">Ils l'ont suivie</span>
+                    <h2 class="section-title">L'avis des participants</h2>
+                </div>
+                @if ($reviewStats)
+                    <p class="flex items-center gap-3">
+                        <span class="flex gap-0.5 text-amber-400" role="img" aria-label="Note moyenne : {{ number_format($reviewStats['avg'], 1, ',', ' ') }} sur 5">
+                            @for ($i = 1; $i <= 5; $i++)<x-icon name="star" solid class="size-5 {{ $i <= round($reviewStats['avg']) ? '' : 'text-slate-200' }}" />@endfor
+                        </span>
+                        <span class="font-display text-xl font-semibold text-ink">{{ number_format($reviewStats['avg'], 1, ',', ' ') }}/5</span>
+                        <span class="text-sm text-slate-500">· {{ $reviewStats['count'] }} avis</span>
+                    </p>
+                @endif
+            </div>
+            <x-testimonials :testimonials="$reviews" class="mt-10" />
+        </section>
+    @endif
 
     @if ($others->isNotEmpty())
         <section class="bg-slate-50 py-20 sm:py-24">

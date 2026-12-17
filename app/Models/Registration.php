@@ -7,6 +7,7 @@ use App\Models\Concerns\HasFollowUp;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Registration extends Model
 {
@@ -36,7 +37,7 @@ class Registration extends Model
         'level', 'message', 'status', 'origin', 'origin_detail', 'landing_url', 'notes', 'ip', 'user_agent',
     ];
 
-    protected $casts = ['participants' => 'integer'];
+    protected $casts = ['participants' => 'integer', 'review_requested_at' => 'datetime'];
 
     public function training(): BelongsTo
     {
@@ -88,6 +89,11 @@ class Registration extends Model
         }
 
         return $this->session->datesLabel().($this->session->schedule ? ', '.$this->session->schedule : '');
+    }
+
+    public function review(): HasOne
+    {
+        return $this->hasOne(Testimonial::class);
     }
 
     public function statusLabel(): string

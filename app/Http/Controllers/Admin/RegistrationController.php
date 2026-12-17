@@ -67,7 +67,7 @@ class RegistrationController extends Controller
 
     public function show(Registration $registration): View
     {
-        $registration->load('training.sessions', 'session', 'activities.user', 'orders');
+        $registration->load('training.sessions', 'session', 'activities.user', 'orders', 'review');
 
         return view('admin.registrations.show', [
             'registration' => $registration,

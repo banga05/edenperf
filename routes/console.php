@@ -9,6 +9,7 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Support\Notifier;
 use App\Support\Orders;
+use App\Support\Reviews;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schedule;
@@ -75,6 +76,24 @@ Artisan::command('eden:impayes', function () {
 })->purpose('Rappeler puis annuler les paiements non reçus');
 
 Schedule::command('eden:impayes')->hourly()->withoutOverlapping();
+
+// Avis clients : le lendemain de la fin d'une session, demande d'avis aux participants confirmés ou payés
+// (une seule fois, sessions terminées depuis moins de 30 jours, participants ayant un e-mail).
+Artisan::command('eden:avis', function () {
+    $sent = 0;
+    Registration::query()->with('training', 'session')
+        ->whereIn('status', ['confirme', 'paye'])->whereNotNull('email')->whereNull('review_requested_at')
+        ->whereDoesntHave('review')
+        ->whereHas('session', fn ($q) => $q->whereDate('ends_on', '<', today())->whereDate('ends_on', '>=', today()->subDays(30)))
+        ->get()->each(function (Registration $registration) use (&$sent) {
+            $sent += (int) Reviews::request($registration, automatic: true);
+        });
+    $this->info("{$sent} demande(s) d'avis envoyée(s).");
+
+    return 0;
+})->purpose('Demander un avis aux participants des sessions terminées');
+
+Schedule::command('eden:avis')->dailyAt('10:00')->timezone('Africa/Dakar')->withoutOverlapping();
 
 // Crée (ou met à jour) un compte du back-office. Le mot de passe est saisi de façon masquée.
 Artisan::command('eden:admin {email? : Adresse e-mail du compte}', function (?string $email = null) {
