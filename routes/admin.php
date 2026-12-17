@@ -77,9 +77,11 @@ Route::middleware(['auth', 'auth.session', 'active'])->name('admin.')->group(fun
 
     // ── Commandes (modèles payants) ──
     Route::get('commandes', [OrderController::class, 'index'])->name('orders.index')->middleware('can:commandes-voir');
-    Route::post('commandes/{order:id}/paye', [OrderController::class, 'paid'])->name('orders.paid')->middleware('can:commandes-gerer');
-    Route::post('commandes/{order:id}/renvoyer', [OrderController::class, 'resend'])->name('orders.resend')->middleware(['can:commandes-gerer', 'throttle:10,1']);
-    Route::post('commandes/{order:id}/annuler', [OrderController::class, 'cancel'])->name('orders.cancel')->middleware('can:commandes-gerer');
+    // Droits vérifiés dans le contrôleur : commandes-gerer, ou inscriptions-traiter pour le paiement d'une inscription
+    Route::post('commandes/{order:id}/paye', [OrderController::class, 'paid'])->name('orders.paid');
+    Route::post('commandes/{order:id}/renvoyer', [OrderController::class, 'resend'])->name('orders.resend')->middleware('throttle:10,1');
+    Route::post('commandes/{order:id}/annuler', [OrderController::class, 'cancel'])->name('orders.cancel');
+    Route::post('inscriptions/{registration}/paiement', [OrderController::class, 'forRegistration'])->name('registrations.payment')->middleware('can:inscriptions-traiter');
     Route::delete('demandes/{quote}', [QuoteRequestController::class, 'destroy'])->name('quotes.destroy')->middleware('can:devis-supprimer');
 
     // ── Inscriptions ──

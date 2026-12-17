@@ -25,7 +25,9 @@ class OrderMail extends Mailable
     public function envelope(): Envelope
     {
         $subject = match ($this->kind) {
-            'payee' => 'Votre modèle Excel — '.$this->order->item_name,
+            'payee' => $this->order->isTraining()
+                ? ($this->order->is_deposit ? 'Acompte reçu' : 'Paiement reçu').' — votre place est confirmée'
+                : 'Votre modèle Excel — '.$this->order->item_name,
             'equipe' => ($this->order->isPaid() ? 'Paiement reçu' : 'Nouvelle commande').' · '.$this->order->item_name.' · '.$this->order->name,
             default => 'Votre commande '.$this->order->reference.' — '.$this->order->item_name,
         };
@@ -44,7 +46,9 @@ class OrderMail extends Mailable
             'site' => Setting::values(),
             'orderUrl' => $this->order->publicUrl(),
             'fileUrl' => $this->order->fileUrl(),
-            'adminUrl' => route('admin.orders.index', ['q' => $this->order->reference]),
+            'adminUrl' => $this->order->registration_id
+                ? route('admin.registrations.show', $this->order->registration_id)
+                : route('admin.orders.index', ['q' => $this->order->reference]),
             'online' => PayTech::enabled(),
         ]);
     }

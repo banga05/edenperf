@@ -29,13 +29,15 @@ class Order extends Model
     ];
 
     protected $fillable = [
-        'reference', 'download_id', 'item_name', 'amount', 'name', 'phone', 'email', 'company', 'status',
+        'reference', 'download_id', 'registration_id', 'item_name', 'amount', 'is_deposit', 'total_amount', 'name', 'phone', 'email', 'company', 'status',
         'payment_method', 'provider', 'provider_token', 'provider_data', 'paid_at', 'downloaded_at',
         'origin', 'origin_detail', 'landing_url', 'notes', 'ip', 'user_agent',
     ];
 
     protected $casts = [
         'amount' => 'integer',
+        'total_amount' => 'integer',
+        'is_deposit' => 'boolean',
         'provider_data' => 'array',
         'paid_at' => 'datetime',
         'downloaded_at' => 'datetime',
@@ -71,6 +73,22 @@ class Order extends Model
     public function download(): BelongsTo
     {
         return $this->belongsTo(Download::class);
+    }
+
+    public function registration(): BelongsTo
+    {
+        return $this->belongsTo(Registration::class);
+    }
+
+    /** Paiement d'une inscription à une formation (et non achat d'un modèle). */
+    public function isTraining(): bool
+    {
+        return $this->registration_id !== null;
+    }
+
+    public function kindLabel(): string
+    {
+        return $this->isTraining() ? ($this->is_deposit ? 'Acompte formation' : 'Formation') : 'Modèle Excel';
     }
 
     public function isPaid(): bool

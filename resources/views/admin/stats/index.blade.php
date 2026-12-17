@@ -63,6 +63,24 @@
         </div>
     @endif
 
+    @if ($cash)
+        <div class="mb-6 card flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+            <div class="flex items-center gap-3">
+                <span class="flex size-11 shrink-0 items-center justify-center rounded-xl bg-green-50 text-green-700"><x-icon name="banknotes" class="size-6" /></span>
+                <div>
+                    <p class="text-xs font-semibold tracking-wider text-slate-500 uppercase">Encaissé sur la période</p>
+                    <p class="font-display text-2xl font-semibold text-ink">{{ $money($cash['total']) }}</p>
+                </div>
+            </div>
+            <dl class="grid grid-cols-2 gap-3 text-sm sm:flex sm:gap-8">
+                @if ($cash['models'] !== null)
+                    <div><dt class="text-slate-500">Modèles Excel</dt><dd class="font-semibold text-ink">{{ $money($cash['models']) }} <span class="font-normal text-slate-500">· {{ $cash['modelsCount'] }} vente(s)</span></dd></div>
+                @endif
+                <div><dt class="text-slate-500">Formations</dt><dd class="font-semibold text-ink">{{ $money($cash['trainings']) }} <span class="font-normal text-slate-500">· {{ $cash['trainingsCount'] }} paiement(s)</span></dd></div>
+            </dl>
+        </div>
+    @endif
+
     {{-- ═══ Évolution ═══ --}}
     <section class="card p-5 sm:p-6">
         <div class="flex flex-wrap items-start justify-between gap-3">

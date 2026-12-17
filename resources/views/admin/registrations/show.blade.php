@@ -190,6 +190,8 @@
         <div class="min-w-0 space-y-6 max-lg:contents">
             @can('inscriptions-traiter')<div class="max-lg:order-1"><x-admin.follow-up.reminder :record="$r" /></div>@endcan
 
+            <x-admin.registration-payment class="max-lg:order-2" :registration="$r" />
+
             <x-admin.section class="max-lg:order-4" title="Coordonnées" icon="users">
                 <ul class="-my-2 divide-y divide-slate-100 text-sm">
                     @foreach (array_filter([

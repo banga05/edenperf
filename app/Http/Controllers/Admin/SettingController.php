@@ -21,8 +21,9 @@ class SettingController extends Controller
         'opening_hours' => ["Horaires d'ouverture", ['required', 'string', 'max:120']],
         'facebook' => ['Lien Facebook', ['nullable', 'url', 'max:255']],
         'instagram' => ['Lien Instagram', ['nullable', 'url', 'max:255']],
-        'payment_wave' => ['Numéro Wave (paiement des modèles)', ['nullable', 'string', 'max:40', 'regex:/^[0-9+\s().-]{7,}$/']],
-        'payment_orange_money' => ['Numéro Orange Money (paiement des modèles)', ['nullable', 'string', 'max:40', 'regex:/^[0-9+\s().-]{7,}$/']],
+        'payment_wave' => ['Numéro Wave (paiements)', ['nullable', 'string', 'max:40', 'regex:/^[0-9+\s().-]{7,}$/']],
+        'training_deposit_percent' => ['Acompte pour réserver une formation (%)', ['nullable', 'integer', 'min:10', 'max:100']],
+        'payment_orange_money' => ['Numéro Orange Money (paiements)', ['nullable', 'string', 'max:40', 'regex:/^[0-9+\s().-]{7,}$/']],
     ];
 
     public function edit(): View

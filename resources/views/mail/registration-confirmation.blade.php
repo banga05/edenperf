@@ -18,7 +18,16 @@ Nous avons bien reçu votre demande d'inscription à la formation **{{ $registra
 @endif
 - **Participants :** {{ $registration->participants }}
 
+@php $order = $registration->status === 'attente' ? null : $registration->pendingOrder(); @endphp
+@if ($order)
+Pour **réserver votre place**, réglez {{ $order->is_deposit ? "l'acompte de" : '' }} **{{ $order->amountLabel() }}**{{ $order->is_deposit ? ' (sur '.\App\Models\QuoteRequest::money($order->total_amount).')' : '' }} par Wave, Orange Money{{ \App\Support\PayTech::enabled() ? ' ou carte' : '' }}. Votre place est confirmée dès réception.
+
+<x-mail::button :url="$order->publicUrl()" color="success">
+Régler mon inscription
+</x-mail::button>
+@else
 Notre équipe vous contacte très vite par téléphone ou WhatsApp pour **confirmer votre place** et les modalités de paiement. Votre inscription n'est définitive qu'après cette confirmation.
+@endif
 
 <x-mail::button :url="'https://wa.me/'.$site['whatsapp']">
 Nous écrire sur WhatsApp

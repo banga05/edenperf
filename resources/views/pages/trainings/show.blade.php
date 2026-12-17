@@ -161,6 +161,10 @@
                 </div>
 
                 <button type="submit" class="btn-accent mt-6 w-full !py-4 text-base"><span data-label>Envoyer mon inscription</span> <x-icon name="arrow-right" class="size-4" /></button>
+                @if ($training->price || $training->sessions->contains(fn ($s) => $s->price))
+                    @php $deposit = (int) ($site['training_deposit_percent'] ?? 0); @endphp
+                    <p class="mt-3 flex items-start justify-center gap-2 text-center text-xs text-slate-500"><x-icon name="banknotes" class="mt-px size-4 shrink-0 text-slate-400" />Réservez votre place {{ $deposit > 0 && $deposit < 100 ? 'avec un acompte de '.$deposit.' %' : 'en réglant' }} par Wave ou Orange Money{{ \App\Support\PayTech::enabled() ? ', ou par carte' : '' }}, juste après l'inscription.</p>
+                @endif
             </form>
         </aside>
     </section>

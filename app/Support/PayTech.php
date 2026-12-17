@@ -45,7 +45,7 @@ class PayTech
                     'item_price' => $order->amount,
                     'currency' => 'XOF',
                     'ref_command' => $order->reference,
-                    'command_name' => 'Modèle Excel « '.$order->item_name.' » — Eden Performances',
+                    'command_name' => ($order->isTraining() ? 'Formation « ' : 'Modèle Excel « ').$order->item_name.' » — Eden Performances',
                     'env' => self::testMode() ? 'test' : 'prod',
                     'ipn_url' => route('payments.paytech.ipn'),
                     'success_url' => $order->publicUrl(),

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Download;
 use App\Models\Order;
+use App\Models\Registration;
 use App\Support\Audit;
 use App\Support\Orders;
 use App\Support\PayTech;
@@ -56,29 +57,58 @@ class OrderController extends Controller
             'payment_method' => ['required', Rule::in(array_keys(Order::METHODS))],
             'note' => ['nullable', 'string', 'max:500'],
         ]);
+        $this->authorizeOrder($request, $order);
         abort_unless($order->status === 'en_attente', 422);
 
         $note = trim('Paiement confirmé par '.$request->user()->name.'. '.($data['note'] ?? ''));
         Orders::markPaid($order, $data['payment_method'], [], $note);
 
+        if ($order->isTraining()) {
+            return back()->with('success', 'Paiement enregistré : l\'inscription de '.$order->name.' est mise à jour'.($order->email ? ' et le reçu envoyé par e-mail.' : '.'));
+        }
+
         return back()->with('success', 'Paiement confirmé : '.$order->name.' a reçu le lien de téléchargement par e-mail.');
     }
 
-    public function resend(Order $order): RedirectResponse
+    public function resend(Request $request, Order $order): RedirectResponse
     {
+        $this->authorizeOrder($request, $order);
         abort_unless($order->isPaid(), 422);
 
-        return Orders::sendFile($order->load('download'))
-            ? back()->with('success', 'Lien de téléchargement renvoyé à '.$order->email.'.')
+        return Orders::sendFile($order->load('download', 'registration.training', 'registration.session'))
+            ? back()->with('success', ($order->isTraining() ? 'Reçu renvoyé à ' : 'Lien de téléchargement renvoyé à ').$order->email.'.')
             : back()->with('error', "L'e-mail n'a pas pu partir. Envoyez le lien de la commande par WhatsApp.");
     }
 
-    public function cancel(Order $order): RedirectResponse
+    /** Fiche d'inscription : crée (ou met à jour) le lien de paiement, montant libre ou tarif calculé. */
+    public function forRegistration(Request $request, Registration $registration): RedirectResponse
     {
+        $request->merge(['amount' => preg_replace('/\D/', '', (string) $request->input('amount')) ?: null]);
+        $data = $request->validate(['amount' => ['nullable', 'integer', 'min:100', 'max:100000000']], [], ['amount' => 'montant']);
+        abort_if($registration->status === 'annule', 422);
+
+        $order = Orders::forRegistration($registration, isset($data['amount']) ? (int) $data['amount'] : null);
+        if (! $order) {
+            return back()->withErrors(['amount' => 'Cette formation est « sur devis » : indiquez le montant à régler.']);
+        }
+        $registration->log('note', 'Lien de paiement préparé : '.$order->amountLabel().($order->is_deposit ? ' (acompte)' : '').'.');
+
+        return back()->with('success', 'Lien de paiement prêt ('.$order->amountLabel().') : envoyez-le par WhatsApp ou e-mail.');
+    }
+
+    public function cancel(Request $request, Order $order): RedirectResponse
+    {
+        $this->authorizeOrder($request, $order);
         abort_unless($order->status === 'en_attente', 422);
         $order->update(['status' => 'annule']);
         Audit::log('updated', $order, ['status' => ['En attente de paiement', 'Annulée']], $order->reference.' · '.$order->name);
 
-        return back()->with('success', 'Commande '.$order->reference.' annulée.');
+        return back()->with('success', ($order->isTraining() ? 'Lien de paiement ' : 'Commande ').$order->reference.' annulé'.($order->isTraining() ? '' : 'e').'.');
+    }
+
+    private function authorizeOrder(Request $request, Order $order): void
+    {
+        $user = $request->user();
+        abort_unless($user->can('commandes-gerer') || ($order->isTraining() && $user->can('inscriptions-traiter')), 403);
     }
 }

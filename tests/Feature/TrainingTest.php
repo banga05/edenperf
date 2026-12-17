@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Mail\NewRegistration;
 use App\Mail\RegistrationConfirmation;
+use App\Models\Order;
 use App\Models\Registration;
 use App\Models\Training;
 use App\Models\TrainingSession;
@@ -59,8 +60,9 @@ class TrainingTest extends TestCase
         Mail::fake();
         $session = $this->newSession();
 
+        // Tarif connu : direction la page de paiement de l'inscription
         $this->register(['training_session_id' => $session->id, 'participants' => 2])
-            ->assertRedirect(route('thanks'))->assertSessionHas('thanks_kind', 'inscription');
+            ->assertRedirect(Order::sole()->publicUrl());
 
         $r = Registration::sole();
         $this->assertSame('nouveau', $r->status);

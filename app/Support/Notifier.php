@@ -20,6 +20,7 @@ class Notifier
         'order.new' => ['Nouvelle commande de modèle', 'Un visiteur a commandé un modèle Excel payant.', 'Clients', 'cart', 'accent', 'commandes-voir'],
         'order.paid' => ['Paiement reçu', 'Le paiement d\'une commande est confirmé et le modèle envoyé.', 'Clients', 'banknotes', 'green', 'commandes-voir'],
         'registration.new' => ['Nouvelle inscription', 'Quelqu\'un s\'est inscrit à une formation.', 'Formations', 'academic', 'green', 'inscriptions-voir'],
+        'registration.paid' => ['Paiement d\'une formation reçu', 'Un participant a réglé son inscription (totalité ou acompte).', 'Formations', 'banknotes', 'green', 'inscriptions-voir'],
         'registration.waitlist' => ['Inscription en liste d\'attente', 'Une session étant complète, l\'inscription est en attente.', 'Formations', 'clock', 'amber', 'inscriptions-voir'],
         'registration.reminder' => ['Relance d\'inscription à faire', 'Une relance programmée sur une inscription arrive à échéance.', 'Formations', 'bell', 'amber', 'inscriptions-traiter'],
         'session.full' => ['Session complète', 'Toutes les places d\'une session sont prises.', 'Formations', 'users', 'violet', 'formations-voir'],

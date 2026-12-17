@@ -13,7 +13,7 @@
     <x-slot:header>
         <div>
             <h1 class="text-2xl font-semibold sm:text-3xl">Commandes</h1>
-            <p class="mt-1 text-sm text-slate-500">Ventes des modèles Excel payants. Une commande payée envoie automatiquement le fichier à l'acheteur.</p>
+            <p class="mt-1 text-sm text-slate-500">Ventes des modèles Excel et paiements des formations. Une commande payée envoie automatiquement le fichier ou le reçu.</p>
         </div>
         @can('modeles-gerer')
             <a href="{{ route('admin.downloads.index') }}" class="btn-outline"><x-icon name="download" class="size-4" /> Modèles et prix</a>
@@ -65,14 +65,21 @@
                     <div class="min-w-0">
                         <div class="flex flex-wrap items-center gap-2">
                             <span class="rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset {{ $styles[$order->status] ?? '' }}">{{ $order->statusLabel() }}</span>
+                            <span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ $order->isTraining() ? 'bg-green-50 text-green-700' : 'bg-violet-50 text-violet-700' }}">{{ $order->kindLabel() }}</span>
                             <span class="font-mono text-xs text-slate-500">{{ $order->reference }}</span>
                             @if (($order->provider_data['test'] ?? false))<span class="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">Test</span>@endif
                         </div>
                         <p class="mt-2 font-display text-lg leading-snug font-semibold text-ink">{{ $order->name }}@if ($order->company)<span class="font-sans text-sm font-normal text-slate-500"> · {{ $order->company }}</span>@endif</p>
-                        <p class="mt-0.5 text-sm text-slate-600">{{ $order->item_name }}</p>
+                        <p class="mt-0.5 text-sm text-slate-600">
+                            @if ($order->registration_id && auth()->user()->can('inscriptions-voir'))
+                                <a href="{{ route('admin.registrations.show', $order->registration_id) }}" class="hover:text-brand-700 hover:underline">{{ $order->item_name }}</a>
+                            @else
+                                {{ $order->item_name }}
+                            @endif
+                        </p>
                         <p class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-500">
                             <a href="tel:{{ preg_replace('/[^0-9+]/', '', $order->phone) }}" class="hover:text-brand-700">{{ $order->phone }}</a>
-                            <a href="mailto:{{ $order->email }}" class="break-all hover:text-brand-700">{{ $order->email }}</a>
+                            @if ($order->email)<a href="mailto:{{ $order->email }}" class="break-all hover:text-brand-700">{{ $order->email }}</a>@endif
                             @if ($order->originLabel())<span>Venu par : {{ $order->originLabel() }}</span>@endif
                         </p>
                     </div>
@@ -81,7 +88,7 @@
                         <p class="text-xs text-slate-500">Commandé le {{ $order->created_at->timezone('Africa/Dakar')->translatedFormat('j M Y à H:i') }}</p>
                         @if ($order->isPaid())
                             <p class="text-xs text-green-700">Payé {{ $order->methodLabel() ? 'par '.$order->methodLabel() : '' }} le {{ $order->paid_at->timezone('Africa/Dakar')->translatedFormat('j M Y') }}</p>
-                            <p class="text-xs text-slate-500">{{ $order->downloaded_at ? 'Fichier téléchargé' : 'Pas encore téléchargé' }}</p>
+                            @unless ($order->isTraining())<p class="text-xs text-slate-500">{{ $order->downloaded_at ? 'Fichier téléchargé' : 'Pas encore téléchargé' }}</p>@endunless
                         @endif
                     </div>
                 </div>
@@ -91,7 +98,7 @@
                 @endif
 
                 <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
-                    <a href="{{ $order->whatsappUrl() }}?text={{ rawurlencode('Bonjour '.\Illuminate\Support\Str::before(trim($order->name), ' ').', ici Eden Performances au sujet de votre commande '.$order->reference.' (« '.$order->item_name.' »).') }}" target="_blank" rel="noopener" class="btn-outline !px-4 !py-2 text-sm"><x-icon name="whatsapp" class="size-4 text-[#25D366]" /> WhatsApp</a>
+                    <a href="{{ $order->whatsappUrl() }}?text={{ rawurlencode('Bonjour '.\Illuminate\Support\Str::before(trim($order->name), ' ').', ici Eden Performances au sujet de votre '.($order->isTraining() ? 'inscription' : 'commande').' '.$order->reference.' (« '.$order->item_name.' »).') }}" target="_blank" rel="noopener" class="btn-outline !px-4 !py-2 text-sm"><x-icon name="whatsapp" class="size-4 text-[#25D366]" /> WhatsApp</a>
                     @can('commandes-gerer')
                         @if ($order->status === 'en_attente')
                             <button type="button" class="btn-primary !px-4 !py-2 text-sm" data-toggle-panel="paye-{{ $order->id }}" aria-expanded="false" aria-controls="paye-{{ $order->id }}"><x-icon name="check" class="size-4" /> Paiement reçu</button>
@@ -104,7 +111,7 @@
                                     <label class="block"><span class="field-label">Note <span class="font-normal text-slate-500">(facultatif)</span></span>
                                         <input name="note" class="field" maxlength="500" placeholder="Ex. : n° de transaction Wave"></label>
                                     <div class="flex flex-col gap-2 sm:col-span-2 sm:flex-row sm:items-center">
-                                        <button type="submit" class="btn-accent">Confirmer et envoyer le fichier</button>
+                                        <button type="submit" class="btn-accent">{{ $order->isTraining() ? 'Confirmer le paiement' : 'Confirmer et envoyer le fichier' }}</button>
                                         <p class="text-xs text-slate-500">Vérifiez d'abord que l'argent est bien arrivé sur votre compte.</p>
                                     </div>
                                 </form>
@@ -112,10 +119,10 @@
                                 @csrf
                                 <button type="submit" class="btn-outline !px-4 !py-2 text-sm text-slate-600" data-confirm-label="Confirmer l'annulation ?">Annuler la commande</button>
                             </form>
-                        @elseif ($order->isPaid())
+                        @elseif ($order->isPaid() && $order->email)
                             <form method="POST" action="{{ route('admin.orders.resend', $order) }}">
                                 @csrf
-                                <button type="submit" class="btn-outline !px-4 !py-2 text-sm"><x-icon name="mail" class="size-4" /> Renvoyer le fichier</button>
+                                <button type="submit" class="btn-outline !px-4 !py-2 text-sm"><x-icon name="mail" class="size-4" /> {{ $order->isTraining() ? 'Renvoyer le reçu' : 'Renvoyer le fichier' }}</button>
                             </form>
                         @endif
                     @endcan

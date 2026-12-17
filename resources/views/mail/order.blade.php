@@ -3,7 +3,11 @@
 @if ($kind === 'equipe')
 # {{ $order->isPaid() ? 'Paiement reçu' : 'Nouvelle commande' }}
 
+@if ($order->isTraining())
+**{{ $order->name }}** a réglé {{ $order->is_deposit ? "l'acompte de son inscription" : 'son inscription' }} : **{{ $order->item_name }}** ({{ $order->amountLabel() }}).
+@else
 **{{ $order->name }}** {{ $order->isPaid() ? 'a payé' : 'a commandé' }} le modèle **{{ $order->item_name }}** ({{ $order->amountLabel() }}).
+@endif
 
 - Référence : {{ $order->reference }}
 - Téléphone / WhatsApp : {{ $order->phone }}
@@ -12,13 +16,35 @@
 - Entreprise : {{ $order->company }}
 @endif
 @if ($order->isPaid())
-- Payé par : {{ $order->methodLabel() ?? '—' }} — le lien de téléchargement lui a été envoyé.
+- Payé par : {{ $order->methodLabel() ?? '—' }} — {{ $order->isTraining() ? "l'inscription est mise à jour automatiquement." : 'le lien de téléchargement lui a été envoyé.' }}
 @else
 - Statut : en attente de paiement. Dès réception de l'argent, confirmez le paiement au back-office : le fichier part automatiquement.
 @endif
 
 <x-mail::button :url="$adminUrl">
-Voir la commande
+{{ $order->isTraining() ? "Voir l'inscription" : 'Voir la commande' }}
+</x-mail::button>
+@elseif ($kind === 'payee' && $order->isTraining())
+# Merci {{ $first }} !
+
+Nous avons bien reçu votre {{ $order->is_deposit ? 'acompte' : 'paiement' }} de **{{ $order->amountLabel() }}** pour la formation **{{ $order->registration?->training?->title }}**. **Votre place est confirmée.**
+
+- Référence : **{{ $order->reference }}**
+@if ($order->registration?->session)
+- Dates : {{ $order->registration->session->datesLabel() }}{{ $order->registration->session->schedule ? ', '.$order->registration->session->schedule : '' }}
+@if ($order->registration->session->location)
+- Lieu : {{ $order->registration->session->location }}
+@endif
+@endif
+- Payé par : {{ $order->methodLabel() ?? '—' }}, le {{ $order->paid_at?->timezone('Africa/Dakar')->translatedFormat('j F Y') }}
+@if ($order->is_deposit && $order->total_amount)
+- Reste à régler : **{{ \App\Models\QuoteRequest::money($order->total_amount - $order->amount) }}**, au plus tard le premier jour de la formation.
+@endif
+
+Cet e-mail vaut reçu. Gardez-le précieusement.
+
+<x-mail::button :url="$orderUrl">
+Voir ma commande
 </x-mail::button>
 @elseif ($kind === 'payee')
 # Merci {{ $first }} !

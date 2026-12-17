@@ -33,6 +33,8 @@ return [
         // Numéros qui reçoivent le paiement des modèles payants (vide = « nous vous contactons »)
         'payment_wave' => null,
         'payment_orange_money' => null,
+        // Formations : part à régler en ligne pour réserver (en %, vide = la totalité)
+        'training_deposit_percent' => null,
         'founded_year' => 2021,
 
         // ─── Messages tout prêts (fiches demande / inscription du back-office) ───

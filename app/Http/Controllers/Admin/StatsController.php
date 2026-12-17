@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Activity;
 use App\Models\Download;
+use App\Models\Order;
 use App\Models\QuoteRequest;
 use App\Models\Registration;
 use App\Support\Origin;
@@ -51,6 +52,18 @@ class StatsController extends Controller
         $leads = $quotes->whereNull('download_id');
         $prospects = $quotes->whereNotNull('download_id');
 
+        // Argent réellement encaissé (commandes payées) : modèles et/ou formations selon les droits
+        $canOrders = Gate::allows('commandes-voir');
+        $paidOrders = Order::query()->where('status', 'paye')->whereBetween('paid_at', $range)
+            ->when(! $canOrders, fn ($q) => $q->whereNotNull('registration_id'))->get(['amount', 'registration_id']);
+        $cash = ($canOrders || $canRegs) ? [
+            'total' => (int) $paidOrders->sum('amount'),
+            'models' => $canOrders ? (int) $paidOrders->whereNull('registration_id')->sum('amount') : null,
+            'modelsCount' => $paidOrders->whereNull('registration_id')->count(),
+            'trainings' => (int) $paidOrders->whereNotNull('registration_id')->sum('amount'),
+            'trainingsCount' => $paidOrders->whereNotNull('registration_id')->count(),
+        ] : null;
+
         $won = $quotes->where('status', 'gagne');
         $decided = $quotes->whereIn('status', QuoteRequest::FINAL_STATUSES)->count();
 
@@ -58,7 +71,8 @@ class StatsController extends Controller
             'period' => $period,
             'from' => $from,
             'now' => $now,
-            'show' => ['quotes' => $canQuotes, 'registrations' => $canRegs],
+            'show' => ['quotes' => $canQuotes, 'registrations' => $canRegs, 'orders' => $canOrders],
+            'cash' => $cash,
             'kpis' => [
                 'leads' => $leads->count(),
                 'prospects' => $prospects->count(),

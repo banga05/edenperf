@@ -77,7 +77,7 @@ class OrderController extends Controller
         // la signature ne porte que sur les nôtres.
         $extra = array_diff(array_keys($request->query()), ['annule', 'signature']);
         abort_unless($request->hasValidSignatureWhileIgnoring($extra), 403);
-        $order->load('download');
+        $order->load('download', 'registration.training', 'registration.session');
 
         return view('pages.orders.show', [
             'order' => $order,
@@ -90,7 +90,7 @@ class OrderController extends Controller
     public function pay(Order $order): RedirectResponse
     {
         abort_unless($order->status === 'en_attente', 404);
-        $order->load('download');
+        $order->load('download', 'registration.training', 'registration.session');
 
         return ($url = PayTech::checkoutUrl($order))
             ? redirect()->away($url)

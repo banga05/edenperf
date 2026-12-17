@@ -6,6 +6,7 @@ use App\Models\Concerns\Auditable;
 use App\Models\Concerns\HasFollowUp;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Registration extends Model
 {
@@ -45,6 +46,25 @@ class Registration extends Model
     public function session(): BelongsTo
     {
         return $this->belongsTo(TrainingSession::class, 'training_session_id');
+    }
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class)->latest('id');
+    }
+
+    /** Lien de paiement en cours (commande en attente), s'il y en a un. */
+    public function pendingOrder(): ?Order
+    {
+        return $this->orders()->where('status', 'en_attente')->first();
+    }
+
+    /** Tarif total connu (prix de la session ou de la formation × participants), sinon null (« sur devis »). */
+    public function totalPrice(): ?int
+    {
+        $unit = $this->session?->price ?? $this->training?->price;
+
+        return $unit ? $unit * max(1, (int) $this->participants) : null;
     }
 
     public function followUpSubject(): string

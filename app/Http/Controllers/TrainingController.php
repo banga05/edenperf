@@ -9,6 +9,7 @@ use App\Models\Setting;
 use App\Models\Training;
 use App\Models\TrainingSession;
 use App\Support\Notifier;
+use App\Support\Orders;
 use App\Support\Origin;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -117,6 +118,9 @@ class TrainingController extends Controller
             }
         }
 
+        // Tarif connu et place disponible : lien de paiement (totalité ou acompte) tout de suite
+        $order = $registration->status === 'attente' ? null : Orders::forRegistration($registration);
+
         try {
             Mail::to(Setting::get('notification_email'))->send(new NewRegistration($registration));
             if ($registration->email) {
@@ -124,6 +128,10 @@ class TrainingController extends Controller
             }
         } catch (Throwable $e) {
             Log::error('E-mail inscription impossible', ['id' => $registration->id, 'error' => $e->getMessage()]);
+        }
+
+        if ($order) {
+            return redirect()->to($order->publicUrl());
         }
 
         return redirect()->route('thanks')->with([
