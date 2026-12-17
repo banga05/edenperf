@@ -28,6 +28,9 @@ class OrderMail extends Mailable
             'payee' => $this->order->isTraining()
                 ? ($this->order->is_deposit ? 'Acompte reçu' : 'Paiement reçu').' — votre place est confirmée'
                 : 'Votre modèle Excel — '.$this->order->item_name,
+            'rappel' => $this->order->isTraining()
+                ? 'Rappel : votre place n\'est pas encore réservée — '.$this->order->registration?->training?->title
+                : 'Rappel : votre commande '.$this->order->reference.' attend son paiement',
             'equipe' => ($this->order->isPaid() ? 'Paiement reçu' : 'Nouvelle commande').' · '.$this->order->item_name.' · '.$this->order->name,
             default => 'Votre commande '.$this->order->reference.' — '.$this->order->item_name,
         };

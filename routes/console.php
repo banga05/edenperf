@@ -1,10 +1,14 @@
 <?php
 
 use App\Mail\DueReminders;
+use App\Models\Order;
 use App\Models\QuoteRequest;
 use App\Models\Registration;
+use App\Models\Role;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\Notifier;
+use App\Support\Orders;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schedule;
@@ -28,7 +32,7 @@ Artisan::command('eden:relances', function () {
 
     Mail::to(Setting::get('notification_email'))->send(new DueReminders($due->map(fn ($i) => collect($i)->except('record')->all())));
     foreach ($due as $i) {
-        \App\Support\Notifier::send(
+        Notifier::send(
             $i['type'] === 'Devis' ? 'quote.reminder' : 'registration.reminder',
             'Relance à faire : '.$i['name'],
             ($i['note'] ?: $i['subject']).' · prévue '.$i['when'],
@@ -42,6 +46,35 @@ Artisan::command('eden:relances', function () {
 })->purpose('Envoyer par e-mail les relances arrivées à échéance');
 
 Schedule::command('eden:relances')->everyFifteenMinutes()->withoutOverlapping();
+
+// Paiements en attente (modèles et inscriptions) : annulation après X jours, rappel après X heures.
+// Délais réglés dans Paramètres → Paiements (vide = désactivé).
+Artisan::command('eden:impayes', function () {
+    $days = (int) Setting::get('unpaid_cancel_days');
+    $hours = (int) Setting::get('unpaid_reminder_hours');
+    $cancelled = $reminded = 0;
+
+    if ($days > 0) {
+        Order::query()->with('registration')->where('status', 'en_attente')->where('created_at', '<=', now()->subDays($days))
+            ->get()->each(function (Order $order) use ($days, &$cancelled) {
+                $cancelled += (int) Orders::cancel($order, 'Annulée automatiquement : pas de paiement après '.$days.' jour'.($days > 1 ? 's' : '').'.');
+            });
+    }
+
+    if ($hours > 0) {
+        Order::query()->where('status', 'en_attente')->whereNull('reminded_at')->where('created_at', '<=', now()->subHours($hours))
+            ->get()->each(function (Order $order) use (&$reminded) {
+                Orders::remind($order);
+                $reminded++;
+            });
+    }
+
+    $this->info("{$reminded} rappel(s) envoyé(s), {$cancelled} commande(s) annulée(s).");
+
+    return 0;
+})->purpose('Rappeler puis annuler les paiements non reçus');
+
+Schedule::command('eden:impayes')->hourly()->withoutOverlapping();
 
 // Crée (ou met à jour) un compte du back-office. Le mot de passe est saisi de façon masquée.
 Artisan::command('eden:admin {email? : Adresse e-mail du compte}', function (?string $email = null) {
@@ -60,7 +93,7 @@ Artisan::command('eden:admin {email? : Adresse e-mail du compte}', function (?st
         return 1;
     }
 
-    $user = User::updateOrCreate(['email' => $email], ['name' => $name, 'password' => $password, 'role_id' => \App\Models\Role::where('slug', 'admin')->value('id'), 'is_active' => true]);
+    $user = User::updateOrCreate(['email' => $email], ['name' => $name, 'password' => $password, 'role_id' => Role::where('slug', 'admin')->value('id'), 'is_active' => true]);
     $user->activated_at ??= now();
     $user->save();
     $this->info(($user->wasRecentlyCreated ? 'Compte créé' : 'Compte mis à jour')." : {$email}");

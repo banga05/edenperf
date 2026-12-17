@@ -23,6 +23,8 @@ class SettingController extends Controller
         'instagram' => ['Lien Instagram', ['nullable', 'url', 'max:255']],
         'payment_wave' => ['Numéro Wave (paiements)', ['nullable', 'string', 'max:40', 'regex:/^[0-9+\s().-]{7,}$/']],
         'training_deposit_percent' => ['Acompte pour réserver une formation (%)', ['nullable', 'integer', 'min:10', 'max:100']],
+        'unpaid_reminder_hours' => ['Rappel de paiement automatique (heures)', ['nullable', 'integer', 'min:1', 'max:720']],
+        'unpaid_cancel_days' => ['Annulation des impayés (jours)', ['nullable', 'integer', 'min:1', 'max:90']],
         'payment_orange_money' => ['Numéro Orange Money (paiements)', ['nullable', 'string', 'max:40', 'regex:/^[0-9+\s().-]{7,}$/']],
     ];
 

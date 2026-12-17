@@ -36,7 +36,7 @@
             @endphp
             <div class="rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-sm">
                 <p class="font-semibold text-amber-900">En attente : {{ $pending->amountLabel() }}{{ $pending->is_deposit ? ' (acompte)' : '' }}</p>
-                <p class="mt-0.5 text-amber-900/80">Lien de paiement {{ $pending->reference }}, créé le {{ $pending->created_at->timezone('Africa/Dakar')->translatedFormat('j M') }}.</p>
+                <p class="mt-0.5 text-amber-900/80">Lien de paiement {{ $pending->reference }}, créé le {{ $pending->created_at->timezone('Africa/Dakar')->translatedFormat('j M') }}.@if ($pending->reminded_at) Rappel envoyé le {{ $pending->reminded_at->timezone('Africa/Dakar')->translatedFormat('j M') }}.@endif @if ($pending->expiresAt()) Annulé automatiquement le {{ $pending->expiresAt()->timezone('Africa/Dakar')->translatedFormat('j M') }} s'il n'est pas payé.@endif</p>
                 <div class="mt-3 flex flex-wrap gap-2">
                     <a href="{{ $r->whatsappUrl() }}?text={{ rawurlencode($msg) }}" target="_blank" rel="noopener" class="btn-outline !bg-white !px-3 !py-2 text-xs"><x-icon name="whatsapp" class="size-4 text-[#25D366]" /> Envoyer le lien</a>
                     <button type="button" class="btn-outline !bg-white !px-3 !py-2 text-xs" data-copy="{{ $link }}"><x-icon name="clipboard" class="size-4" /> Copier le lien</button>

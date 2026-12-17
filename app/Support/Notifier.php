@@ -18,6 +18,8 @@ class Notifier
         'quote.new' => ['Nouvelle demande de devis', 'Un visiteur a envoyé une demande depuis le site.', 'Clients', 'chat', 'accent', 'devis-voir'],
         'quote.reminder' => ['Relance de devis à faire', 'Une relance programmée sur une demande arrive à échéance.', 'Clients', 'bell', 'amber', 'devis-traiter'],
         'order.new' => ['Nouvelle commande de modèle', 'Un visiteur a commandé un modèle Excel payant.', 'Clients', 'cart', 'accent', 'commandes-voir'],
+        'order.unpaid' => ['Commande non payée', 'Une commande de modèle attend toujours son paiement : à relancer.', 'Clients', 'clock', 'amber', 'commandes-voir'],
+        'registration.unpaid' => ['Inscription non payée', 'Un participant n\'a pas encore réglé son inscription : à relancer.', 'Formations', 'clock', 'amber', 'inscriptions-voir'],
         'order.paid' => ['Paiement reçu', 'Le paiement d\'une commande est confirmé et le modèle envoyé.', 'Clients', 'banknotes', 'green', 'commandes-voir'],
         'registration.new' => ['Nouvelle inscription', 'Quelqu\'un s\'est inscrit à une formation.', 'Formations', 'academic', 'green', 'inscriptions-voir'],
         'registration.paid' => ['Paiement d\'une formation reçu', 'Un participant a réglé son inscription (totalité ou acompte).', 'Formations', 'banknotes', 'green', 'inscriptions-voir'],

@@ -130,6 +130,44 @@ class Orders
         }
     }
 
+    /**
+     * Rappel d'une commande toujours impayée : e-mail au client (s'il en a un) et alerte « à relancer »
+     * pour l'équipe, avec le message WhatsApp prêt. Une seule fois par commande.
+     */
+    public static function remind(Order $order): void
+    {
+        $order->loadMissing('registration.training');
+        $mailed = self::mail($order->email, $order, 'rappel');
+        $order->forceFill(['reminded_at' => now()])->save();
+
+        $how = $mailed ? 'rappel envoyé par e-mail' : 'pas d\'e-mail : relancez par WhatsApp';
+        if ($registration = $order->registration) {
+            $registration->log('note', 'Paiement toujours en attente ('.$order->amountLabel().') : '.$how.'.');
+            Notifier::send('registration.unpaid', 'Paiement en attente : '.$order->name, $order->item_name.' · '.$order->amountLabel().' · '.$how, route('admin.registrations.show', $registration));
+        } else {
+            Notifier::send('order.unpaid', 'Commande non payée : '.$order->name, $order->item_name.' · '.$order->amountLabel().' · '.$how, route('admin.orders.index', ['q' => $order->reference]));
+        }
+    }
+
+    /** Annule une commande en attente (à la main ou faute de paiement) ; l'inscription liée garde son statut. */
+    public static function cancel(Order $order, ?string $reason = null): bool
+    {
+        if ($order->status !== 'en_attente') {
+            return false;
+        }
+        $order->forceFill([
+            'status' => 'annule',
+            'notes' => trim(($order->notes ? $order->notes."\n" : '').($reason ?? '')) ?: null,
+        ])->save();
+        Audit::log('updated', $order, ['status' => ['En attente de paiement', 'Annulée']], $order->reference.' · '.$order->name);
+
+        if ($order->registration) {
+            $order->registration->log('note', 'Lien de paiement '.$order->reference.' annulé'.($reason ? ' : '.lcfirst(rtrim($reason, '.')).'.' : '.'));
+        }
+
+        return true;
+    }
+
     /** (Re)envoie à l'acheteur l'e-mail avec le lien du fichier (modèle) ou le reçu (formation). */
     public static function sendFile(Order $order): bool
     {

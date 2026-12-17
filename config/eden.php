@@ -35,6 +35,9 @@ return [
         'payment_orange_money' => null,
         // Formations : part à régler en ligne pour réserver (en %, vide = la totalité)
         'training_deposit_percent' => null,
+        // Commandes / inscriptions non payées : rappel au client après X heures, annulation après X jours (vide = jamais)
+        'unpaid_reminder_hours' => 24,
+        'unpaid_cancel_days' => 7,
         'founded_year' => 2021,
 
         // ─── Messages tout prêts (fiches demande / inscription du back-office) ───

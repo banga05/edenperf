@@ -118,7 +118,10 @@
 
                 <a href="{{ Site::whatsapp($waText) }}" target="_blank" rel="noopener" class="btn-whatsapp mt-6 w-full sm:w-auto"><x-icon name="whatsapp" class="size-5" /> Nous écrire sur WhatsApp</a>
             </div>
-            <p class="mt-4 text-center text-xs text-slate-500">Gardez cette page{{ $order->email ? ' (lien aussi envoyé à '.$order->email.')' : '' }} : {{ $training ? 'elle confirmera votre place dès le paiement reçu.' : 'elle affichera votre modèle dès le paiement confirmé.' }}</p>
+            @if ($order->expiresAt())
+                <p class="mt-4 text-center text-sm text-slate-600">À régler avant le <strong class="text-ink">{{ $order->expiresAt()->timezone('Africa/Dakar')->translatedFormat('j F') }}</strong>{{ $training ? ' pour garantir votre place.' : ', sinon la commande sera annulée.' }}</p>
+            @endif
+            <p class="mt-2 text-center text-xs text-slate-500">Gardez cette page{{ $order->email ? ' (lien aussi envoyé à '.$order->email.')' : '' }} : {{ $training ? 'elle confirmera votre place dès le paiement reçu.' : 'elle affichera votre modèle dès le paiement confirmé.' }}</p>
         @endif
     </section>
 </x-layouts.site>

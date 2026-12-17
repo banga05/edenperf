@@ -19,6 +19,8 @@
             'payment_wave' => ['banknotes', 'tel', 'Numéro du compte Wave qui reçoit les paiements.', '78 383 91 62'],
             'payment_orange_money' => ['banknotes', 'tel', 'Numéro Orange Money qui reçoit les paiements.', '78 383 91 62'],
             'training_deposit_percent' => ['academic', 'number', 'Part du tarif à régler pour réserver sa place (ex. 30). Vide : le participant paie la totalité.', '30'],
+            'unpaid_reminder_hours' => ['bell', 'hours', 'Délai avant l’e-mail de rappel au client (et votre alerte « à relancer »). Vide : pas de rappel.', '24'],
+            'unpaid_cancel_days' => ['clock', 'days', 'Délai avant l’annulation automatique d’un paiement non reçu. Vide : jamais.', '7'],
         ]],
         'alertes' => ['Alertes e-mail', 'bell', 'Où arrivent les nouvelles demandes de devis, les inscriptions et les rappels de relance.', [
             'notification_email' => ['bell', 'email', 'Utilisez une adresse que vous consultez chaque jour.', 'contact@edenperf.com'],
@@ -78,7 +80,7 @@
                                     <span class="pointer-events-none absolute inset-y-0 left-0 flex w-11 items-center justify-center text-slate-400"><x-icon :name="$fIcon" class="size-[1.1rem]" /></span>
                                     <input id="s-{{ $key }}" name="{{ $key }}" class="field !pl-11 {{ in_array($type, ['whatsapp', 'url']) ? '!pr-24' : '' }}"
                                            value="{{ old($key, $values[$key] ?? '') }}" placeholder="{{ $placeholder }}"
-                                           @if ($type === 'email') type="email" autocomplete="email" @elseif ($type === 'url') type="url" @elseif ($type === 'whatsapp') inputmode="numeric" data-whatsapp-input @elseif ($type === 'tel') type="tel" @elseif ($type === 'number') type="number" inputmode="numeric" min="10" max="100" @endif
+                                           @if ($type === 'email') type="email" autocomplete="email" @elseif ($type === 'url') type="url" @elseif ($type === 'whatsapp') inputmode="numeric" data-whatsapp-input @elseif ($type === 'tel') type="tel" @elseif ($type === 'number') type="number" inputmode="numeric" min="10" max="100" @elseif ($type === 'hours') type="number" inputmode="numeric" min="1" max="720" @elseif ($type === 'days') type="number" inputmode="numeric" min="1" max="90" @endif
                                            aria-invalid="{{ $errors->has($key) ? 'true' : 'false' }}" @if ($help) aria-describedby="h-{{ $key }}" @endif>
                                     @if ($type === 'whatsapp')
                                         <a href="https://wa.me/{{ old($key, $values[$key] ?? '') }}" target="_blank" rel="noopener" data-whatsapp-test class="absolute inset-y-1.5 right-1.5 flex items-center gap-1 rounded-lg bg-green-50 px-3 text-xs font-semibold text-green-700 hover:bg-green-100">Tester ↗</a>

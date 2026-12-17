@@ -86,6 +86,10 @@
                     <div class="shrink-0 sm:text-right">
                         <p class="font-display text-xl font-semibold text-ink">{{ $order->amountLabel() }}</p>
                         <p class="text-xs text-slate-500">Commandé le {{ $order->created_at->timezone('Africa/Dakar')->translatedFormat('j M Y à H:i') }}</p>
+                        @if ($order->status === 'en_attente')
+                            @if ($order->reminded_at)<p class="text-xs text-amber-700">Rappel envoyé le {{ $order->reminded_at->timezone('Africa/Dakar')->translatedFormat('j M à H:i') }}</p>@endif
+                            @if ($order->expiresAt())<p class="text-xs text-slate-500">Annulation auto le {{ $order->expiresAt()->timezone('Africa/Dakar')->translatedFormat('j M') }}</p>@endif
+                        @endif
                         @if ($order->isPaid())
                             <p class="text-xs text-green-700">Payé {{ $order->methodLabel() ? 'par '.$order->methodLabel() : '' }} le {{ $order->paid_at->timezone('Africa/Dakar')->translatedFormat('j M Y') }}</p>
                             @unless ($order->isTraining())<p class="text-xs text-slate-500">{{ $order->downloaded_at ? 'Fichier téléchargé' : 'Pas encore téléchargé' }}</p>@endunless

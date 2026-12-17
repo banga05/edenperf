@@ -24,6 +24,28 @@
 <x-mail::button :url="$adminUrl">
 {{ $order->isTraining() ? "Voir l'inscription" : 'Voir la commande' }}
 </x-mail::button>
+@elseif ($kind === 'rappel')
+# Bonjour {{ $first }},
+
+@if ($order->isTraining())
+Votre inscription à la formation **{{ $order->registration?->training?->title }}** est bien enregistrée, mais nous n'avons pas encore reçu {{ $order->is_deposit ? "l'acompte" : 'le règlement' }} de **{{ $order->amountLabel() }}** qui réserve votre place.
+@else
+Votre commande **{{ $order->reference }}** (modèle **{{ $order->item_name }}**, {{ $order->amountLabel() }}) attend toujours son paiement.
+@endif
+
+@if ($site['payment_wave'] || $site['payment_orange_money'])
+Vous pouvez régler par {{ collect(['Wave au **'.$site['payment_wave'].'**' => $site['payment_wave'], 'Orange Money au **'.$site['payment_orange_money'].'**' => $site['payment_orange_money']])->filter()->keys()->implode(' ou par ') }}, en indiquant la référence **{{ $order->reference }}**.
+@endif
+
+<x-mail::button :url="$orderUrl" color="success">
+{{ $online ? 'Payer maintenant' : 'Voir comment payer' }}
+</x-mail::button>
+
+@if ($order->expiresAt())
+Sans paiement d'ici le **{{ $order->expiresAt()->timezone('Africa/Dakar')->translatedFormat('j F') }}**, {{ $order->isTraining() ? 'votre place ne sera plus garantie' : 'la commande sera annulée' }}.
+@endif
+
+Un souci pour payer, ou vous avez changé d'avis ? Répondez simplement à cet e-mail ou écrivez-nous sur WhatsApp.
 @elseif ($kind === 'payee' && $order->isTraining())
 # Merci {{ $first }} !
 

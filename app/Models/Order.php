@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Support\Origin;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\URL;
 
 /**
@@ -30,7 +31,7 @@ class Order extends Model
 
     protected $fillable = [
         'reference', 'download_id', 'registration_id', 'item_name', 'amount', 'is_deposit', 'total_amount', 'name', 'phone', 'email', 'company', 'status',
-        'payment_method', 'provider', 'provider_token', 'provider_data', 'paid_at', 'downloaded_at',
+        'payment_method', 'provider', 'provider_token', 'provider_data', 'paid_at', 'reminded_at', 'downloaded_at',
         'origin', 'origin_detail', 'landing_url', 'notes', 'ip', 'user_agent',
     ];
 
@@ -40,6 +41,7 @@ class Order extends Model
         'is_deposit' => 'boolean',
         'provider_data' => 'array',
         'paid_at' => 'datetime',
+        'reminded_at' => 'datetime',
         'downloaded_at' => 'datetime',
     ];
 
@@ -93,6 +95,14 @@ class Order extends Model
         }
 
         return 'Modèle Excel';
+    }
+
+    /** Date d'annulation automatique si elle reste impayée (null = jamais). */
+    public function expiresAt(): ?Carbon
+    {
+        $days = (int) Setting::get('unpaid_cancel_days');
+
+        return $this->status === 'en_attente' && $days > 0 ? $this->created_at->copy()->addDays($days) : null;
     }
 
     public function isPaid(): bool

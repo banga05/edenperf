@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Download;
 use App\Models\Order;
 use App\Models\Registration;
-use App\Support\Audit;
 use App\Support\Orders;
 use App\Support\PayTech;
 use Illuminate\Http\RedirectResponse;
@@ -100,8 +99,7 @@ class OrderController extends Controller
     {
         $this->authorizeOrder($request, $order);
         abort_unless($order->status === 'en_attente', 422);
-        $order->update(['status' => 'annule']);
-        Audit::log('updated', $order, ['status' => ['En attente de paiement', 'Annulée']], $order->reference.' · '.$order->name);
+        Orders::cancel($order->load('registration'), 'Annulée par '.$request->user()->name.'.');
 
         return back()->with('success', ($order->isTraining() ? 'Lien de paiement ' : 'Commande ').$order->reference.' annulé'.($order->isTraining() ? '' : 'e').'.');
     }
