@@ -218,7 +218,7 @@ class AdminTest extends TestCase
         $this->get('/admin')->assertOk()
             ->assertSee('Activité des 8 dernières semaines')
             ->assertSee('Awa Diop')
-            ->assertSee('1 élément(s) à traiter', false)
+            ->assertSee('1 nouvelle(s) demande(s)', false)
             ->assertSee('Contenu du site');
     }
 }

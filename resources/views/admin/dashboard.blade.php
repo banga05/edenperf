@@ -4,6 +4,8 @@
     $first = \Illuminate\Support\Str::before(auth()->user()->name, ' ');
     $todoTotal = $todoCounts['quotes'] + $todoCounts['registrations'];
     $remindersCount = $reminders->count();
+    $reviewsCount = $reviewsToCheck->count();
+    $actionsTotal = $todoTotal + $remindersCount + $unpaidCount + $reviewsCount;
 
     // Graphique : échelle arrondie, 3 lignes de repère
     $maxWeek = max(1, max(array_map(fn ($w) => $w['quotes'] + $w['registrations'], $weeks)));
@@ -24,9 +26,18 @@
                 <p class="text-sm text-brand-100/70 first-letter:uppercase">{{ $now->translatedFormat('l j F Y') }}</p>
                 <h1 class="mt-1 text-2xl font-semibold !text-white sm:text-3xl">{{ $greeting }} {{ $first }} 👋</h1>
                 <p class="mt-2 text-brand-100/80">
-                    @if ($todoTotal || $remindersCount)
-                        @if ($todoTotal)Vous avez <strong class="text-white">{{ $todoTotal }} élément(s) à traiter</strong> : {{ $todoCounts['quotes'] }} demande(s) de devis et {{ $todoCounts['registrations'] }} inscription(s).@endif
-                        @if ($remindersCount)<strong class="text-white">{{ $remindersCount }} relance(s)</strong> à faire aujourd'hui.@endif
+                    @if ($actionsTotal)
+                        @php
+                            $parts = array_filter([
+                                $todoCounts['quotes'] ? $todoCounts['quotes'].' nouvelle(s) demande(s)' : null,
+                                $todoCounts['registrations'] ? $todoCounts['registrations'].' nouvelle(s) inscription(s)' : null,
+                                $remindersCount ? $remindersCount.' relance(s) à faire' : null,
+                                $unpaidCount ? $unpaidCount.' paiement(s) en attente' : null,
+                                $reviewsCount ? $reviewsCount.' avis à valider' : null,
+                            ]);
+                            $last = array_pop($parts);
+                        @endphp
+                        Aujourd'hui : <strong class="text-white">{{ $parts ? implode(', ', $parts).' et '.$last : $last }}</strong>.
                     @else
                         Tout est à jour : aucune nouvelle demande en attente. 🎉
                     @endif
@@ -48,7 +59,7 @@
     </div>
 
     {{-- ═══ Indicateurs ═══ --}}
-    <div class="grid grid-cols-2 gap-4 xl:grid-cols-4 [&>*]:min-w-0">
+    <div @class(['grid grid-cols-2 gap-4 [&>*]:min-w-0', 'xl:grid-cols-4' => count($kpis) <= 4, 'sm:grid-cols-3 xl:grid-cols-5' => count($kpis) === 5, '[&>*:first-child]:col-span-2 sm:[&>*:first-child]:col-span-1' => count($kpis) % 2 === 1])>
         @foreach ($kpis as $i => $k)
             <a href="{{ $k['href'] }}" class="card card-hover flex flex-col p-5 sm:p-6">
                 <div class="flex items-start justify-between gap-2">
@@ -141,7 +152,7 @@
         {{-- ═══ À traiter ═══ --}}
         <section class="card flex flex-col overflow-hidden">
             <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4 sm:px-6">
-                <h2 class="flex items-center gap-2 text-lg font-semibold">À traiter @if ($todoTotal + $remindersCount)<span class="rounded-full bg-accent-500 px-2 py-0.5 text-xs font-semibold text-white">{{ $todoTotal + $remindersCount }}</span>@endif</h2>
+                <h2 class="flex items-center gap-2 text-lg font-semibold">À traiter @if ($actionsTotal)<span class="rounded-full bg-accent-500 px-2 py-0.5 text-xs font-semibold text-white">{{ $actionsTotal }}</span>@endif</h2>
                 @if ($todoCounts['waiting'])
                     <a href="{{ route('admin.registrations.index', ['statut' => 'attente']) }}" class="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700">{{ $todoCounts['waiting'] }} en liste d'attente</a>
                 @endif
@@ -157,6 +168,26 @@
                         <a href="{{ $rem['whatsapp'] }}" target="_blank" rel="noopener" class="flex size-9 shrink-0 items-center justify-center rounded-full text-[#25D366] hover:bg-green-50" title="Écrire sur WhatsApp" aria-label="Écrire à {{ $rem['name'] }} sur WhatsApp"><x-icon name="whatsapp" class="size-5" /></a>
                     </div>
                 @endforeach
+                @foreach ($unpaid as $o)
+                    <div class="flex items-center gap-3 px-5 py-3.5 hover:bg-slate-50 sm:px-6">
+                        <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700"><x-icon name="banknotes" class="size-4" /></span>
+                        <a href="{{ $o['url'] }}" class="min-w-0 flex-1">
+                            <span class="flex items-baseline justify-between gap-2"><span class="truncate text-sm font-semibold text-ink">{{ $o['name'] }}</span><span class="shrink-0 text-xs font-semibold text-amber-700">{{ $o['amount'] }}</span></span>
+                            <span class="block truncate text-xs text-slate-500">Paiement en attente · {{ $o['detail'] }} · {{ $o['at']->diffForHumans() }}{{ $o['reminded'] ? ' · rappel envoyé' : '' }}{{ $o['expires'] ? ' · annulé auto '.($o['expires']->isPast() ? 'bientôt' : $o['expires']->diffForHumans()) : '' }}</span>
+                        </a>
+                        <a href="{{ $o['whatsapp'] }}" target="_blank" rel="noopener" class="flex size-9 shrink-0 items-center justify-center rounded-full text-[#25D366] hover:bg-green-50" title="Relancer sur WhatsApp" aria-label="Relancer {{ $o['name'] }} sur WhatsApp"><x-icon name="whatsapp" class="size-5" /></a>
+                    </div>
+                @endforeach
+                @foreach ($reviewsToCheck->take(3) as $t)
+                    <a href="{{ route('admin.testimonials.edit', $t) }}" class="flex items-center gap-3 px-5 py-3.5 hover:bg-slate-50 sm:px-6">
+                        <span class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-700"><x-icon name="star" class="size-4" /></span>
+                        <span class="min-w-0 flex-1">
+                            <span class="flex items-center gap-2"><span class="truncate text-sm font-semibold text-ink">{{ $t->name }}</span><span class="shrink-0 text-xs tracking-tight text-amber-500" aria-label="{{ $t->rating }} sur 5">{{ str_repeat('★', (int) $t->rating) }}</span></span>
+                            <span class="block truncate text-xs text-slate-500">Avis à valider · « {{ $t->quote }} »</span>
+                        </span>
+                        <x-icon name="arrow-right" class="size-4 shrink-0 text-slate-400" />
+                    </a>
+                @endforeach
                 @forelse ($todo as $item)
                     <div class="flex items-center gap-3 px-5 py-3.5 hover:bg-slate-50 sm:px-6">
                         <span @class(['flex size-9 shrink-0 items-center justify-center rounded-xl', 'bg-brand-50 text-brand-700' => $item['type'] === 'Devis', 'bg-accent-50 text-accent-600' => $item['type'] !== 'Devis'])><x-icon :name="$item['icon']" class="size-4" /></span>
@@ -167,19 +198,21 @@
                         <a href="{{ $item['whatsapp'] }}" target="_blank" rel="noopener" class="flex size-9 shrink-0 items-center justify-center rounded-full text-[#25D366] hover:bg-green-50" title="Répondre sur WhatsApp" aria-label="Répondre à {{ $item['name'] }} sur WhatsApp"><x-icon name="whatsapp" class="size-5" /></a>
                     </div>
                 @empty
-                    @if (! $remindersCount)
+                    @if (! $remindersCount && ! $unpaidCount && ! $reviewsCount)
                     <div class="flex h-full flex-col items-center justify-center px-6 py-12 text-center">
                         <span class="flex size-14 items-center justify-center rounded-full bg-green-50 text-green-600"><x-icon name="check" class="size-7" /></span>
                         <p class="mt-4 font-medium text-ink">Rien à traiter</p>
-                        <p class="text-sm text-slate-500">Les nouvelles demandes, inscriptions et relances apparaîtront ici.</p>
+                        <p class="text-sm text-slate-500">Les nouvelles demandes, inscriptions, relances, paiements en attente et avis à valider apparaîtront ici.</p>
                     </div>
                     @endif
                 @endforelse
             </div>
             @if ($show['quotes'] || $show['registrations'])
-            <div class="flex border-t border-slate-100 text-center text-sm font-semibold [&>*+*]:border-l [&>*+*]:border-slate-100">
-                @if ($show['quotes'])<a href="{{ route('admin.quotes.index', ['statut' => 'nouveau']) }}" class="flex-1 px-3 py-3 text-brand-700 hover:bg-slate-50">Demandes ({{ $todoCounts['quotes'] }})</a>@endif
-                @if ($show['registrations'])<a href="{{ route('admin.registrations.index', ['statut' => 'nouveau']) }}" class="flex-1 px-3 py-3 text-brand-700 hover:bg-slate-50">Inscriptions ({{ $todoCounts['registrations'] }})</a>@endif
+            <div class="flex border-t border-slate-100 text-center text-xs font-semibold sm:text-sm [&>*+*]:border-l [&>*+*]:border-slate-100">
+                @if ($show['quotes'])<a href="{{ route('admin.quotes.index', ['statut' => 'nouveau']) }}" class="flex-1 px-1.5 py-3 text-brand-700 hover:bg-slate-50 sm:px-3">Demandes ({{ $todoCounts['quotes'] }})</a>@endif
+                @if ($show['registrations'])<a href="{{ route('admin.registrations.index', ['statut' => 'nouveau']) }}" class="flex-1 px-1.5 py-3 text-brand-700 hover:bg-slate-50 sm:px-3">Inscriptions ({{ $todoCounts['registrations'] }})</a>@endif
+                @if ($canOrders && $unpaidCount)<a href="{{ route('admin.orders.index', ['statut' => 'en_attente']) }}" class="flex-1 px-1.5 py-3 text-brand-700 hover:bg-slate-50 sm:px-3">Impayés ({{ $unpaidCount }})</a>@endif
+                @if ($reviewsCount)<a href="{{ route('admin.testimonials.index') }}" class="flex-1 px-1.5 py-3 text-brand-700 hover:bg-slate-50 sm:px-3">Avis ({{ $reviewsCount }})</a>@endif
             </div>
             @endif
             @if ($upcomingReminders)

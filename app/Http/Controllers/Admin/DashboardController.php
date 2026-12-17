@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Faq;
+use App\Models\Order;
 use App\Models\Post;
 use App\Models\Project;
 use App\Models\QuoteRequest;
@@ -85,11 +86,37 @@ class DashboardController extends Controller
                 'url' => route($c[2], $r).'#relance', 'whatsapp' => $r->whatsappUrl(),
             ]))
             ->sortBy('at')->values();
+        // ── Paiements en attente (modèles et formations) et avis clients à valider ──
+        $canOrders = $can('commandes-voir');
+        $ordersScope = fn () => Order::query()
+            ->when(! $canOrders, fn ($q) => $canRegs ? $q->whereNotNull('registration_id') : $q->whereRaw('1 = 0'));
+        $unpaidQuery = $ordersScope()->where('status', 'en_attente');
+        $unpaidCount = (clone $unpaidQuery)->count();
+        $unpaid = $unpaidQuery->with('registration')->oldest()->take(5)->get()->map(fn (Order $o) => [
+            'name' => $o->name, 'amount' => $o->amountLabel(), 'detail' => $o->kindLabel().' · '.$o->item_name,
+            'at' => $o->created_at, 'reminded' => (bool) $o->reminded_at, 'expires' => $o->expiresAt(),
+            'url' => $o->registration_id && $canRegs ? route('admin.registrations.show', $o->registration_id).'#paiement' : route('admin.orders.index', ['statut' => 'en_attente', 'q' => $o->reference]),
+            'whatsapp' => $o->whatsappUrl(),
+        ]);
+        $reviewsToCheck = $can('temoignages-gerer')
+            ? Testimonial::query()->where('source', 'client')->where('is_published', false)->latest()->get()
+            : collect();
+
+        // Encaissé ce mois, comparé au mois dernier à la même date
+        $paidSum = fn ($from, $to) => (int) $ordersScope()->where('status', 'paye')->whereBetween('paid_at', [$from, $to])->sum('amount');
+        $cashMonth = $paidSum($monthStart, now());
+        $cashPrev = $paidSum($prevStart, $sameDayPrev);
+        $showCash = $canOrders || $canRegs;
+
         $upcomingReminders = ($canQuotes ? QuoteRequest::where('remind_at', '>', $endOfToday)->count() : 0)
             + ($canRegs ? Registration::where('remind_at', '>', $endOfToday)->count() : 0);
 
         return view('admin.dashboard', [
             'reminders' => $reminders,
+            'unpaid' => $unpaid,
+            'unpaidCount' => $unpaidCount,
+            'reviewsToCheck' => $reviewsToCheck,
+            'canOrders' => $canOrders,
             'upcomingReminders' => $upcomingReminders,
             'now' => $now,
             'show' => [
@@ -99,6 +126,7 @@ class DashboardController extends Controller
                 'chart' => $canQuotes || $canRegs,
             ],
             'kpis' => array_values(array_filter([
+                $showCash ? ['label' => 'Encaissé', 'sub' => 'ce mois-ci'.($unpaidCount ? ' · '.$unpaidCount.' en attente' : ''), 'value' => QuoteRequest::money($cashMonth), 'delta' => $this->delta($cashMonth, $cashPrev), 'icon' => 'banknotes', 'href' => $canOrders ? route('admin.orders.index', ['statut' => 'paye']) : route('admin.stats')] : null,
                 $canQuotes ? ['label' => 'Demandes de devis', 'sub' => 'ce mois-ci', 'value' => $quotesMonth, 'delta' => $this->delta($quotesMonth, $quotesPrev), 'icon' => 'chat', 'href' => route('admin.quotes.index')] : null,
                 $canRegs ? ['label' => 'Inscriptions', 'sub' => 'ce mois-ci', 'value' => $regsMonth, 'delta' => $this->delta($regsMonth, $regsPrev), 'icon' => 'academic', 'href' => route('admin.registrations.index')] : null,
                 $canQuotes ? ['label' => 'Taux de réussite', 'sub' => $decided ? "sur {$decided} devis tranché(s)" : 'aucun devis tranché', 'value' => $decided ? round(100 * ($byStatus['gagne'] ?? 0) / $decided).' %' : '—', 'delta' => null, 'icon' => 'chart', 'href' => route('admin.quotes.index', ['statut' => 'gagne'])] : null,

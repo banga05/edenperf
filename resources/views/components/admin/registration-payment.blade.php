@@ -13,7 +13,7 @@
     $canManage = auth()->user()->can('inscriptions-traiter');
     $first = \Illuminate\Support\Str::before(trim($r->name), ' ');
 @endphp
-<x-admin.section {{ $attributes }} title="Paiement" icon="banknotes" :intro="$total ? 'Tarif : '.QuoteRequest::money($total).($r->participants > 1 ? ' pour '.$r->participants.' participants' : '') : 'Formation sur devis'">
+<x-admin.section {{ $attributes }} id="paiement" title="Paiement" icon="banknotes" :intro="$total ? 'Tarif : '.QuoteRequest::money($total).($r->participants > 1 ? ' pour '.$r->participants.' participants' : '') : 'Formation sur devis'">
     <div class="space-y-4">
         @foreach ($paid as $order)
             <div class="flex items-start gap-3 rounded-2xl border border-green-200 bg-green-50 p-3.5 text-sm">
